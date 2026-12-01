@@ -58,7 +58,7 @@ A test that passes on the first run hasn't proven it detects the missing behavio
 
 **Discriminating tests for calculations.** For arithmetic, rounding, dates, and boundaries, list the plausible wrong implementations (floor vs. round vs. ceil, half-up vs. half-even, rounding per line item vs. once on the total, `<` vs. `<=`, inclusive vs. exclusive ranges, time zones) and pick inputs where each one gives a different result from the chosen rule. A test that passes for two different rules does not pin the behavior.
 
-**Money.** Work in integer minor units (cents) and integer rates (basis points) where possible. Floating-point `amount * percent / 100` can land just below a `.5` half-case (`1500 * 33.3 / 100` → `499.49999999999994`), so rounding goes the wrong way; prefer integer arithmetic (`Math.round(amount * bps / 10000)` with integer `bps`, or a decimal library) and test a half-case. Any fix that changes amounts charged forces a rounding policy (nearest/half-up, half-even, truncate, in whose favor): that is a business decision unless the project already defines it. State it explicitly and test it. If a human is reachable, ask before implementing (one question, with your proposed default); otherwise follow the no-human rule in [discovery.md](discovery.md) (most conservative policy, under **Decisions needed**). `Math.round` rounds halves toward +infinity: for negative amounts (refunds) compute on the absolute value and reapply the sign, and test a negative half-case. Check that the amount **displayed** (formatters, receipts, emails) equals the amount **charged** for the same inputs; a mismatch is a bug even when each path is "correct". Keep the public signature: convert the rate to integer basis points inside the function. Only a change to the signature itself goes under **Decisions needed**. With `ceil`/`floor`, float noise just above or below an integer moves a whole cent (`375 * 8.8 / 100` → `33.000000000000004`, `ceil` → 34): test a fractional rate with no exact binary form. Before fixing, establish the rate's domain (integer only? how many decimals?) from the repo, else ask together with the rounding question; reject out-of-domain rates rather than rounding them silently.
+**Money.** Work in integer minor units (cents) and integer rates (basis points) where possible. Floating-point `amount * percent / 100` can land just below a `.5` half-case (`1500 * 33.3 / 100` → `499.49999999999994`), so rounding goes the wrong way; prefer integer arithmetic (`Math.round(amount * bps / 10000)` with integer `bps`, or a decimal library) and test a half-case. Any fix that changes amounts charged forces a rounding policy (nearest/half-up, half-even, truncate, in whose favor): that is a business decision unless the project already defines it. State it explicitly and test it. If the repository and user have not settled the policy, ask one focused question with your proposed default. Keep the affected calculation pending and continue independent work as described in [discovery.md](discovery.md). `Math.round` rounds halves toward +infinity: for negative amounts (refunds) compute on the absolute value and reapply the sign, and test a negative half-case. Check that the amount **displayed** (formatters, receipts, emails) equals the amount **charged** for the same inputs; a mismatch is a bug even when each path is "correct". Keep the public signature: convert the rate to integer basis points inside the function. Only a change to the signature itself goes under **Decisions needed**. With `ceil`/`floor`, float noise just above or below an integer moves a whole cent (`375 * 8.8 / 100` → `33.000000000000004`, `ceil` → 34): test a fractional rate with no exact binary form. Before fixing, establish the rate's domain (integer only? how many decimals?) from the repo, else ask together with the rounding question; reject out-of-domain rates rather than rounding them silently.
 
 ## Small slices
 
@@ -70,10 +70,9 @@ Split work into independently testable behavior increments instead of one huge p
 
 ## Regression first (bugs)
 
-1. Encode the reported input and expected outcome as a test.
-2. Run it on the original code: it **must fail**, and the failure must match the defect.
-3. Fix.
-4. The test passes and stays in the suite.
+1. Reproduce the symptom through the existing entry point before editing, when feasible.
+2. If existing coverage misses a meaningful regression, add a focused test and confirm it fails for the reported reason. An existing failing test or a repeatable reproduction may already prove the defect.
+3. Fix the cause and repeat the same check. Keep a new regression test when it adds lasting coverage.
 
 The red run before the fix is the proof; keep its output. To re-prove later: `git diff -- <fix files> > <scratch>/fix.patch && git apply -R <scratch>/fix.patch`, run the test (must fail), `git apply <scratch>/fix.patch`. Never `git checkout`/`stash` an uncommitted fix.
 
@@ -91,8 +90,8 @@ The red run before the fix is the proof; keep its output. To re-prove later: `gi
 
 ## No test infrastructure
 
-Use the runtime's zero-dependency runner if one exists (`node --test`, `python -m unittest`, `go test`, `cargo test`) and add the test next to the code. Otherwise a reproduction script in the host scratch directory, shown failing then passing, with test tooling proposed under **Decisions needed**. Never add a test dependency unasked. In discovery, state this choice in the design.
+If a persistent test is warranted, use the runtime's zero-dependency runner if one exists (`node --test`, `python -m unittest`, `go test`, `cargo test`) and add the test next to the code. Otherwise a reproduction script in the host scratch directory, shown failing then passing, with test tooling proposed under **Decisions needed**. Never add a test dependency unasked. In discovery, state this choice in the design.
 
 ## When not to force TDD
 
-Throwaway prototypes, generated code, configuration files, visual/styling changes, and trivial text changes can skip the ceremony — **with the human's approval** in non-obvious cases. The behavior must still be verifiable somehow (build, execution, screenshot; for visual changes, browser evidence).
+For low-risk changes, prefer the existing test or a repeatable check at the affected boundary. Configuration can be checked through the effective setting or command, text in the rendered view, and visual changes in the browser. Add tests when requested, required by the repo, or when they cover a meaningful gap.

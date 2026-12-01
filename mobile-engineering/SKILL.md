@@ -1,9 +1,9 @@
 ---
 name: mobile-engineering
-description: Designs, implements, and reviews Android and iOS app features in Kotlin (Jetpack Compose or Views), Swift (SwiftUI or UIKit), and React Native (including Expo), plus Progressive Web Apps (PWA) and Android Trusted Web Activities (TWA). Use for mobile UI/UX, 2026 mobile design trends, component selection, navigation, adaptive layouts, app lifecycle, accessibility, and device verification. Também para criar, corrigir ou auditar telas e fluxos de aplicativos móveis. Use for web app installation, offline flows, Bubblewrap packaging, Digital Asset Links, Android Studio, USB device testing with adb, Xcode, TestFlight, Google Play and App Store submission readiness.
+description: "Build, review, and test Android, iOS, React Native, PWA, and TWA apps. Use for mobile UX, platform behavior, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.5.1"
+  version: "1.6.0"
 ---
 
 # Mobile engineering
@@ -27,6 +27,7 @@ For branded mobile UI, a visual redesign, or a Taste or Anthropic design request
 | Installable web apps on Android or iOS, offline behavior and service worker updates | [PWA implementation](references/pwa.md) |
 | Android packaging of a web app, signing or unexpected browser chrome | [Trusted Web Activity](references/twa.md) |
 | Android Studio, running on a physical Android phone over USB or collecting Logcat evidence | [Android USB testing](references/android-usb.md) |
+| Android wireless debugging, pairing, reconnection or multiple adb targets | [Android Wi-Fi testing](references/android-wifi.md) |
 | Play Console, signing an AAB, testing tracks or Google Play policy review | [Google Play release](references/google-play.md) |
 | Xcode on a physical iPhone, archiving, TestFlight or App Store Review | [Xcode and App Store release](references/app-store.md) |
 | A 2026 visual direction, current mobile UI/UX trends or a reference-led redesign | [2026 mobile design patterns](references/mobile-design-2026.md) |

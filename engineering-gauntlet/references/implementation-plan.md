@@ -169,4 +169,4 @@ If the spec covers several independent subsystems, split it into separate plans,
 
 ## Handoff
 
-At the end, respond with a short summary: path of the created document, highest-impact decisions, risk level, and open questions. If implementation is also requested, recommend an execution mode (inline or subagent-driven, see [execution.md](execution.md)) with a reason, and wait for approval before implementing. An explicit "start building" after design approval covers inline mode; ask again only to propose subagents or commits the human has not mentioned.
+At the end, summarize the plan location, major decisions, risk, and open questions. If implementation was requested, continue with the settled and authorized work. Use [execution.md](execution.md) to choose inline work or delegation, and ask only about decisions or actions that still need authorization.

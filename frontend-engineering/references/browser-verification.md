@@ -17,6 +17,7 @@ Turn "check it in a browser" into concrete commands and recorded evidence. Uses 
 - Visual regression
 - Evidence and recording
 - Exploratory QA (dogfood)
+- Authenticated routes
 - Security
 
 ## Availability and setup
@@ -290,6 +291,12 @@ For a **single screen or component**, skip dogfood: the standard pass plus targe
 Combine its findings with [ux-laws.md](ux-laws.md) (which law or heuristic each issue violates) and, for accessibility, [interface-guidelines.md](interface-guidelines.md). Report in this skill's audit format, not dogfood's template. In audit-only mode, do not edit code, and point dogfood's output directory outside the project (see Evidence and recording).
 
 For applying Chrome's Modern Web Guidance and verifying it in the browser (layout shift, reduced motion, color scheme, dialog focus and inertness): `agent-browser skills get modern-web-guidance`.
+
+## Authenticated routes
+
+Confirm the requested base URL and final route after redirects. Use the intended environment and an authorized test profile, or a session supplied by the user. Check the active role or permissions, relevant feature flags, and representative test data. For a locally gated flow, verify that the configured database is current before treating missing data or navigation as a UI defect. Test an allowed and a denied role when the change affects access. Keep test accounts and test data isolated from production unless the user explicitly scoped the check to production.
+
+Exercise the real flow, then record environment, route, role, fixture or reachability condition, and result. A login redirect, stale build, wrong role, or mocked response is evidence of that condition. Report any unexercised authenticated path as **NOT VERIFIED**. Redact private data and omit secrets from screenshots, commands and reports.
 
 ## Security
 

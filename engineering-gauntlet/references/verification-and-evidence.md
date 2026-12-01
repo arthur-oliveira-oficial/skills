@@ -14,18 +14,18 @@
 Before any success claim — "done", "fixed", "passing", a commit, a PR, moving to the next task, or delegating:
 
 1. Identify the command that proves the claim.
-2. Run it in full, **now** (a previous run doesn't prove the current state).
+2. Run the relevant check. Reuse a result when the revision, relevant working-tree changes, and test configuration are unchanged.
 3. Read the entire output and the exit code.
 4. Only then claim, citing the evidence.
 
-Scope: per slice, the focused tests; before the final report and delivery, the full suite once. Suite impractical to run in full: run the affected packages and list the rest under **Not verified**.
+Run focused checks per slice. Widen to affected packages for shared behavior and to the full suite when the change has broad impact, the release requires it, or the repository mandates it. Report required checks that could not run and the reason.
 
 | Claim | Required evidence |
 |---|---|
 | Tests pass | output with 0 failures |
 | Lint ok | 0 linter errors |
 | Build ok | exit code 0 |
-| Bug fixed | test for the original symptom passes |
+| Bug fixed | The same test or repeatable reproduction confirms the original symptom is gone |
 | Regression test is valid | the kept red run before the fix, then green with it (re-prove by reverse-applying a saved patch; see contract-and-tdd.md) |
 | Subagent work | the VCS diff shows the changes |
 | Requirements met | line-by-line checklist against the plan/contract |
@@ -90,7 +90,7 @@ Before/after proof on an already-committed fix: extract the old version with `gi
 Unit and integration tests do not prove a web page works for a user. For changes with a web UI or browser-facing behavior (pages, forms, auth flows, redirects, client-side state), verify the running app with [agent-browser](https://github.com/vercel-labs/agent-browser):
 
 1. Small check (one flow, a few commands): use the commands below directly. Load `agent-browser skills get core` only for a long or multi-page pass or when a command fails; skip it when the host already provides agent-browser tools or skill.
-2. Reuse a running app if there is one; if you start a server, note its PID and URL. Use a named session: `agent-browser --session <task> open <url>`. Session names allow only letters, digits, `-`, `_` (`task-01-1`, not `TASK-01.1`).
+2. Reuse a running app after confirming it serves the intended revision, environment and route. For gated behavior, verify the session's role and relevant test data or permissions before acting; if you start a server, note its PID and URL. Use a named session: `agent-browser --session <task> open <url>`. Session names allow only letters, digits, `-`, `_` (`task-01-1`, not `TASK-01.1`).
 3. Drive the changed flow with the snapshot → act → re-snapshot loop; wait on concrete conditions (`wait --text`, `wait --url`).
 4. Capture evidence: final-state snapshot or screenshot, `errors` and `console` output, `network requests --filter api` for API calls. Evidence directory: main checkout → `<abs project root>/.verification/`; worktree → `<abs git-common-dir>/gauntlet/evidence/<slug>/`; review-only or diagnose-only → host scratch directory, never the project. Evidence paths are absolute only (`/abs/project/.verification/after.png`): a relative `.verification/x.png` is parsed as a selector and saved elsewhere. Confirm with `ls` before citing. `record start/stop` video needs ffmpeg: if missing, do not install it; take one screenshot per step and note "video: not recorded".
 5. For a bug fix, capture the same flow **before** (symptom visible) and **after** (symptom gone).

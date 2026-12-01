@@ -1,10 +1,10 @@
-# Discovery and design gate
+# Discovery and authorization
 
 Find out what the person actually wants, and why, before building. The first guess about what someone wants is usually thinner than it feels.
 
 ## Contents
 - When to use and when to skip
-- The design gate
+- What needs a decision
 - Handling the first message
 - Conversation rules
 - Playback
@@ -19,32 +19,18 @@ Use for new features, components, behavior changes, integrations, and non-trivia
 
 When adding a capability to an existing system (auth, multi-tenancy, permissions, billing), the first open question is usually the **data and ownership model** (who owns what, who may see it, what happens to existing data), because it changes the schema and every route.
 
-Skip when:
-- The request is small and clear → do it and say what you did.
-- The person says to skip the questions → proceed; the gate goes with it, except as below.
-- A complete spec or plan already exists and nothing material is open → confirm briefly and go to the contract/plan.
+A clear implementation request or complete spec settles discovery. Start the authorized working-tree changes and local checks. A request for diagnosis, a plan, or review calls for that deliverable.
 
-Skipping discovery never skips approval for **high-risk work** (auth, money, data loss, destructive migrations): pick the safest reasonable option, show it as a short design (≤ 10 lines: approach, data changes, risks, rollback), and wait for an explicit yes before editing.
+## What needs a decision
 
-**No-human rule.** No human = the prompt says so, the run is non-interactive, or you are a subagent whose caller cannot relay questions. Do not wait. A task that names the change (fix X, implement Y) authorizes building in the working tree; an open-ended one (improve, look into) does not. Low/medium risk and authorized: take the recommended approach, write the short design as **your proposal**, build, and list every assumed answer under **Decisions needed**. High risk and authorized: build the most conservative option, commit nothing, list every assumption and the pending approval under **Decisions needed**. Not authorized: design only, then stop. Never merge, push, or deploy.
-
-## The design gate
-
-Nothing gets built until the person approves the design (no human available: the no-human rule above). "Building" includes product code, scaffolding, installing dependencies, creating projects, adding test infrastructure, and starting implementation. Reading and exploring the repository are allowed. No test setup: state the choice from [contract-and-tdd.md](contract-and-tdd.md) (No test infrastructure) in the design so it is approved together.
-
-Exception: a **spike** the person agreed to may be built. It stays labeled throwaway; keeping it requires a new request that passes through the gate.
-
-Required sequence:
-1. Present approaches; the person picks one. If the person already chose, asks for the design directly, or you already labelled the choice as your call, put the recommended approach and the short design in one message for a single approval.
-2. Write the design doc (short or full).
-3. Get approval of the doc.
-4. Move to the contract and plan ([implementation-plan.md](implementation-plan.md)), or straight to the default workflow for small work.
+- For reversible implementation choices, choose the repository convention or a reasonable default and record material assumptions.
+- When a missing product rule changes money, permissions, data retention, or the public contract, ask one focused question and continue the parts independent of that decision. A complete existing spec can supply the rule.
+- For a destructive or external action, identify the exact target and effect. Use explicit authorization already given for that action. If authorization or the target is missing, continue local analysis, preparation, or checks while the operation waits.
+- If nobody can answer during the run, keep any consequential unresolved behavior out of the implementation. Record the decision needed and finish the authorized, independent work.
 
 ## Handling the first message
 
-- **Detailed request (spec or plan):** play it back briefly (≤ 100 words for small/medium work), note relevant findings about the current code or constraints, invite corrections, and ask the one open question that would most change the build. If nothing material is open, propose the short design and ask for approval.
-- **Vague request:** ask one open question about the biggest unsettled point and say what the answer would change.
-- If the person did not ask for discovery, end with a light offer to skip it and just start.
+For a detailed request, read the relevant code and start if the contract is settled. For a vague request, inspect the repository first and ask about the unresolved choice that would change the result. Present options only when the trade-off matters.
 
 ## Conversation rules
 
@@ -57,7 +43,7 @@ Required sequence:
 
 ## Playback
 
-Play back your understanding once before the design (≤ 100 words for small/medium work), then continue. Mark anything you filled in as **your proposal**. Vague enthusiasm ("sounds good") about a playback is not approval of a design.
+For complex work, summarize the intended outcome and any material assumptions when that helps the user catch a mismatch. Identify commitments that still require authorization.
 
 ## Approaches
 
@@ -81,16 +67,15 @@ Several independent projects → agree on an order and run discovery for one at 
 
 ## Builder check
 
-For projects, before handing the doc over, have a fresh subagent read it as the implementer would and list its questions. Sort them:
+For a substantial design that benefits from independent review, use an authorized reviewer to read it as the implementer would and list its questions. If delegation is unavailable, review the design from the implementer’s perspective. Sort them:
 - answered by existing context → add to the doc
 - minor → decide, mark as your call
 - need the person → ask in one message (max 3, each with your proposed default), most important first; the rest become proposals
 
 ## Red flags
 
-- Building or scaffolding before approval.
+- Acting on a material unresolved requirement or outside the authorized scope.
 - Asking questions the repository already answers.
 - Filling in defaults silently instead of marking them as proposals.
-- Skipping the approaches step.
 - Treating vague enthusiasm as approval.
-- Continuing to build on a spike without re-approval.
+- Treating authorization for a prototype as authorization to ship it.

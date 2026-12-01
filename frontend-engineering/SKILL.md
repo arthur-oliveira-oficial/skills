@@ -1,9 +1,9 @@
 ---
 name: frontend-engineering
-description: "Designs, builds, audits, and verifies production web UIs (frontend). Use for pages, sites, dashboards, SaaS apps, landing pages, admin, forms, onboarding, checkout, navigation, components, redesigns, visual polish, design options, missing states, CSS, themes, dark mode, responsive layout (mobile, tablet, desktop), UI bugs, slow pages, layout shift, frontend code review, UX/usability/accessibility audits, browser verification or QA, and any change to layout, styling, tokens, or visual states; with Next.js or Vite + React, Tailwind CSS, shadcn/ui or other component libraries, Vue, Nuxt, Angular, Svelte, or plain HTML/CSS; and for creating, validating, exporting, or applying a DESIGN.md design system (tokens, Tailwind theme, tokens.json). Not for backend-only work, native mobile apps, HTML email, or chart internals. Também: tela, página, página lenta, desempenho de UI, site, interface, formulário, painel, componente, layout, estilo, tema, responsivo, acessibilidade, usabilidade, redesign, design system."
+description: "Build, redesign, audit, and verify web interfaces. Use for pages, dashboards, components, responsive UI, accessibility, frontend performance, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.7.1"
+  version: "2.8.0"
 ---
 
 # Frontend Engineering
@@ -46,20 +46,21 @@ Identify the mode and read **only** the references it needs:
 | Audit accessibility (WCAG, keyboard, screen reader, contrast) | A11y audit | [interface-guidelines.md](references/interface-guidelines.md), [browser-verification.md](references/browser-verification.md) (axe and its blind spots), [quality-checklist.md](references/quality-checklist.md) (Accessibility) |
 | Mobile, tablet, desktop layouts, breakpoints, touch vs. pointer | Responsive | [responsive-layout.md](references/responsive-layout.md) |
 | Forms, interactions, a11y, fine details | Polish | [interface-guidelines.md](references/interface-guidelines.md) |
+| Web-generated PDF, print stylesheet, or printable preview | Print verification | [print-verification.md](references/print-verification.md) |
 | Browser check of a small change | Quick check | [browser-quick.md](references/browser-quick.md) |
 | Full browser pass or exploratory QA | Browser verification | [browser-verification.md](references/browser-verification.md) |
 | Before declaring any implementation work done | QA | [quality-checklist.md](references/quality-checklist.md) |
 
-Several rows can apply at once: read the union and deliver one report.
+Choose the primary route and read supporting references only for behavior the task touches. Reuse prior findings on follow-ups and deliver one report.
 
-**Required for any new screen or app.** Read the references your route lists before writing UI code: this list only summarizes them, and following this file alone produces incomplete work.
+**For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For a localized change, use the quick pass and check the affected state or breakpoint.
 
 1. For a Taste site with no existing theme, use the palette and type workflow in the bundled manual. For other work with no DESIGN.md or theme → the defaults in [visual-direction.md](references/visual-direction.md) (Defaults when the project has none); product UI is light and neutral with one highlight element per screen (Product vs. showcase).
-2. Every state from [screen-states.md](references/screen-states.md): loading, empty, empty after filter, error with retry, slow ("still saving…" after ~2 s), server unreachable, deleted elsewhere.
+2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
 3. Stable controls: a loading button keeps its width (invisible label, spinner on top); selected items keep the same font weight.
-4. Delete with undo for a few seconds; confirmation only when it cannot be undone.
-5. Tests for the logic and API, plus lint, types, and build.
-6. Browser check at 320, 375, 768, 1024, and 1440 px, light and dark, keyboard, axe, CLS; toasts and fixed bars never cover the last item.
+4. For a flow that deletes data, offer undo when the project can safely restore it. Confirm irreversible deletion.
+5. Run the relevant automated checks. Cover changed logic or API behavior where existing tests leave a meaningful gap.
+6. Use the full browser matrix for new screens and substantial flow changes. Check supported themes, keyboard, accessibility, overflow and layout stability as applicable. Verify the named role and state for authenticated flows.
 7. Report with a **States** section and "screenshots: N taken, N looked at".
 
 **Audit or review only:** do not edit or create files in the project; evidence goes outside it. Implementation: change the code, not just an audit.
@@ -93,13 +94,13 @@ Copy and track for substantial work:
 
 New project with no stack specified: a single page or prototype → plain HTML/CSS; an SPA, serverless app, internal dashboard, or "Vite" → Vite + React + TypeScript + Tailwind; other apps → Next.js App Router + TypeScript + Tailwind + lucide-react. shadcn/ui or any UI library: propose it in the first reply, add only if accepted.
 
-**2. Frame the UX.** Determine product type, primary user and job-to-be-done, the screen's primary action, information hierarchy, appropriate density, required trust level, and every state: loading, empty, error, success, disabled, partial; for a new screen or flow, walk the catalogue in [screen-states.md](references/screen-states.md). Several screens or a vague request: list each item with its job and primary action, and state your reading of ambiguous words ("pricing page = the bakery's price list, not subscription plans"); with a human reachable, confirm that list in the first questions.
+**2. Frame the UX.** Determine product type, primary user and job-to-be-done, the screen's primary action, information hierarchy, appropriate density, required trust level, and the applicable states. For a new screen or flow, use [screen-states.md](references/screen-states.md). Ask only about unresolved choices that materially change the flow or scope.
 
 **3. Visual direction.** Write a 6-item internal brief (mood, visual anchor, density, surface strategy, typography, interaction character). Details in [visual-direction.md](references/visual-direction.md). If DESIGN.md exists, the direction comes from it.
 
 **4–6. Build.** Structure and responsiveness before decoration. Mobile-first: base classes for the smallest viewport, `sm:`/`md:`/`lg:` only to enhance. Reuse existing components, tokens, validation, state, and translations.
 
-**7. Validate.** Run the available lint, typecheck, tests, and build. Then verify in a real browser with `agent-browser`: small change → [browser-quick.md](references/browser-quick.md); otherwise the full pass in [browser-verification.md](references/browser-verification.md) (`skills get core` only there, unless the host provides agent-browser tools), with screenshots as evidence (absolute paths). Close the session and stop any server you started by its own PID (keep `$!` when you start it, or `lsof -ti tcp:<your port>`); never `pkill`, `killall`, or a name pattern, which also kills other projects' servers. If the `agent-browser` CLI is missing, use the host's browser tools (agent-browser MCP, built-in browser) and name them; with no browser tool or an app that cannot run, list the checks as **NOT VERIFIED**; never claim a pass you did not run.
+**7. Validate.** Run the relevant repository checks. For authenticated flows, confirm the actual route, environment, user role, test data and UI state before recording evidence. Then verify in a real browser with `agent-browser`: small change → [browser-quick.md](references/browser-quick.md); otherwise the full pass in [browser-verification.md](references/browser-verification.md) (`skills get core` only there, unless the host provides agent-browser tools), with screenshots as evidence (absolute paths). Close the session and stop any server you started by its own PID (keep `$!` when you start it, or `lsof -ti tcp:<your port>`); never `pkill`, `killall`, or a name pattern, which also kills other projects' servers. If the `agent-browser` CLI is missing, use the host's browser tools (agent-browser MCP, built-in browser) and name them; with no browser tool or an app that cannot run, list the checks as **NOT VERIFIED**; never claim a pass you did not run.
 
 **8. Report.** Keep these parts even when the host prefers short final messages: the checks with results, the **States** section for new screens, "screenshots: N taken, N looked at", and **Not verified**. With `engineering-gauntlet` active, use its report, browser checks as Evidence rows. Otherwise: files changed, design decisions and why (also appended to DESIGN.md › Decisions log when that section exists), shared pieces changed and the screens they affect, what the quality checklist made you fix before showing, UX laws that drove a change, checks run with `PASS`/`FAIL` and the command, open items and risks, then **Not verified**. Either way, new screens or flows get a **States** section (one line per catalogue group: applies / doesn't apply with reason / open / checked; format in [screen-states.md](references/screen-states.md)), and label each check `input` (real keyboard/click), `dom` (DOM/computed-style read), or `stub` (intercepted/scripted); a branch only stubbed or untested (4xx, 2xx with no backend) goes under **Not verified**, not into a pass total. Rerun invalid measurements in the changed area.
 
@@ -128,4 +129,4 @@ New project with no stack specified: a single page or prototype → plain HTML/C
 
 ## Relationship with the `engineering-gauntlet` skill
 
-For interface work this skill leads. For medium/high-risk changes (auth, payments, data, critical flows), also load `engineering-gauntlet` if installed and apply its gates; without it, these suffice: behavioral contract, tests first, reproducible evidence. State which gates you applied. Static pages with no test infrastructure: scripted browser checks run red-then-green count as the tests.
+For interface work this skill leads. For medium/high-risk changes (auth, payments, data, critical flows), also load `engineering-gauntlet` if installed and apply its gates; without it, these suffice: behavioral contract, focused regression checks, reproducible evidence. State which gates you applied. Static pages with no test infrastructure: scripted browser checks run red-then-green count as the tests.

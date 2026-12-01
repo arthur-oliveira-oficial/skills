@@ -37,16 +37,20 @@ Technical correctness over social comfort. Verify before implementing; ask befor
 
 ## Finishing a development branch
 
-Run when implementation is complete and reviewed. The work should already be committed on a feature branch (see `SKILL.md`, step 9). If it is not committed and the human asked for or approved commits (and the host/project allow them), commit it (staging only the paths you changed, never a path dirty before you started); otherwise list "commit" first under **Decisions needed** and run nothing below until the human allows it.
+Run when implementation is complete and the relevant checks are recorded. Follow the user's requested delivery action directly. A feature branch is the default for new commits. Use an explicitly named default branch when allowed. If the user requested only local changes, leave the verified work in the working tree.
 
-1. **Verify:** run the full test suite (plus lint, types, build); reuse the last full-suite, lint, types and build results if HEAD and the working tree are unchanged since that run (state the revision). Compare with the recorded baseline: any failure not in the baseline → report and stop; no options until it passes. Baseline failures are listed as pre-existing and do not block.
+For an explicit commit and push to a named branch, verify the current or intended checkout, the destination remote and its branch, and the staged and outgoing scope. Fetch to check divergence before pushing. Preserve unrelated staged or unstaged changes. If the outgoing range would publish unrelated commits or require rewriting history, stop that push and report the specific conflict. For a high-risk release with missing independent review, follow [risk-and-review.md](risk-and-review.md). After an authorized push, compare the published branch revision with the expected commit.
+
+Use the branch-finishing workflow below when choosing a merge, PR, keep, or discard action.
+
+1. **Verify:** apply the scope in [verification-and-evidence.md](verification-and-evidence.md). Reuse passing checks when the revision, relevant working-tree changes, and configuration are unchanged. Compare failures with the baseline and resolve relevant regressions before delivery.
 2. **Detect the environment:**
    ```bash
    git rev-parse --git-dir --git-common-dir   # differ → inside a worktree
    git branch --show-current                  # empty → detached HEAD
    ```
 3. **Determine the base branch** the work forked from. If unclear, ask before merging.
-4. **Present the options** and wait for the choice:
+4. **Use the requested action.** If the user asks to choose a delivery action, present the applicable options:
    1. Merge locally into the base branch.
    2. Push and open a pull request.
    3. Keep the branch as-is.
@@ -62,7 +66,7 @@ Run when implementation is complete and reviewed. The work should already be com
    - If removal is refused because of uncommitted files, **never force it**: show the files and let the human commit, move, or delete them.
    - Leave worktrees the host environment created alone.
 
-Merging, pushing, and opening PRs are external side effects: do them only after the human picks that option.
+Use existing authorization for the chosen action and target. When missing, request it before that side effect.
 
 ## Rationalizations
 
