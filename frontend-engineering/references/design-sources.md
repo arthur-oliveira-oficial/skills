@@ -28,7 +28,7 @@ node "$taste/scripts/gate.mjs" --start index.html --kind place --category bakery
 node "$taste/scripts/start.mjs" deal --page place --trade bakery
 ```
 
-Use the manual’s page plan, type and palette tools, starter and layout library. Follow its guides for photography and credits, icons, UI fragments, diagrams, motion, effects and copy as the brief calls for them. In an existing project, bring in the assets used by the page and integrate them with its framework and design system.
+Use the manual’s page plan, type and palette tools, starter and layout library. Apply those resources within the [required stack for new web projects](../SKILL.md#workflow) or the existing project's framework and design system. Use the project's component and icon libraries when adapting UI fragments. Follow the manual’s guides for photography and credits, diagrams, motion, effects and copy as the brief calls for them.
 
 Run the manual’s copy, consistency, layout, screenshot and performance checks on the rendered page. Inspect the screenshots, correct findings, rebuild as needed and invoke the finish gate explicitly from the project directory. Report the actual gate result and open findings. The original plugin’s host-specific hook is included in its source package. The parent skills invoke the gate through the CLI.
 

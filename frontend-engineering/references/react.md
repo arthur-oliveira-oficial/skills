@@ -1,13 +1,12 @@
-# React: Next.js or Vite, with or without shadcn/ui
+# React with Vite or Next.js
 
 ## Contents
 - Detect the stack
-- Supported stacks and defaults
+- New projects
 - Next.js (App Router)
 - Vite + React (SPA)
 - Tailwind CSS (v3 and v4)
-- With shadcn/ui
-- Without shadcn/ui
+- shadcn/ui
 - Components
 - Data and loading
 - Icons
@@ -26,22 +25,15 @@ Before any code, identify the real combination by reading files — never assume
 | `tailwindcss` v4 / `@import "tailwindcss"` / `@tailwindcss/vite` | Tailwind v4 (CSS config via `@theme`) |
 | `tailwind.config.*` and `@tailwind base` | Tailwind v3 |
 | `components.json` and `components/ui/*` | shadcn/ui installed |
-| `@radix-ui/*`, `@base-ui/react`, `@base-ui-components/*`, `react-aria-components`, `@headlessui/react` | Headless primitives without shadcn |
-| `@mui/*`, `antd`, `@chakra-ui/*`, `@mantine/*` | Own component library — **use it**, do not introduce shadcn |
+| `@radix-ui/*`, `@base-ui/react`, `@base-ui-components/*`, `react-aria-components`, `@headlessui/react` | Headless primitives |
+| `@mui/*`, `antd`, `@chakra-ui/*`, `@mantine/*` | Existing component library |
 | `pnpm-lock.yaml` / `yarn.lock` / `bun.lock` / `bun.lockb` / `package-lock.json` | Package manager to use |
 
-Record the detected combination in the final report. Defaults for new projects: see SKILL.md (Detect the stack).
+Record the detected combination in the final report. Use the established components and theming when maintaining an existing project.
 
-## Supported stacks and defaults
+## New projects
 
-| Stack | Routing | Data | Components |
-|---|---|---|---|
-| Next.js + shadcn | App Router (file-based) | Server Components, Server Actions, server-side `fetch` | shadcn/ui |
-| Next.js without shadcn | App Router | same | custom components + headless primitives |
-| Vite + React + shadcn | React Router or TanStack Router (whichever exists) | TanStack Query or the project's pattern | shadcn/ui |
-| Vite + React without shadcn | same | same | custom components + headless primitives |
-
-In all of them: TypeScript, Tailwind, and `lucide-react`, unless the project has a different convention.
+Follow the stack rule in [SKILL.md](../SKILL.md#workflow) and use the framework guidance below. Set up Tailwind CSS, `shadcn/ui`, and `lucide-react` in the TypeScript project alongside the selected framework.
 
 ## Next.js (App Router)
 
@@ -74,9 +66,9 @@ In all of them: TypeScript, Tailwind, and `lucide-react`, unless the project has
 - Combine classes with `cn()` (`clsx` + `tailwind-merge`) and variants with `cva` when the project already uses it or when there are ≥ 2 real variants.
 - Do not mix syntax versions: follow the installed version.
 
-## With shadcn/ui
+## shadcn/ui
 
-Treat shadcn as editable source code, not a visual constraint.
+Initialize `shadcn/ui` with its CLI for the chosen framework when creating a project. Use TypeScript and the project's Tailwind theme. Customize the generated components to match the visual direction and preserve their accessible behavior.
 
 1. Read `components.json` (style, aliases, `rsc: true/false`, Radix or Base UI base).
 2. Inspect the existing `components/ui/*`.
@@ -84,18 +76,6 @@ Treat shadcn as editable source code, not a visual constraint.
 4. In **Vite**, confirm `rsc: false` and the `@/` alias are configured; `"use client"` in components is irrelevant.
 5. Compose from existing primitives; customize to the visual direction while preserving accessible behavior.
 6. Do not hand-recreate a complex primitive (Dialog, Popover, Combobox, DropdownMenu, Tabs, Tooltip) that shadcn already provides.
-
-## Without shadcn/ui
-
-When the project does not use shadcn (or the user does not want it):
-
-- **Do not install shadcn on your own.** Ask or follow the request.
-- If there is a component library (MUI, Mantine, Chakra, Ant), use it and its theme system; apply the visual direction through theme customization, not by overriding CSS at each usage.
-- If there are headless primitives (Radix, Base UI, React Aria, Headless UI), style them with Tailwind — they handle focus, keyboard, and ARIA.
-- With none of those:
-  - Simple components (Button, Input, Card, Badge, Label, Textarea, native Select) → write them with semantic HTML + Tailwind, organized in `src/components/ui/`, with `cn()` and variants via `cva` or a mapping object.
-  - Components with complex focus/keyboard behavior (dialog, menu, combobox, popover, tooltip, tabs) → prefer native elements when sufficient (`<dialog>`, `<details>`, `<select>`, the `popover` attribute) or propose adding **one** headless package (Radix or React Aria) instead of reimplementing accessibility by hand.
-- Keep the same quality bar: focus, disabled, loading, and error states; consistent variants; theme tokens.
 
 ## Components
 
@@ -114,7 +94,7 @@ When the project does not use shadcn (or the user does not want it):
 
 ## Icons
 
-`lucide-react`, unless another strategy is established. Import individually; consistent size per context; icons clarify, they do not decorate. Icon-only → `aria-label` (plus tooltip if unfamiliar); decorative → `aria-hidden="true"`. Do not mix filled and outline styles. Conventional icons: `Search`, `Settings`, `Plus`, `Trash2`, `Pencil`, `ExternalLink`, `Ellipsis`, `X`, `Menu`.
+Use `lucide-react` in new projects and follow the established icon strategy in existing ones. Import icons individually and use a consistent size per context. Provide an accessible name for icon-only controls and set `aria-hidden="true"` on decorative icons. Conventional Lucide icons include `Search`, `Settings`, `Plus`, `Trash2`, `Pencil`, `ExternalLink`, `Ellipsis`, `X`, and `Menu`.
 
 ## Performance
 

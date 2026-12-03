@@ -33,7 +33,7 @@ Identify the mode and read **only** the references it needs:
 |---|---|---|
 | Create, validate, export, or import a `DESIGN.md`; audit design-system drift | Design system | [design-md.md](references/design-md.md) |
 | Any frontend change when a DESIGN.md exists | Apply design system | [apply-design-md.md](references/apply-design-md.md) |
-| New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md); [react.md](references/react.md) only when React is detected or chosen |
+| New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md). For new projects and existing React projects, read [react.md](references/react.md). |
 | Options, alternatives, variations, "I don't like it", "rethink this" | Proposals | [proposals.md](references/proposals.md), plus the Build or Redesign references |
 | "Which states are missing?", "is this ready for dev?" | States | [screen-states.md](references/screen-states.md) |
 | Improve existing UI | Redesign | [visual-direction.md](references/visual-direction.md), [ux-laws.md](references/ux-laws.md), [responsive-layout.md](references/responsive-layout.md) |
@@ -82,17 +82,12 @@ Copy and track for substantial work:
 
 **1. Inspect.** Read `AGENTS.md`/`CLAUDE.md`/README and `package.json`. List `components/ui` and the app tree; open only the files you will change, their imports, and the token/global CSS file. Never speculate about unopened code. DESIGN.md: `docs/design/DESIGN.md`, else at the root or under `docs/`; one found elsewhere is canonical (no duplicate). Substantial change to existing UI that can run: capture a baseline before the first edit (375 and 1440 screenshots, `a11y --json`, `vitals --json` in `<abs>/baseline/`; see [browser-verification.md](references/browser-verification.md)). Small change: none ("baseline: not captured").
 
-**Detect the stack** from files and adapt:
+**Required stack for new web projects:**
 
-| Signal | Stack | Adaptation |
-|---|---|---|
-| `next` dependency, `next.config.*` | Next.js (App Router if `app/`) | Server Components by default; shadcn via CLI if `components.json` |
-| `vite` dependency, `vite.config.*` | Vite + React SPA | No `"use client"`/Next APIs; the project's router; shadcn only with `components.json` (`rsc: false`), else headless primitives for complex focus/keyboard |
-| `@mui/*`, `@mantine/*`, `@chakra-ui/*`, `antd` | Existing library | Use it and its theme; do not introduce shadcn |
-| `vue`/`nuxt`, `@angular/core`, `svelte` | Other framework | Same principles; the framework's idioms |
-| No `package.json` | Plain HTML/CSS | Semantic HTML, CSS custom properties as tokens |
+- **SPA or internal dashboard** — React with Vite, TypeScript, Tailwind CSS, `lucide-react` for icons, and `shadcn/ui` for components.
+- **All other web projects** — React with Next.js (App Router), TypeScript, Tailwind CSS, `lucide-react` for icons, and `shadcn/ui` for components. This includes standalone pages and prototypes outside the first category.
 
-New project with no stack specified: a single page or prototype → plain HTML/CSS; an SPA, serverless app, internal dashboard, or "Vite" → Vite + React + TypeScript + Tailwind; other apps → Next.js App Router + TypeScript + Tailwind + lucide-react. shadcn/ui or any UI library: propose it in the first reply, add only if accepted.
+Set up the selected stack as part of creating the project. For work inside an existing project, detect its stack from its files and follow that stack. Migrate when the user requests it.
 
 **2. Frame the UX.** Determine product type, primary user and job-to-be-done, the screen's primary action, information hierarchy, appropriate density, required trust level, and the applicable states. For a new screen or flow, use [screen-states.md](references/screen-states.md). Ask only about unresolved choices that materially change the flow or scope.
 
