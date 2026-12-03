@@ -17,7 +17,7 @@ Start with the user's task and its entry and exit points. For example, a person 
 
 ## Choose the relevant guide
 
-For branded mobile UI, a visual redesign, or a Taste or Anthropic design request, use the [bundled design workflows](references/design-sources.md). Apply the native design review to app screens and the complete web build and browser checks to a Taste page delivered through a PWA or TWA.
+For branded mobile UI, a visual redesign, or a public-facing page delivered as a PWA or TWA, apply the [design practices](references/design-sources.md). Review native screens on the device or simulator and web routes in the browser.
 
 | When working on | Read |
 | --- | --- |

@@ -25,7 +25,7 @@ Compliance, security, consent, and the user's ability to complete the task overr
 
 ## Routing
 
-For a new visual identity or substantial redesign, use the bundled Anthropic guide. For company sites, landing pages and requests for the full Taste workflow, also use its templates, asset library and browser gate. The project precedence above applies throughout. [Bundled design workflows](references/design-sources.md)
+For a new visual identity, substantial redesign, or public-facing site, apply the [design practices](references/design-sources.md) to the brief, page plan, and visual review.
 
 Identify the mode and read **only** the references it needs:
 
@@ -55,7 +55,7 @@ Choose the primary route and read supporting references only for behavior the ta
 
 **For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For a localized change, use the quick pass and check the affected state or breakpoint.
 
-1. For a Taste site with no existing theme, use the palette and type workflow in the bundled manual. For other work with no DESIGN.md or theme → the defaults in [visual-direction.md](references/visual-direction.md) (Defaults when the project has none); product UI is light and neutral with one highlight element per screen (Product vs. showcase).
+1. For a public-facing site with no existing theme, derive the palette and type roles from its subject and content using the [design practices](references/design-sources.md). For other work with no DESIGN.md or theme, use the [visual direction defaults](references/visual-direction.md#defaults-when-the-project-has-none).
 2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
 3. Stable controls: a loading button keeps its width (invisible label, spinner on top); selected items keep the same font weight.
 4. For a flow that deletes data, offer undo when the project can safely restore it. Confirm irreversible deletion.

@@ -1,6 +1,6 @@
 # Skills
 
-Agent skills for Claude Code, Codex, and other agents that read `SKILL.md`.
+Agent skills for Claude Code, Codex, Google Antigravity, and OpenCode. All four use the same `SKILL.md` bundles from this repository.
 
 | Skill | Use it for |
 |---|---|
@@ -12,28 +12,34 @@ The skills are written in English and respond in the language of the user's mess
 
 ## Install
 
-Symlink each skill folder into the agent's skills directory. With symlinks, `git pull` in this repo updates every agent at once.
+Choose a skill directory for each agent and install the whole skill folder so its references, scripts, and assets are available.
+
+| Agent | User-wide directory | Directory at the project root | To invoke `frontend-engineering` |
+|---|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `.claude/skills/` | `/frontend-engineering` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) | `~/.agents/skills/` | `.agents/skills/` | `$frontend-engineering` |
+| [Google Antigravity](https://antigravity.google/docs/skills) (App, CLI, and IDE) | `~/.gemini/config/skills/` | `.agents/skills/` | `/frontend-engineering` in the App or CLI |
+| [OpenCode](https://opencode.ai/docs/skills/) | `~/.config/opencode/skills/` | `.opencode/skills/` | `@frontend-engineering` |
+
+For a project shared across all four agents, use `.claude/skills/` for Claude Code and `.agents/skills/` for Codex, Antigravity, and OpenCode. OpenCode also discovers user-wide skills from `~/.claude/skills/` and `~/.agents/skills/`.
+
+Run this from the root of this repository. Set `skills_dir` to the user-wide directory or to an absolute project directory from the table. Symlinks pick up repository updates when you run `git pull`.
 
 ```bash
-# Run from this repo's root.
-# Claude Code (all projects)
-mkdir -p ~/.claude/skills
-ln -sfn "$PWD/frontend-engineering" ~/.claude/skills/frontend-engineering
-ln -sfn "$PWD/engineering-gauntlet" ~/.claude/skills/engineering-gauntlet
-ln -sfn "$PWD/mobile-engineering" ~/.claude/skills/mobile-engineering
-
-# Codex (all projects)
-mkdir -p ~/.codex/skills
-ln -sfn "$PWD/frontend-engineering" ~/.codex/skills/frontend-engineering
-ln -sfn "$PWD/engineering-gauntlet" ~/.codex/skills/engineering-gauntlet
-ln -sfn "$PWD/mobile-engineering" ~/.codex/skills/mobile-engineering
-
-# or per project (copies, pinned to this version)
-SKILLS_REPO="$PWD"; cd /path/to/project
-mkdir -p .claude/skills && cp -R "$SKILLS_REPO/frontend-engineering" "$SKILLS_REPO/engineering-gauntlet" "$SKILLS_REPO/mobile-engineering" .claude/skills/
+skills_dir="$HOME/.agents/skills"
+mkdir -p "$skills_dir" && for skill in frontend-engineering engineering-gauntlet mobile-engineering; do
+  target="$skills_dir/$skill"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    printf 'Keeping existing entry: %s\n' "$target"
+  else
+    ln -s "$PWD/$skill" "$target"
+  fi
+done
 ```
 
-`ln -sfn` is safe to re-run when the target is a link (it replaces it); if the target is a real directory, remove it first (`rm -r ~/.claude/skills/<skill>`), and `rm -r` a per-project copy before re-copying. Restart the agent after installing. In Claude Code, invoke explicitly with `/frontend-engineering`, `/engineering-gauntlet` or `/mobile-engineering`; in other agents, invoke them by name or let the agent pick them from their descriptions. Each skill folder carries its own MIT `LICENSE`. Frontend and mobile also bundle the complete Taste Skill repository and Anthropic frontend-design plugin with their own licenses and asset credits. Both work from standalone skill copies. See the [frontend workflow](frontend-engineering/references/design-sources.md) and [native and mobile web workflow](mobile-engineering/references/design-sources.md).
+To share checked-in skills with teammates, copy the complete folders into the project directories. Start a new agent session after installation if the skills do not appear in the current session.
+
+Each skill folder carries its own MIT `LICENSE`. The [frontend design practices](frontend-engineering/references/design-sources.md) and [mobile design practices](mobile-engineering/references/design-sources.md) credit the Anthropic frontend-design guide and Taste Skill and adapt their principles for this repository.
 
 ## Optional dependency: agent-browser
 

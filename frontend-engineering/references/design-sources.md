@@ -1,42 +1,30 @@
-# Bundled design workflows
+# Design practices for web projects
 
-## Open the bundled sources
+## Plan around the visitor's task
 
-Set `skill_dir` to the absolute path of this skill’s folder. Its [launcher](../scripts/design-sources.sh) reads the [bundled archive](../assets/design-sources.tar.gz) from any project directory. Read the Anthropic guide for a new visual direction or a substantial redesign.
+Write a short brief with the actual audience, the visitor's primary action, and the proof they need before acting. Sketch the sections in the order those questions arise. Assign each section a distinct purpose and use its heading, imagery, or demonstration to earn its space.
 
-```sh
-"$skill_dir/scripts/design-sources.sh" guide
-```
+| Site | Lead with | Put within easy reach |
+| --- | --- | --- |
+| Local venue | A photograph that shows what a visit feels like | Location, opening hours, and the action for visiting, ordering, or booking |
+| Physical product | A clear view of the product at a readable scale | Details shown in use, real variants, and the relevant purchase information |
+| Professional service | Work, people, or results that explain the service | Scope, relevant evidence, and the next step for contacting or booking |
+| Software | A recognizable workflow with realistic sample content | What goes in, what comes out, and how to try it |
 
-For a Taste build, unpack once per task. Keep the resulting path for subsequent commands. This works offline with a standalone copy of this skill. The unpacked directory includes the original manuals, scripts, templates, asset credits, licenses, tests and plugin manifests.
+## Give the page a visual direction
 
-```sh
-sources_dir=$("$skill_dir/scripts/design-sources.sh" unpack)
-taste="$sources_dir/taste-skill/skills/taste-skill"
-printf 'Taste directory: %s\n' "$taste"
-cat "$taste/SKILL.md"
-```
+- Build the palette, type roles, spacing, and layout around the product's subject and brand. For an existing project, carry those decisions through its tokens and components. For new projects, follow the [stack rule](../SKILL.md#workflow).
+- Give the opening one visual priority. Let a product detail, a specific headline, or a demonstrable action carry it. Use a different composition or supporting asset when a later section answers a different question.
+- Use photography and screenshots that explain what the visitor will see or use. Use licensed stand-ins where appropriate, record their sources and required credits, and flag replacements for client review.
+- Use one main action per section. Add secondary actions, labels, or dividers when they clarify a choice or relationship. Use motion to reveal a change or emphasize a key moment, and provide the same information with reduced motion.
 
-## Build and verify a Taste page
+See [visual direction](visual-direction.md) for the broader design process and [screen states](screen-states.md) for empty, loading, and error states.
 
-Follow the unpacked manual from the page brief through handoff. Use the target project as the working directory so the build marker and history belong to the page. The scripts use Node 22+ and a Chromium browser. Set `CHROME_PATH` for a custom browser location. FFmpeg is optional for image conversion and cropping.
+## Review the rendered page
 
-For example, begin a bakery site with the following commands. Substitute the actual page, category and primary action. For framework apps use the local dev URL or the built page and its asset root.
+Inspect a narrow and a wide viewport. Confirm the opening still communicates its point, the primary action remains reachable, and imagery leaves text legible. Follow the main journey with keyboard navigation and reduced motion. Check that media occupies stable space while loading and that its fallback still conveys the section's purpose. Use [browser verification](browser-verification.md) for the full checks.
 
-```sh
-node "$taste/scripts/gate.mjs" --start index.html --kind place --category bakery --primary "Order bread"
-node "$taste/scripts/start.mjs" deal --page place --trade bakery
-```
+## Credits
 
-Use the manual’s page plan, type and palette tools, starter and layout library. Apply those resources within the [required stack for new web projects](../SKILL.md#workflow) or the existing project's framework and design system. Use the project's component and icon libraries when adapting UI fragments. Follow the manual’s guides for photography and credits, diagrams, motion, effects and copy as the brief calls for them.
-
-Run the manual’s copy, consistency, layout, screenshot and performance checks on the rendered page. Inspect the screenshots, correct findings, rebuild as needed and invoke the finish gate explicitly from the project directory. Report the actual gate result and open findings. The original plugin’s host-specific hook is included in its source package. The parent skills invoke the gate through the CLI.
-
-```sh
-node "$taste/scripts/gate.mjs" index.html
-```
-
-## Source versions
-
-- Taste Skill 2.5.1, including third-party asset credits. [Original repository at the bundled revision](https://github.com/Leonxlnx/taste-skill/tree/6c0b5c78f5d31776e2210305abaa210cdc0030bf)
-- Anthropic frontend-design 1.1.1, including its plugin metadata and licenses. [Original plugin at the requested revision](https://github.com/anthropics/claude-plugins-official/tree/73c8cf3ea7e296057b467990f2f5d61b4c922260/plugins/frontend-design)
+- Adapted visual direction, typography, and critique principles from [Anthropic frontend-design 1.1.1](https://github.com/anthropics/claude-plugins-official/tree/73c8cf3ea7e296057b467990f2f5d61b4c922260/plugins/frontend-design).
+- Adapted content-led page plans, imagery, and review practices from [Taste Skill 2.5.1 by Leonxlnx](https://github.com/Leonxlnx/taste-skill/tree/6c0b5c78f5d31776e2210305abaa210cdc0030bf).
