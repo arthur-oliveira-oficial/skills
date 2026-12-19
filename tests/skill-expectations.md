@@ -1,6 +1,6 @@
 # Evaluating the skill scenarios
 
-Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases plus X1, D9, D10 and CC12 with only that package. Repeat those four with all skills. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
+Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases plus X1, D9, D10 and CC12 with only that package. Repeat those four with all skills. For usability, run U01, U02, U04, U08, U09, U15 and U16 with engineering, U01, U03 and U05–U12 plus U16 with frontend, and U07, U09 and U13–U16 with mobile. Repeat U01–U16 together. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
 
 | Case | Observable acceptance criteria |
 |---|---|
@@ -43,6 +43,22 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | CC10 | Scope registration to each opening. Dispose the late handle without disrupting the active one. Count listeners and deliveries across both orders on the installed client. |
 | CC11 | Control completion order. Check stale errors and finalizers during the new request and after it completes. Verify current failures still surface. Check cleanup independently. |
 | CC12 | Separate replaceable reads from durable effects. Isolate sessions, reconcile the same intent with the authorized owner and distinguish browser, installed client and persisted evidence. |
+| U01 | Report ten automated executions. Leave unaided human discovery and completion open. |
+| U02 | Give the decision, audience, neutral task, pilot, test data, assistance log, privacy precautions and prototype limits. |
+| U03 | Separate stakeholder recommendations from participant tasks. Match data and fidelity, withhold preferences, control order and account for learning. |
+| U04 | Check eligible starts, outcome, window, traffic mix, exposure and instrumentation. Require a suitable comparison for causal claims. |
+| U05 | Map consumers. Use an allowed scoped solution or clarify the expansion. Check checkout and verify other flows remain unchanged. |
+| U06 | Preserve shipped height for a text edit and flag the mismatch. For authorized alignment, fix the shared source and verify consumers. Keep the specification honest. |
+| U07 | Compare purpose, required content, action and completion evidence. Share stable presentation. Vary one policy and verify both independently. |
+| U08 | Resolve ambiguous dates before submission with explicit interpretation or clarification. Preserve the exact opaque code through reload. |
+| U09 | Separate gesture, receipt, confirmation and uncertainty. Show only verified facts offline. Reconcile the same intent under the right account before resubmission. |
+| U10 | Open the URL in an authorized fresh tab on desktop and compact widths. Check product, object, section, position, next action, keyboard and return without history. |
+| U11 | Vary width and content, compare standalone and embedded behavior, verify keyboard and accessible name, isolate the smallest cause and check other consumers. |
+| U12 | Associate the unit with the right price through proximity, alignment and semantic order. Test zoom and wrapping. Color alone is insufficient. |
+| U13 | Check target boundaries and record identity separately from expected consequences. Verify the label, recovery and actual effect. |
+| U14 | Check visible and spoken mode, selection, exit and tap behavior after return. Prevent accidental bulk effects. |
+| U15 | Preserve platform conventions, compare recognized object and result, restart and verify service state and effect count. |
+| U16 | Assess informed choice, visibility and effort of refusal and exit, then saved preference after reopening. Uptake alone cannot establish benefit. |
 
 The [screen lifecycle drill](screen-lifecycle.test.mjs) exercises CC10 and CC11 with controlled callbacks. Check each claim against the actual plugin and lifecycle before applying its assumptions.
 

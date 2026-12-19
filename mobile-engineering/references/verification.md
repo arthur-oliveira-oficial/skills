@@ -21,6 +21,22 @@ For Swift, use the target's Swift Testing or XCTest suite and run the affected U
 
 For [React Native testing](https://reactnative.dev/docs/testing-overview), use component tests for user-visible states and callbacks. For [Expo](expo.md), record the SDK, client type, build identity and update runtime when relevant. Report diagnostics, bundling, native compilation and device interaction separately. Use a native build on each affected OS for navigation, system Back, the keyboard, native modules and screen-reader behavior. Report unavailable targets and the checks actually completed.
 
+## Intent and orientation
+
+Trace the intended action, the target that received it, the active mode and the result on the device and at the service. If intent is unknown, keep the diagnosis tentative. A repeated tap alone cannot tell you why someone tried again.
+
+| Observation | Change to try | Check |
+|---|---|---|
+| Intended action, adjacent item affected | Check hit areas, spacing and stable IDs through reorder. | Tap both sides of the boundary and use the accessible alternative. Check which record changed, effect count and where focus lands. |
+| Intended item, different expected consequence | Clarify the verb, affected object and finality. Offer recovery only if supported. | Ask what the action will do before use, then compare the expectation with the persisted result. |
+| Tap opens in one mode and selects in another | Show and announce the active mode, selection count, item state and way out. | Interrupt a selection and return by notification. Check the restored or cleared mode against the contract. Verify the first tap, exit and a subsequent ordinary tap. No silent batch action or retargeting. |
+
+For either kind of mistake, exercise the actual recovery path. If reversal is supported, restore the affected item, reopen and verify its identity, persisted state and untouched neighbors. Otherwise check that the consequence is clear before acting and no unavailable undo is promised.
+
+For interrupted submissions test [resume and process restart separately](design-sources.md#compare-tasks-across-platforms), counting stored effects for each. On return by link, notification or relaunch, recheck access before showing details. Verify with enlarged text and TalkBack or VoiceOver that the account, object, saved work, last confirmed outcome and next safe action are identifiable. For pending work check the [visible and announced outcome](#durable-operations) before offering another submission.
+
+For an authorized observation, give the goal without teaching the gesture. Record the first attempt and any help. Ask what changed and what remains before explaining the interface. Report the person's interpretation separately from device and service evidence.
+
 ## Leaving and reopening a screen
 
 Identify who owns the subscription, request and result. A shared service can outlive the screen. Detach that observer without stopping other consumers. Check the actual lifecycle boundary, such as Android Activity recreation with a surviving ViewModel, an Apple view identity change or a reopened [React Native search](react-native.md#build-a-shared-flow).
@@ -33,6 +49,8 @@ Identify who owns the subscription, request and result. A shared service can out
 ## Durable operations
 
 Apply only to flows with durable writes or a promise of recovery. Identify the owner and lifetime of a draft, queued intent, accepted work, unconfirmed outcome, confirmed effect, rejection and conflict. Derive transitions from the actual API and storage contract. A lost reply can follow a commit.
+
+Trace each change in the visible and spoken status. Acknowledge the tap immediately. A local ID alone leaves delivery unknown. Only an acknowledgment from the service permits “Request received”. If the connection drops after that receipt, keep completion unknown until the same authorized account can reconcile the original request. Test late success and rejection separately, including which next actions the app enables.
 
 - Persist the minimum permitted operation identity, account, base revision and recovery data before sending when resumption is promised. Distinguish the target (order and line), action ID and revision covering the rule. Include the applicable policy or quote version when the contract uses one. Bind callbacks to their originating session and intent. Resolve status through an authorized lookup or a verified replay-safe API. Never automatically resend an uncertain effect without a valid guarantee. Explain unresolved recovery to the user.
 - Reuse the same identity for one intent across restarts and retries. A separate intentional order gets a new identity even with identical items. Verify the first persisted effect and count effects again after recovery and after a second intentional order. Mark server effects unverified if only client evidence exists.

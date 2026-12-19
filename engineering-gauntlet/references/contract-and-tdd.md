@@ -18,6 +18,8 @@ Write a short change contract before editing production code:
 
 - **Scope** and explicit **non-goals**.
 - **Observable outcomes** (external inputs/outputs, persisted effects, emitted events).
+- **Input equivalence.** Define accepted representations per field. Preserve opaque identifiers exactly, including significant whitespace. An ambiguous date without a known convention needs clarification or explicit confirmation of the interpreted month and day. Test both interpretations and trace input, payload, stored value and reload.
+- **Usability claims** where relevant. Separate observed interface state, service effect and [assumptions about understanding](discovery.md#evaluate-a-user-task). For an interrupted submission, distinguish gesture feedback, receipt and confirmed outcome. Preserve the last verified state, surface uncertainty and reconcile the same intent under the authorized account before retry.
 - **Failure behavior** (validation, rejection, dependency error, timeout).
 - **Operational promises** when relevant. Name the affected journey, representative load or interruption, acceptable outcome and [how to measure it](verification-and-evidence.md#architecture-fitness-functions).
 - **Compatibility constraints** (public APIs, persisted formats, older clients).

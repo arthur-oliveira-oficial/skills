@@ -7,6 +7,7 @@ When someone asks for options, they want to **choose**, not to be handed a winne
 - Divergence axes
 - The check before building
 - Where the options live
+- Comparing options with participants
 - Presenting them
 - After the answer
 
@@ -15,7 +16,7 @@ When someone asks for options, they want to **choose**, not to be handed a winne
 1. **Restate the problem** in one or two sentences: what's wrong today and what a good result must do. If the request was only "make it better", name the problem you see. Human reachable and the problem was not named → confirm it before building.
 2. **Choose the directions** on different axes (below). Write each as one line: the idea and its trade-off.
 3. **Build them** in a temporary area, with the same realistic data, the same size, and the same fidelity, including the states each difference affects (if B moves an action into a menu, show the menu open). Every option uses the project's tokens and components: options differ in design, not in brand.
-4. **Present** the recommendation first, then stop for the pick.
+4. **Present** the recommendation first to the decision maker, then stop for the pick. Use a [neutral comparison](#comparing-options-with-participants) for a usability study.
 
 **Count:** three by default; two when they said "both"; exactly the number they asked for otherwise. Every option must be one you would defend (no straw men), and one of them is deliberately bolder (except when they named both options themselves).
 
@@ -52,9 +53,13 @@ Never edit the real screens until the pick; options that leak into the product a
 - Small twists on one option are sub-variants (A2, A3), not new letters.
 - Capture each option at the same widths (the Responsive sizes for the change) for the comparison.
 
+## Comparing options with participants
+
+For authorized evaluation, pilot a neutral task using fictitious data. Keep goals, starting conditions, data and fidelity comparable. Hide the team's preference and any winner labels. Rotate the order across sessions or use separate groups if learning would carry over. Record order, first steps, help, mistakes and completion before asking for preferences. Report learning effects and limits. Obtain consent before observation and separate permission for recording. Limit access and retention.
+
 ## Presenting them
 
-1. Recommendation first: the letter and why, tied to the problem.
+1. Give the decision maker the recommended option and explain how it addresses the problem.
 2. One line per option: idea · good at · costs.
 3. Where to see them (route or file, screenshots with absolute paths).
 4. "Pick one, combine them (for example 'B with A's header'), or tell me none fit and why." Then stop.

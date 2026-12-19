@@ -84,6 +84,8 @@ Compare committed work with `git diff <base>...HEAD`. For local work use the sco
 
 Without a violated requirement, standard or demonstrated consequence, label a preference as a suggestion. Give the smallest useful alternative. A method's length alone does not justify blocking a change.
 
+For a user-facing failure, separate symptom, plausible mechanism, alternative explanation and the check that would distinguish them. A wrong item may reflect a missed target or a stale ID. A correct tap with an unexpected result may reflect misleading wording. State what observation would change the recommendation before choosing a fix.
+
 **Spec** — does it implement what the issue/spec asked for? Missing or partial requirements, scope creep, implementation that looks wrong.
 
 Keeping them separate stops one axis from masking the other: code can follow every standard and implement the wrong thing.

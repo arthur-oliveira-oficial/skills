@@ -4,6 +4,7 @@ Treat each principle as a **design hypothesis**, never a blind rule. Every inter
 
 ## Contents
 - Audit/improvement workflow
+- Evidence for usability
 - The seven cognitive laws
 - Other useful laws
 - Nielsen's 10 heuristics
@@ -20,6 +21,14 @@ Treat each principle as a **design hypothesis**, never a blind rule. Every inter
 5. **Implement** in the existing code (unless audit only). Fix the actual interaction, not just colors. Cohesive, reversible change.
 6. **Validate** with lint, types, tests, build, and the browser verification pass (`agent-browser`; see `browser-verification.md`) at least at one mobile and one desktop width. For audits of a running **multi-page app or flow**, the `dogfood` workflow (`agent-browser skills get dogfood`) produces screenshot/video evidence per issue; for a single screen, use the standard pass and targeted checks instead.
 7. **Report** (format at the end).
+
+## Evidence for usability
+
+Distinguish an automated path, an inspection and an observed participant session. A known sequence of clicks verifies execution under those conditions. It supplies hypotheses about how people will find or interpret the action. For an authorized session, give a realistic goal without naming the control. Record first action, assistance and completion. Ask what changed before explaining the screen. Compare the answer with the actual result. Use [neutral comparisons](proposals.md#comparing-options-with-participants) for alternatives.
+
+For a wrong choice, check the intended item, actual hit target, active mode and expected effect. Test spacing when someone misses the target and wording when the right control had an unexpected meaning. Change one factor at a time. If intent is unknown, report competing explanations.
+
+For conversion, define eligible starts, outcome, unit, window and comparison. Check traffic mix, changes to event collection, missing and duplicate events. A raw count or a handful of sessions cannot establish a causal lift. Compare like cohorts and state what the design supports. Compare visibility, wording, steps and effort to accept, decline, defer and leave. Reopen and check the saved choice and how to change it. Preserve informed choice when simplifying options.
 
 ## The seven cognitive laws
 
@@ -42,12 +51,12 @@ Rules:
 
 ## Other useful laws
 
-- **Doherty threshold:** responses under 400 ms keep flow; beyond that, give immediate feedback (optimistic, skeleton, progress).
-- **Tesler (conservation of complexity):** complexity does not disappear; move it from the user to the system (good defaults, autocomplete, inference).
+- **Doherty threshold:** treat 400 ms as a heuristic. Measure response to input, feedback during delay and [confirmed effect](screen-states.md#operation-outcomes) separately. A fast acknowledgment cannot establish success.
+- **Tesler (conservation of complexity):** complexity does not disappear; use defaults or autocomplete for predictable work and make incorrect inferences easy to detect and correct.
 - **Proximity / common region (Gestalt):** related items close together or in the same container; unrelated ones separated.
 - **Peak-end rule:** care for the most intense moment and the end of the flow (confirmation, success, error).
 - **Aesthetic-usability effect:** attractive interfaces feel easier — which can hide problems in testing; do not mistake visual praise for usability.
-- **Postel's law:** be liberal in what you accept (date formats, phone numbers, whitespace) and conservative in what you send.
+- **Postel's law:** accept equivalent forms within the [field contract](interface-guidelines.md#action-meaning-and-field-values). Preserve significant whitespace. Resolve ambiguous dates with an explicit interpretation confirmed before submission.
 
 ## Nielsen's 10 heuristics
 

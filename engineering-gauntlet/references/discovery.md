@@ -7,6 +7,7 @@ Find out what the person actually wants, and why, before building. The first gue
 - What needs a decision
 - Handling the first message
 - Conversation rules
+- Evaluate a user task
 - Playback
 - Approaches
 - Design doc
@@ -40,6 +41,21 @@ For a detailed request, read the relevant code and start if the contract is sett
 - Make the "how it gets built" calls (language, library, storage) yourself when the person focuses on outcomes, and label each as your call.
 - Cover goals, non-goals, anti-goals (what must not happen), prior art, current state, and the details they care about — without reading them out as a script.
 - Plain language; no process jargon.
+
+## Evaluate a user task
+
+Use DECIDE when uncertainty about people's behavior could change the decision. Keep routine edits on the usual verification path.
+
+1. **Determine the goal.** Identify the decision, intended audience and context. For a disputed step, check current workarounds and interruptions.
+2. **Explore the questions.** Separate finding a control, understanding its consequence and completing the task. For example, can first-time buyers find proof of payment without help?
+3. **Choose the method.** Inspect for likely obstacles. Observe first attempts for discovery. Ask neutral follow-ups for interpretation. Compare these with technical traces for execution. A sketch can test wording and sequence, a clickable prototype can test navigation, and an instrumented build can test focus, timing and service effects where connected. Name simulated behavior and unsupported conclusions.
+4. **Identify practical constraints.** Pilot the task with representative fictitious data. Give the goal without naming or pointing at the control. Match data and fidelity across alternatives, vary order where learning could bias results and withhold the team's preference.
+5. **Decide how to handle ethics.** Work within authorization for recruitment and observation. Obtain consent for participation and separately for recording. Minimize collected data and agree on access and deletion. For optional choices check whether declining, leaving and changing a saved choice are accessible and honored after return.
+6. **Evaluate, interpret and present.** Record first action, assistance, stopping point and outcome. Before explaining, ask what changed and what is still pending. Compare observed behavior, stated expectations and recorded effects. Report the sessions actually observed and which finding would change the decision. An agent walkthrough supplies hypotheses about people.
+
+For interrupted submissions, compare what people recognize on return with what the service recorded. Preserve platform conventions. Test resume and a separate process restart. For each, identify the account, object, last verified state and next safe action. Count persisted effects for the same intent before and after recovery, even when the UI shows only one result.
+
+For conversion, define eligible starts, outcome, unit, window and comparison. Check exposure, event loss, duplicate counts and traffic mix across cohorts. Compare like populations and check for concurrent changes. A before/after count alone cannot identify a cause. A causal claim needs a credible design such as randomized assignment. Check informed choice and the cost of opting out separately from uptake.
 
 ## Playback
 

@@ -166,6 +166,16 @@ test('malformed escapes identify the source instead of crashing', t => {
 // Keep these separate from the general Markdown checker. An existing guide
 // may have valid headings and still answer the wrong question.
 const routes = [
+  ['engineering-gauntlet', 'Usability', 'discovery.md#evaluate-a-user-task'],
+  ['engineering-gauntlet', 'Usability', 'verification-and-evidence.md#verification-before-completion'],
+  ['frontend-engineering', 'Ambiguous visual grouping', 'quality-checklist.md#design'],
+  ['frontend-engineering', 'Direct links', 'browser-verification.md#direct-entry'],
+  ['frontend-engineering', 'Component consolidation', 'design-md.md#pattern-inventory'],
+  ['frontend-engineering', 'Participant studies', 'ux-laws.md#evidence-for-usability'],
+  ['frontend-engineering', 'Participant studies', 'proposals.md#comparing-options-with-participants'],
+  ['mobile-engineering', 'Wrong taps', 'verification.md#intent-and-orientation'],
+  ['mobile-engineering', 'Reminders', 'app-interactions.md#voluntary-exit'],
+  ['mobile-engineering', 'Shared components', 'design-sources.md#compare-tasks-across-platforms'],
   ['engineering-gauntlet', 'Legacy refactoring', 'contract-and-tdd.md#characterize-existing-behavior'],
   ['engineering-gauntlet', 'SDK upgrades', 'backend.md#dependency-behavior'],
   ['engineering-gauntlet', 'Consumer shutdown', 'operations.md#consumer-shutdown'],

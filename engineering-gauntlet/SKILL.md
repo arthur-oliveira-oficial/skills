@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), legacy refactoring, test selection, technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), legacy refactoring, test selection, usability evaluation, conversion evidence, technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.13.0"
+  version: "2.14.0"
 ---
 
 # Engineering Gauntlet
@@ -18,7 +18,7 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 2. **Behavior before code.** Without an observable contract, there is no way to know when it is done.
 3. **Match verification to the change.** Reproduce bugs before fixing when feasible. Add a regression test when existing coverage would miss a meaningful failure. Existing checks or a repeatable reproduction can prove small changes. See [contract-and-tdd.md](references/contract-and-tdd.md).
 4. **No fix without a root cause.** Fixing a symptom is a failure.
-5. **Evidence before assertions.** No "should work" or "probably passes". Run the command, read the output, then claim.
+5. **Evidence before assertions.** No "should work" or "probably passes". Run the check, inspect its outcome and limit each claim to the evidence.
 6. **Never weaken a gate** (threshold, assertion, lint, type, skipped test) to make a change pass.
 7. **Minimal scope.** Only what was asked or is clearly necessary. No "while I'm here" refactors, abstractions for hypothetical requirements, error handling for impossible scenarios, or docstrings on code you didn't touch.
 8. **Respect the authorized scope.** Confirm the exact target before destructive actions and obtain authorization for external effects. Use authorization already given for the same action and target, subject to host and repository rules. Preserve unrelated work and keep checks intact.
@@ -27,6 +27,7 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 
 | Situation | Read |
 |---|---|
+| Usability, task discovery, comprehension or conversion claims | [Plan an evaluation](references/discovery.md#evaluate-a-user-task) and [match evidence to the claim](references/verification-and-evidence.md#verification-before-completion) |
 | Material ambiguity in intent, behavior, or destination | [discovery.md](references/discovery.md) |
 | Feature, behavior change, refactor | [contract-and-tdd.md](references/contract-and-tdd.md), [verification-and-evidence.md](references/verification-and-evidence.md) |
 | Legacy refactoring, preserving behavior | [Characterize existing behavior](references/contract-and-tdd.md#characterize-existing-behavior) |
@@ -68,7 +69,7 @@ Question only: answer after reading the code. Review only: findings per [risk-an
 
 If `frontend-engineering` is installed, it leads web interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
 
-For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, discard results from a previous screen or account for replaceable reads. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. Verify the persisted effect separately from client recovery. If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
+For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, discard results from a previous screen or account for replaceable reads. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. Verify the stored effect count before and after recovery and after a new deliberate submission. If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
 
 ## Default workflow
 
@@ -83,6 +84,8 @@ Inspect the execution path, define the observable result, implement the smallest
 **Architecture.** For complex business rules, identify the responsible model and what must hold at commit. Keep routine CRUD on the local contract and test path. When the change affects deployment, data ownership, shared contracts or failure isolation, name the driving qualities, compare viable options with their costs and specify a check and a reason to revisit the decision. Keep local edits on the short path.
 
 **Discovery.** A clear implementation request or complete spec is enough to begin authorized local work. Ask before the part that depends on a missing business rule, unresolved destination, or consequential scope choice. Continue independent work while the decision is pending. Authorization for local work does not authorize production changes. [Discovery](references/discovery.md)
+
+**User outcomes.** Automated success shows execution under the tested conditions. Claims about what people discover or understand require observations of people. Keep untested assumptions explicit and continue independently verifiable work.
 
 **Baseline.** Inspect the files, tests, and entry points involved. Before changing code, record relevant pre-existing changes and reproduce the reported behavior where feasible. Establish a broader baseline when a shared boundary or deployment is at risk.
 
@@ -108,7 +111,7 @@ What changed and why (1–3 sentences).
 Risk: <low|medium|high> (factors). Root cause: <bug fixes>. Human approval: <quote (and date if the environment provides it) | pending | n/a>.
 
 ## Evidence
-| Command | Result |
+| Command or observation | Result |
 |---|---|
 | `pnpm test` | PASS: 142 passed, 0 failed |
 | `pnpm lint` | PASS: exit 0 |

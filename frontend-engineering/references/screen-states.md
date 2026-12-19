@@ -47,7 +47,7 @@ Write the list before coding. For a complex shared or live screen, surface mater
 | Partly failed | Several sources or items | 13 orders loaded, 1 failed inline with Retry |
 | Optional service unavailable | Independent data sources | Keep orders usable and retry only recommendations. If a required total is missing, block confirmation and explain why. |
 | Unconfirmed write | Reply missing after submission | “We can’t confirm your order yet.” Check status for this operation. |
-| Slow | Operations that can take seconds | After ~2 s: "Still working…", never a frozen screen |
+| Slow | Operations that can take seconds | Acknowledge input immediately. For a prolonged wait update progress around 2 s if still pending. |
 | Changed while viewing | Shared or live data | "This order changed. Review again." |
 | Already done by someone else | More than one person acts on the same thing | "Ana already marked this ready at 9:12" (the server's 409/412 answer, not a generic error) |
 | Expired | Links, sessions, approvals, offers | "This link expired. Ask for a new one." |
@@ -77,6 +77,8 @@ Normal · hover · pressed · focus (keyboard) · disabled · loading · selecte
 ## Operation outcomes
 
 For each critical action identify the authoritative owner, local draft or optimistic copy, invalidation signal and evidence that permits success. Distinguish accepted but pending work, confirmed completion, definite rejection, version conflict and unknown outcome. A lost response can follow a successful commit.
+
+Check the visible and announced state at each transition. A pressed control acknowledges the gesture. Wait for service acknowledgment before claiming that a request arrived. If the connection drops then, show “Request received. Offline. Completion unknown.” Keep only facts the active account may see. Reconcile the original intent under the same authorized account before offering another submission. Test late confirmation and rejection separately.
 
 Separate the request result, the object's current state and the next permitted action. A carrier's `accepted` may only acknowledge a cancellation request. Keep the last confirmed delivery state until cancellation is confirmed. Refund approval and payment each require evidence from the financial owner. For unfamiliar codes, keep the last verified information labeled as such, refresh and withhold actions that depend on the unknown state.
 

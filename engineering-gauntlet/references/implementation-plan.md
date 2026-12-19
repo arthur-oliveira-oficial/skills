@@ -70,7 +70,7 @@ External inputs and outputs, pre- and postconditions, invariants, success, valid
 Only those that improve clarity. `As a <role>, I want <capability>, so that <benefit>.` Purely technical work uses a **Technical Story** instead of inventing a persona. Stable IDs: `US-01`, `TS-01`.
 
 ### 5. Acceptance criteria
-Per story and contract, observable and verifiable: happy path, validation, permissions, failures, empty/loading states, edge cases, compatibility, invariants. Selective Gherkin.
+Per story and contract, observable and verifiable: happy path, validation, permissions, failures, empty/loading states, edge cases, compatibility, invariants. Selective Gherkin. When the decision depends on usability, specify the [question, method and evidence limits](discovery.md#evaluate-a-user-task). Identify which parts a prototype simulates and what still requires a participant, device or service.
 
 ### 6. Technical design
 Current and proposed execution path; responsibilities; data flow; API/contract changes; database/schema/models; migration/backfill; caching/state; events/queues/jobs; external integrations; auth; security/privacy; performance; flags/configuration; logs/metrics/tracing; rollout and rollback. New abstraction → explain why existing ones are insufficient. See [backend.md](backend.md).

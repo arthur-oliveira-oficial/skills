@@ -11,7 +11,7 @@ Treat the project's DESIGN.md as the canonical visual specification for every fr
 5. Implement through the existing design-system layer: tokens, theme variables, utilities, and reusable components instead of duplicated literals.
 6. Verify the changed interface against DESIGN.md. Run the available tests, lint, types, build, or visual checks.
 7. Report rules applied, checks run, and any mismatch or ambiguity.
-8. If DESIGN.md has a **Decisions log** section, append each design decision this task made (`- YYYY-MM-DD — decision — why`); move any answered **Open questions** item into its section. Only these two sections, and only when they exist; the user's request to change the design system is still required for anything else.
+8. Keep local exceptions and pre-existing drift in the report. Leave DESIGN.md untouched unless documentation changes are in scope. When maintaining the specification, append approved design decisions to an existing **Decisions log** (`- YYYY-MM-DD — decision — why`) and move resolved **Open questions** into the relevant section.
 
 If DESIGN.md changes during the task, read it again before finishing.
 
@@ -20,15 +20,15 @@ If DESIGN.md changes during the task, read it again before finishing.
 - **Missing** (only when the user explicitly asked to apply DESIGN.md): stop before visual decisions and report that the canonical specification does not exist. Do not infer the brand from unrelated code or create the file without a request. Offer to create it from the current theme.
 - **Invalid** (YAML, references, duplicate sections): identify the exact problem before implementing. Apply only valid, unambiguous rules when doing so cannot create inconsistency.
 - **Internal conflict:** front-matter tokens are normative; prose gives context. Any remaining contradiction → surface it, do not choose silently.
-- **Request conflicts with DESIGN.md:** the explicit request wins (SKILL.md precedence). Implement it as a scoped exception without editing DESIGN.md and report the conflict; ask first only when a human is available and it is unclear they knew the rule.
+- **Request conflicts with DESIGN.md:** the explicit request wins (SKILL.md precedence). Apply the requested scope and report the conflict. Change the specification only when requested. Clarify only a material ambiguity in scope or effect.
 
 ## Implementation rules
 
 - Preserve the framework and styling approach; translate DESIGN.md into CSS variables, Tailwind theme, theme objects, or native equivalents.
 - Reuse existing semantic tokens when they represent the correct value. Update the central token layer when a shared mapping is missing and scope justifies it.
 - Cover all relevant states: default, hover, focus, active, disabled, loading, error, selected.
-- Never override a token inside one page's or component's own CSS (a local `--color-primary`, an arbitrary `bg-[#…]` "because the brief says teal"). DESIGN.md and the token layer disagree → follow the token layer that ships, say so in one line, add it under DESIGN.md › Open questions when that section exists, and offer to fix whichever is wrong.
-- A value the scale doesn't have (a 52px button where the token is 44) is a design-system change, not a local one: propose it as a token, then use it everywhere it applies.
+- When shipped values differ from DESIGN.md, identify the expected and actual values. Keep existing shared values during unrelated work, such as a label correction. Report the discrepancy. For an explicit alignment task, apply the specification at the authorized source and [check the affected consumers](#changing-a-shared-piece).
+- Use a sanctioned variant or semantic token for a scoped difference. Avoid arbitrary literals and page-level token overrides. If a new role is needed, identify its consumers and use the project's extension mechanism within scope.
 - Apply typography completely: family, size, weight, line-height, letter-spacing, and features.
 - Maintain responsiveness and accessibility: contrast, visible focus, text scaling, target size, semantics, reduced motion.
 - Keep scope contained: do not restyle unrelated screens just because they diverge; report pre-existing divergence separately.
@@ -40,21 +40,22 @@ If DESIGN.md changes during the task, read it again before finishing.
 Applies with or without DESIGN.md. Adapted from diego3g/design-skills (MIT).
 
 - **Reuse first:** share stable appearance and interaction when consumers change for the same reason. Keep finality, validation and authorization with the flow that owns each policy. Test a shared loading control against both immediate and delayed confirmation.
+- **Composition.** Compare the control alone, inside its container and in a representative page. Vary relevant conditions independently (long heading, missing image, limited role, empty result, compact width). Verify the accessible name, keyboard path, focus and action in context. If search disappears only in a compact header, isolate the layout constraint before changing the input. Fix the smallest level that explains all failures and retest other consumers. No prescribed folder hierarchy.
 - **States matrix** for every new or changed interactive component: rows are variants, columns are normal · hover · pressed · focus · disabled · loading · selected. Every cell is implemented or "n/a" with a reason. Make it reviewable as one story per variant with every state, or one fixture page; with neither, list the matrix in the report. Informational pieces (status pill, stat tile) have **data states** instead: success, warning, error, paused, empty.
-- **Component index:** when the project keeps one (in DESIGN.md › Components or the docs), update its row in the same change: piece · where its states are shown · code location · status (`built`, `loading state missing`).
+- **Component index:** when the project keeps one and its update is in scope, update its row in the same change: piece · where its states are shown · code location · status (`built`, `loading state missing`).
 
 ## Changing a shared piece
 
 A shared piece is a token, a component, or a global style used in more than one place.
 
 1. Before editing, identify which consumers should change together. List every place that uses it (`grep`/`rg` for the component import, class, or token name) and which screens those are.
-2. Small change the user described exactly (one value, one size) → change it once where it is defined and name the affected screens in the report. No local overrides to "protect" other screens.
-3. Propagate within the requested scope. If propagation would change other flows beyond that scope, show the affected screens and ask about that expansion. Keep independent work local while the choice is open.
-4. After propagating, verify the affected screens (at least a screenshot each at one width), not only the one you were working on.
+2. Match the requested scope to that list. An exact value specifies a result. It grants no additional reach. For a single screen, use an appropriate existing variant or an allowed scoped extension. If the only solution changes unrelated flows, name them and ask about that expansion while continuing independent work.
+3. When the request covers the whole variant, edit its shared definition once. Report affected screens. Preserve independent policies even when appearances coincide. Use the [pattern inventory](design-md.md#pattern-inventory) for consolidation.
+4. Verify affected screens (at least a screenshot each at one width), including long labels, focus and loading where applicable. For a scoped change, check that consumers outside scope stayed unchanged.
 
 ## Verification checklist
 
-- [ ] DESIGN.md read before editing.
+- [ ] DESIGN.md read before editing when present.
 - [ ] Every visual value introduced maps to a token or explicit rule (check: grep the diff for hex/`rgb(`/`px` literals and arbitrary Tailwind values like `[#…]`).
 - [ ] Components and theme infrastructure reused.
 - [ ] Interaction states and responsiveness match the specification; new or changed interactive components have a states matrix.

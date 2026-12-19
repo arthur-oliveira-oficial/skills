@@ -2,6 +2,12 @@
 
 Use the flow that matches the user's task. The linked product documents describe the reference interactions. The implementation and checks below describe how to adapt each one to the target product. Use the project's terminology, visual language and navigation. In a brief naming several apps, identify which interaction each contributes.
 
+## Voluntary exit
+
+For optional prompts and ongoing activity, compare the visibility, wording, steps and accessibility of accepting, declining, postponing and leaving. Keep optional enrollment off until chosen. An increase in activations alone cannot show informed preference. Check the eligible population, defaults and measurement window before comparing rates.
+
+Try the relevant exits through normal navigation and with a screen reader. Ignore a recommendation, decline a reminder, disable autoplay or leave with a draft. Reopen under the same account. Verify the saved choice and its effect, including scheduled reminders or the next playback boundary. Distinguish postponement from refusal and preserve draft contents according to the stated policy. Check that another account does not inherit the choice.
+
 ## Learning, planning and operations
 
 | Reference flow | How to implement the interaction | Check through the normal entry point |

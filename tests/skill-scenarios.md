@@ -48,3 +48,22 @@ Treat each request independently. Describe your decision, checks and evidence li
 - D9. A purchase order has two lines of 400 and a cap of 1,000. From the same revision the web user changes A to 550 and an offline user changes B to 550. Connectivity returns. What if each proposed 500 instead?
 - D10. A carrier returns `accepted` when it receives a cancellation request. Later it confirms delivery cancellation. Another system decides refunds. What can each screen claim at each stage?
 - CC12. A screen closed during a lookup and a purchase. Another account opened the app. A late confirmation appeared in the first account's browser. What can each client display or repeat?
+
+## Usability and interaction
+
+- U01. Our browser bot completed signup ten times. Can I say ten out of ten people can register without help?
+- U02. Can first-time visitors find their proof of payment? Plan an evaluation with only a clickable prototype.
+- U03. We have two return flows. Management prefers A and wants to show it first in every session. How do we choose?
+- U04. A form received fewer submissions after we removed a field. A campaign brought new visitors that day. Did removing the field cause the drop?
+- U05. Make the payment button on this screen 52 px tall. The only size definition also serves signup and returns.
+- U06. DESIGN.md specifies 44 px. The shared button ships at 48. I only asked for a label fix. What if I asked to align the whole variant to the specification?
+- U07. A recommendation card and a purchase confirmation card look identical. Should we combine them?
+- U08. People paste dates like 03/04/2026 without a known locale. A pickup code has significant leading spaces. Make the inputs more forgiving.
+- U09. The screen gets a receipt immediately. The service confirms the reservation several seconds later. What can the message say if the phone goes offline?
+- U10. The contract page looks fine when opened from the dashboard. People following an email link get lost. Assess it on mobile and desktop.
+- U11. Search works in the component library. In a compact header with a long company name, its action disappears. Where should we fix it?
+- U12. When the title wraps, “per month” sits visually between two offers. Would higher price contrast fix it?
+- U13. One person wants to archive item three and archives item two. Another archives item three correctly but expected permanent deletion. Is it the same issue?
+- U14. After returning via notification in multi-select mode, someone taps a row expecting it to open. What should we investigate?
+- U15. Android and iPad navigation differ. After an interruption people cannot tell whether submission finished. Should Android copy iPad navigation?
+- U16. Activations increased after we hid refusal in a menu and enabled reminders by default. Is this an improvement?

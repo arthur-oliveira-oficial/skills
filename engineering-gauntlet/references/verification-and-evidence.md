@@ -14,9 +14,9 @@
 
 Before any success claim — "done", "fixed", "passing", a commit, a PR, moving to the next task, or delegating:
 
-1. Identify the command that proves the claim.
+1. Identify the command or observation that can establish the claim.
 2. Run the relevant check. Reuse a result when the revision, relevant working-tree changes, and test configuration are unchanged.
-3. Read the entire output and the exit code.
+3. Inspect the recorded observations or read the entire command output and exit code.
 4. Only then claim, citing the evidence.
 
 Run focused checks per slice. Widen to affected packages for shared behavior and to the full suite when the change has broad impact, the release requires it, or the repository mandates it. Report required checks that could not run and the reason.
@@ -30,6 +30,8 @@ Run focused checks per slice. Widen to affected packages for shared behavior and
 | Regression test is valid | the kept red run before the fix, then green with it (repeat only in a [disposable copy](contract-and-tdd.md#regression-first-bugs)) |
 | Subagent work | Inspect the scoped diff and verification output. For a walkthrough, compare decisions and evidence to independent criteria. |
 | Requirements met | line-by-line checklist against the plan/contract |
+| People found or understood a feature | [Observe a neutral task](discovery.md#evaluate-a-user-task), distinguish help from independent success and compare the person's explanation to actual state. Keep agent runs separate. |
+| Conversion changed | Comparable eligible cohorts, denominator, measured outcome, window and instrumentation checks. Separate measured association from attribution. |
 | UI/web behavior works | `agent-browser` run against the running app: snapshot/screenshot of the expected state, `errors` with no new entries versus baseline (see below) |
 
 For filtered runs, locate the case ID, outcome and target configuration in the detailed report. A runner can mark a file as passed even when the filter matched no tests. Distinguish discovered, executed, skipped and filtered cases where reported. Missing, skipped or ambiguous target cases are **NOT VERIFIED**. Correct the filter or rerun the relevant suite without it and locate the case before claiming success.
@@ -91,7 +93,7 @@ Fix the implementation or **escalate** the gate as an open project decision. Thr
 
 ## Evidence report
 
-A compact table tied to repository commands and the current revision:
+For observed sessions, state the task, conditions, assistance and observed outcomes without identifying participants. For automated checks, use a compact table tied to the current revision.
 
 - Exact commands.
 - Result and exit code.

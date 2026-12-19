@@ -51,6 +51,7 @@ Concrete, verifiable rules for interaction, forms, content, and accessibility. A
 ## Action meaning and field values
 
 - Trace the role, action and promised effect through the handler and the actual contract. A requester can “Submit for approval”. Only a reviewer who grants approval can “Approve”. Flag a requested label that would promise the wrong effect, suggest truthful wording and keep the existing authority. Handle independent spelling fixes on the quick path. Trace shared translation keys. Split them if consumers promise different actions. Check the visible label and accessible name in each affected role and locale.
+- For ambiguous input such as `03/04` without a known date convention, keep the original editable. Use a month name to confirm the intended date or request clarification before committing. Test both interpretations and a round trip.
 - Normalize per field only when the contract calls for it. Preserve significant whitespace and case in opaque values. Trace the exact input, serialized payload, stored value and reload. A carrier label `" AB  7 "` can require an exact round trip while a name `" Ana  Luz "` becomes `"Ana  Luz"` under a trim-only rule. Check internal spaces too. Report unobserved persistence separately.
 - Distinguish [operation outcomes](screen-states.md#operation-outcomes). Give the policy reason and next valid action for a refusal, show both versions on conflict, name a known technical failure and show uncertainty when completion is unknown.
 
@@ -71,6 +72,8 @@ For every screen, make clear: what is clickable, editable, selected, loading, fa
 - Failure is worded as failure ("Couldn't save"), never as a pause ("Stopped"); a deliberate pause looks neutral and offers Resume.
 
 ## Navigation and URL
+
+Make [direct entry](browser-verification.md#direct-entry) understandable without previous navigation. On the home page check what the product offers, why it matters and where to start. On a detail view show the object and a meaningful route back even in a new tab.
 
 For links to separate pages, use navigation links and identify the current page. For panels within a view, use the tabs pattern. In a horizontal tab list, Tab enters on the selected tab, Left/Right moves focus and Tab leaves the list. Activate on focus when panels appear immediately. When activation fetches content with noticeable latency, let Enter or Space activate the focused tab. Test arrowing past two tabs on a slow connection. [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
 

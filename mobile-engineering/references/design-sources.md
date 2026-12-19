@@ -15,6 +15,12 @@ On a public PWA or TWA route, organize content around the visitor's decision. A 
 
 Prioritize the first viewport and avoid moving the primary action when media loads. If navigation or an action stays fixed, check the last list item, the keyboard, and system insets. For installable sites also follow the [PWA guide](pwa.md) and, where applicable, the [TWA guide](twa.md).
 
+## Compare tasks across platforms
+
+Compare the user's goal, essential content, action, completion rule and return point. When cards look alike, share stable presentation only where changes should propagate together. Keep recommendation and commitment policies separate. Change a rule in just one flow using test data, then exercise both. Verify the other flow's action and completion rule stay intact, including during delayed confirmation.
+
+Run the same task with a smaller window, enlarged text and an interruption. On [Android](android.md#from-navigation-to-state) try system Back after resizing. On [iPad](apple.md#navigation-and-ownership) collapse the split view with an item selected. For an installed web app check launcher reentry. Keep platform navigation conventions. For a submission, test both resume and a separate process restart. At each return, compare the [recognized object and outcome](verification.md#intent-and-orientation) with the service record. Count effects before and after recovery to detect a duplicate hidden by the UI.
+
 ## Verify on the intended surface
 
 Exercise the primary journey on a compact viewport and at a larger text setting. Check safe areas, dark mode where supported, reduced motion, and media fallback. Inspect native screens on a device or simulator and web routes in a browser. For a packaged TWA, also verify entry and system Back on Android. Record the result using the [mobile verification guide](verification.md).

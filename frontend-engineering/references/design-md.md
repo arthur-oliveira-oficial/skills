@@ -12,6 +12,7 @@
 - Project sections: Decisions log, Open questions
 - Authoring workflow (and the brief interview)
 - Validation
+- Pattern inventory
 - Drift audit
 - Export
 
@@ -156,8 +157,7 @@ Two optional sections that keep decisions alive across sessions. As unknown sect
 ```
 
 - Anything inferred and not confirmed by the user is marked **(assumed)**, in the section where it applies and listed under Open questions; never written as fact.
-- After a frontend task, decisions are appended to the log (`apply-design-md.md`, step 8). An answered question moves into its section.
-- A conflict between this file and the shipped tokens goes under Open questions until the user decides.
+- Follow the [documentation scope](apply-design-md.md#required-workflow). During authorized specification work, record unresolved discrepancies under Open questions and move answered items to the relevant section. In local tasks, report drift without editing this file.
 - Keep visual choices and reasons here. Link an existing architecture decision when a choice changes ownership, consistency or deployment. Avoid duplicating the technical record.
 
 ## Authoring workflow
@@ -182,12 +182,21 @@ Two optional sections that keep decisions alive across sessions. As unknown sect
 
 Report each problem with its exact line/path.
 
+## Pattern inventory
+
+Before merging similar components, walk a representative journey in two passes.
+
+1. Group uses by what people do. Record goal, minimum and optional content, hierarchy, action, states, completion rule, consumers and variations. Sketch the content slots without styling. Compare a recommendation with an order confirmation. Can each policy change without changing the other?
+2. Compare how people recognize the pattern through type, spacing, color, imagery, voice and interaction cues. Similar colors can carry different roles. Different layouts can serve the same action. Share only stable parts, then change one policy in a fixture and check both journeys.
+
+Where a library exists, document purpose, examples in context, limits, supported variants, owner or contribution path and migration from a replaced pattern. Update only authorized documentation.
+
 ## Drift audit
 
-For "audit the design system", "make these screens consistent", or before a large token change. Report only: change no file until the user picks the fixes (backups don't make editing acceptable).
+Use the [pattern inventory](#pattern-inventory) and checks below for consistency work or large token changes. An audit ends with a report. For requested implementation, apply the [authorized fixes](apply-design-md.md#changing-a-shared-piece) and flag unrelated drift separately.
 
 1. **Loose values:** hex/`rgb(`/`px` literals and arbitrary Tailwind values (`[#…]`, `p-[22px]`) in screens instead of tokens.
-2. **Near-duplicates:** values a hair from an existing token (`#f3f3f6` vs `#f2f2f5`, 22px padding on a 16/24 scale): almost always the token, typed by hand.
+2. **Near-duplicates:** values a hair from an existing token (`#f3f3f6` vs `#f2f2f5`, 22px padding on a 16/24 scale): check semantic intent before proposing reuse.
 3. **Missing roles:** values the screens need that have no token (pressed, focus, status `-bg`).
 4. **Missing states:** interactive components without a full states matrix (focus and disabled are the usual gaps).
 5. **Drift:** the same piece with different padding, radius, weight, or icon set on different screens; mixed icon sets.
@@ -195,7 +204,7 @@ For "audit the design system", "make these screens consistent", or before a larg
 7. **Contrast:** text on tinted and grey grounds, computed, not estimated.
 8. **Differences from defaults** (two primaries on a screen, shadows on non-floating surfaces, filled hover on bordered pieces): when DESIGN.md chose them on purpose, list them as differences, not defects.
 
-Rank findings High (breaks use or accessibility) / Medium (visible inconsistency) / Low (hygiene: unused tokens, a working one-off), each with location, why it matters, and the proposed fix, then questions for the user and "Nothing has been changed."
+Rank findings High (breaks use or accessibility) / Medium (visible inconsistency) / Low (hygiene: unused tokens, a working one-off), each with location, why it matters, and the proposed fix, and state which decisions remain open. For an audit, confirm that nothing changed.
 
 ## Export
 

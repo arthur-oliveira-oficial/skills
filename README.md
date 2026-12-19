@@ -105,6 +105,8 @@ The [order limit drill](tests/test_order_limit.py) covers distinct edits against
 
 ## Versions
 
+- **engineering-gauntlet 2.14.0** adds [usability evaluation](engineering-gauntlet/references/discovery.md#evaluate-a-user-task), prototype limits and evidence for conversion claims. **frontend-engineering 2.15.0** covers [shared change scope](frontend-engineering/references/apply-design-md.md#changing-a-shared-piece), pattern inventories, direct entry, visual grouping and neutral comparisons. **mobile-engineering 1.14.0** adds [return and selection checks](mobile-engineering/references/verification.md#intent-and-orientation), platform comparisons and voluntary exit. The [16 UX exercises](tests/skill-scenarios.md#usability-and-interaction) separate technical outcomes from participant observations.
+
 - **engineering-gauntlet 2.13.0** adds [legacy characterization](engineering-gauntlet/references/contract-and-tdd.md#characterize-existing-behavior), test selection evidence, SDK behavior checks, review by consequence and worker shutdown drills. **frontend-engineering 2.14.0** separates [injected failures](frontend-engineering/references/browser-verification.md#errors-console-network) from unexpected errors, verifies submission effects and distinguishes draft and release content. **mobile-engineering 1.13.0** covers [screen reentry](mobile-engineering/references/verification.md#leaving-and-reopening-a-screen), late plugin handles and stale error delivery.
 
 - **engineering-gauntlet 2.12.0** adds [domain modeling](engineering-gauntlet/references/domain-modeling.md), shared invariants and context mapping. **frontend-engineering 2.13.0** covers [action labels and field normalization](frontend-engineering/references/interface-guidelines.md#action-meaning-and-field-values) and the evidence behind status claims. **mobile-engineering 1.12.0** covers [related edits and policy changes](mobile-engineering/references/verification.md#related-edits-and-policy-changes), old clients and authorization on reconnect.
@@ -134,6 +136,8 @@ The [order limit drill](tests/test_order_limit.py) covers distinct edits against
 - **2.3.0** — Fixes from behavioral tests: absolute evidence paths, audit-only evidence outside the project, risk proportionality, commit before delivery, discriminating tests.
 
 ## Credits
+
+The usability exercises and guidance draw on Steve Krug's *Don't Make Me Think, Revisited*, Jennifer Preece, Yvonne Rogers and Helen Sharp's *Interaction Design* (including DECIDE), Alla Kholmatova's *Design Systems*, Jon Yablonski's *Laws of UX*, Donald Norman's *The Design of Everyday Things* and Robin Williams's *The Non-Designer's Design Book*. Additional visual examples draw on Brad Frost's *Atomic Design* article and the Bookey summary of *Refactoring UI*.
 
 The domain modeling guidance and adapted purchase order exercise draw on Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software* (2003), especially chapters 2, 5–7, 9–10 and 14–17.
 

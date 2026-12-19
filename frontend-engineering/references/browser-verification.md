@@ -5,6 +5,7 @@ Turn "check it in a browser" into concrete commands and recorded evidence. Uses 
 ## Contents
 - Availability and setup
 - Core loop and rules
+- Direct entry
 - Standard verification pass
 - Responsive sizes
 - Input modality and touch
@@ -57,6 +58,10 @@ agent-browser snapshot -i                 # refresh after navigation or a change
 - For emulated touch, use [device setup and tap](#input-modality-and-touch).
 - Outbound links to production or third-party URLs: assert the `href` (`get attr @eN href`), do not open them.
 - No-JS rendering: `curl -s <url> | grep -c '<key content>'` shows whether the content is in the served HTML; otherwise report it as **NOT VERIFIED**.
+
+## Direct entry
+
+For a navigation change or reports of lost visitors, open an internal URL in a fresh tab without visiting the home page. Use an [authorized session](#authenticated-routes) where needed. Compare arrival through the usual path. At desktop and compact widths identify the product, page title, object, section, active location, onward choices and route back without history. Include search only if applicable. Use only the keyboard to open the collapsed menu, reach and activate the next action and return without relying on browser history. Verify focus order and the announced current location. Record missing cues as observations. Discovery by a first-time visitor requires [separate evidence](ux-laws.md#evidence-for-usability).
 
 ## Standard verification pass
 
