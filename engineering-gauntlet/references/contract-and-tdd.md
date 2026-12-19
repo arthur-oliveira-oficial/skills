@@ -43,9 +43,9 @@ Prefer: concrete examples for the happy path, important failures, repetition, an
 
 ## Invariants
 
-Properties that must always hold — across inputs, retries, concurrency, and refactoring. Examples: idempotency, conservation (total balance constant across a transfer), authorization (users only see their own data), ordering, uniqueness.
+Separate input preconditions, invariants that must hold at each committed change, and outcomes allowed to settle later. For each invariant specify the owner, data and revision it covers, writers and enforcement point. For a delayed promise, specify the deadline or open target, observation and repair path. Examples include idempotency, conservation of the total balance across a transfer, access restricted to authorized data, ordering and uniqueness.
 
-Each invariant has a **verification method** (property test, database constraint, concurrency test, runtime assertion). Explicitly consider retries and concurrency. Before coding, give each rule a valid witness, a forbidden outcome and its scope. Use [generated inputs](property-based-testing.md) for broad domains and [formal verification](formal-verification.md) for critical symbolic or temporal properties.
+Each invariant has a **verification method** (property test, database constraint, concurrency test, runtime assertion). Test retries of one intent separately from [distinct edits affecting a shared limit](domain-modeling.md#protect-the-invariant). Before coding, give each rule a valid witness, a forbidden outcome and its scope. Use [generated inputs](property-based-testing.md) for broad domains and [formal verification](formal-verification.md) for critical symbolic or temporal properties.
 
 ## Red → Green → Refactor
 

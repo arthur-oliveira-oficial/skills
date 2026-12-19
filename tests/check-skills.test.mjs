@@ -93,10 +93,17 @@ test('malformed escapes identify the source instead of crashing', t => {
 // Keep these separate from the general Markdown checker. An existing guide
 // may have valid headings and still answer the wrong question.
 const routes = [
+  ['engineering-gauntlet', 'Domain modeling', 'domain-modeling.md'],
+  ['engineering-gauntlet', 'Conflicting terminology', 'domain-modeling.md#map-contexts'],
+  ['frontend-engineering', 'Action labels', 'interface-guidelines.md#action-meaning-and-field-values'],
+  ['frontend-engineering', 'Lost replies', 'quality-checklist.md#forcing-states'],
+  ['mobile-engineering', 'Related edits', 'verification.md#related-edits-and-policy-changes'],
+  ['mobile-engineering', 'Unfamiliar states', 'verification.md#release-compatibility'],
   ['engineering-gauntlet', 'Architecture choices', 'architecture-decisions.md'],
   ['engineering-gauntlet', 'Module design', 'architecture.md'],
   ['engineering-gauntlet', 'Unconfirmed writes', 'backend.md#delivery-and-recovery'],
   ['frontend-engineering', 'Lost replies', 'screen-states.md#operation-outcomes'],
+  ['frontend-engineering', 'New or shared control', 'apply-design-md.md#new-or-changed-components'],
   ['frontend-engineering', 'New or shared control', 'apply-design-md.md#changing-a-shared-piece'],
   ['frontend-engineering', 'Slow page', 'browser-verification.md'],
   ['mobile-engineering', 'Offline writes', 'verification.md#durable-operations'],
@@ -134,4 +141,18 @@ test('a linked heading uses its visible text', t => {
   const f = fixture(t);
   f.edit('SKILL.md', '## Workflow', '## Workflow\n## [React](references/react.md)\n[Go](#react)');
   f.check(0, /ok: 1 skill/);
+});
+
+test('each behavior scenario has one matching evaluation criterion', () => {
+  const ids = (file, pattern) => {
+    const text = readFileSync(join(repo, 'tests', file), 'utf8');
+    const found = Array.from(text.matchAll(pattern), match => match[1]);
+    assert.ok(found.length, file);
+    assert.equal(new Set(found).size, found.length, 'Duplicate case in ' + file);
+    return found.sort();
+  };
+  assert.deepEqual(
+    ids('skill-scenarios.md', /^- ([A-Z]+[0-9]+)\. /gm),
+    ids('skill-expectations.md', /^\| ([A-Z]+[0-9]+) \| /gm)
+  );
 });

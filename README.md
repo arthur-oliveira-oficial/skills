@@ -5,7 +5,7 @@ Agent skills for Claude Code, Codex, Google Antigravity, and OpenCode. All four 
 | Skill | Use it for |
 |---|---|
 | [`frontend-engineering`](frontend-engineering/SKILL.md) | Designing, building, auditing, and polishing web UIs, including Astro, htmx and Alpine.js, with visual direction, accessibility (WCAG 2.2 AA), responsive layout, `DESIGN.md` design systems, and browser verification. When project constraints allow it, new projects default to React with Vite for SPAs and internal dashboards or Next.js App Router for other web projects. Both stacks use TypeScript, Tailwind CSS, Lucide React, and shadcn/ui. |
-| [`engineering-gauntlet`](engineering-gauntlet/SKILL.md) | Evidence-driven engineering with AI agents, end to end: discovery and design gate, risk-scaled gates, TypeScript, Bun, Hono JSX, Nitro, Go, PHP, .NET, Python, FastAPI, SQLite, Litestream, PostgreSQL, MariaDB, Prisma, Drizzle, Kotlin and Swift package compatibility, property-based testing, formal verification, behavioral contracts, implementation plans, inline or subagent-driven execution, TDD, systematic debugging, [architecture decisions](engineering-gauntlet/references/architecture-decisions.md), backend practices (including adding auth to an existing API), risk and review, receiving review and finishing branches, prompt and skill authoring. |
+| [`engineering-gauntlet`](engineering-gauntlet/SKILL.md) | Evidence-driven engineering with AI agents, end to end: discovery and design gate, risk-scaled gates, TypeScript, Bun, Hono JSX, Nitro, Go, PHP, .NET, Python, FastAPI, SQLite, Litestream, PostgreSQL, MariaDB, Prisma, Drizzle, Kotlin and Swift package compatibility, property-based testing, formal verification, behavioral contracts, implementation plans, inline or subagent-driven execution, TDD, systematic debugging, [domain modeling](engineering-gauntlet/references/domain-modeling.md), [architecture decisions](engineering-gauntlet/references/architecture-decisions.md), backend practices (including adding auth to an existing API), risk and review, receiving review and finishing branches, prompt and skill authoring. |
 | [`mobile-engineering`](mobile-engineering/SKILL.md) | Building and reviewing Android and iOS app features with Kotlin, Swift, React Native, Expo and Capacitor, designing installable and offline PWAs for Android and iOS, and packaging web apps for Android using Trusted Web Activities (TWA). Includes [interaction patterns from 20 apps](mobile-engineering/references/app-interactions.md), [2026 mobile UI/UX patterns](mobile-engineering/references/mobile-design-2026.md), accessibility, Android Studio and USB/adb testing, Xcode builds, Swift Testing, Managed App Distribution and TestFlight, [offline recovery and release compatibility](mobile-engineering/references/verification.md#durable-operations), and release preparation for Google Play and the App Store. |
 
 The skills are written in English and respond in the language of the user's messages (Brazilian Portuguese when it cannot be determined), including report headings; persisted artifacts (commits, PR text, docs, comments) follow the repository's language. Each has a short `SKILL.md` that routes to `references/` files loaded on demand.
@@ -90,13 +90,18 @@ The [behavior scenarios](tests/skill-scenarios.md) and [evaluation criteria](tes
 node scripts/check-skills.mjs
 node --test tests/check-skills.test.mjs
 python3 -I -B tests/test_order_recovery.py -v
+python3 -I -B tests/test_order_limit.py -v
 ```
 
 The Node checks require Node 18+ and no packages. They validate frontmatter, names, description length and characters, the 500-line limit, LICENSE, internal destinations, direct links to Markdown guides in `references/` and a Contents section for long guides. Use local inline links to stable ATX headings instead of numbered SKILL.md steps. Tests exercise wrong destinations, broken sections, fenced examples and standalone packages. Run the checks before committing.
 
 The [SQLite exercise](tests/test_order_recovery.py) uses only the Python standard library. It checks account-scoped replay after a lost acknowledgement, concurrent claims, changed input and a second intentional purchase. Its negative control removes uniqueness in a temporary database and shows that equal receipts can hide duplicate rows. This verifies the exercise under its assumptions. Repeat the drill at the actual service and client boundaries before claiming application guarantees.
 
+The [order limit drill](tests/test_order_limit.py) covers distinct edits against one cap. Independent SQLite connections exercise both commit orders, concurrent submissions, rollback and a review at the exact limit. Its negative control shows why checking each line separately can admit an invalid sum.
+
 ## Versions
+
+- **engineering-gauntlet 2.12.0** adds [domain modeling](engineering-gauntlet/references/domain-modeling.md), shared invariants and context mapping. **frontend-engineering 2.13.0** covers [action labels and field normalization](frontend-engineering/references/interface-guidelines.md#action-meaning-and-field-values) and the evidence behind status claims. **mobile-engineering 1.12.0** covers [related edits and policy changes](mobile-engineering/references/verification.md#related-edits-and-policy-changes), old clients and authorization on reconnect.
 
 - **engineering-gauntlet 2.11.0** adds architecture trade-offs, ADRs, risk assessment, fitness functions, [delivery recovery](engineering-gauntlet/references/backend.md#delivery-and-recovery) and isolated mutation checks. **frontend-engineering 2.12.0** covers [unconfirmed actions](frontend-engineering/references/screen-states.md#operation-outcomes), partial failure and reproducible performance checks. **mobile-engineering 1.11.0** adds [durable operation and upgrade checks](mobile-engineering/references/verification.md#durable-operations).
 
@@ -123,6 +128,8 @@ The [SQLite exercise](tests/test_order_recovery.py) uses only the Python standar
 - **2.3.0** — Fixes from behavioral tests: absolute evidence paths, audit-only evidence outside the project, risk proportionality, commit before delivery, discriminating tests.
 
 ## Credits
+
+The domain modeling guidance and adapted purchase order exercise draw on Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software* (2003), especially chapters 2, 5–7, 9–10 and 14–17.
 
 The guidance on architectural characteristics, styles, trade-offs, fitness functions, decision records and risk assessment draws on Mark Richards and Neal Ford, *Fundamentals of Software Architecture*, 2nd edition (O’Reilly, 2025). The examples and evaluation scenarios apply these ideas to the skills in this repository.
 

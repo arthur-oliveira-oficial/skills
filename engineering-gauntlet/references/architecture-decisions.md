@@ -6,8 +6,9 @@ Use when choosing a style, changing data ownership, splitting deployments, addin
 
 1. Identify the business outcome, hard constraints and a short list of explicit and implied qualities. Highlight up to three that distinguish the alternatives. Define where each applies, under what load or failure, and who experiences it. Separate known targets from proposed measurements.
 2. Walk one real workflow from actor to persisted result. Assign responsibilities and invariants to [logical components](architecture.md#executable-boundaries). Then map deployable units, stores, queues, teams and recovery owners. A component can stay in the same process.
-3. Identify the architectural quantum for each promise. Look for cohesive behavior that can be deployed independently with its necessary data and dependencies. Check for coordinated releases, shared schema changes and synchronous waits that constrain isolation. Ask what remains usable if each dependency stalls.
-4. Choose a C4 context view for users and external systems, a container view for deployments and data, a component view for internal rules, or a sequence for ordering. Use a title, labeled arrows and a legend. Mark sync calls, durable boundaries and acknowledgements explicitly. Distinguish observed behavior from proposed changes.
+3. When a model crosses team or system boundaries, [map current meanings and translations](domain-modeling.md#map-contexts). Separate the observed map from proposed changes. Identify which capability differentiates the product and what must be consistent at commit.
+4. Identify the architectural quantum for each promise. Look for cohesive behavior that can be deployed independently with its necessary data and dependencies. Check for coordinated releases, shared schema changes and synchronous waits that constrain isolation. Ask what remains usable if each dependency stalls.
+5. Choose a C4 context view for users and external systems, a container view for deployments and data, a component view for internal rules, or a sequence for ordering. Use a title, labeled arrows and a legend. Mark sync calls, durable boundaries and acknowledgements explicitly. Distinguish observed behavior from proposed changes.
 
 Example diagram for a proposed checkout path. Arrows show flow, brackets name the boundary.
 
@@ -22,7 +23,7 @@ Worker -> Store [record confirmed result or need for reconciliation]
 
 ## Compare viable options
 
-Include the existing design when feasible. Compare the same qualities for each option, including what gets worse. Decide deployment granularity, then data ownership and consistency, then communication for each interaction. Check team capacity, infrastructure, cost and compatibility. Consider intermediate choices when only one step needs isolation.
+Include the existing design when feasible. Compare the same qualities for each option, including what gets worse. Use logical ownership and consistency requirements to constrain deployment options. For each option, check how storage and communication uphold those rules. Revisit the partition if they cannot. Check team capacity, infrastructure, cost and compatibility. Consider intermediate choices when only one step needs isolation.
 
 | Style | When to evaluate it | What to challenge |
 |---|---|---|

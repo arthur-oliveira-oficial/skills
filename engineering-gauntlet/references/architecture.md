@@ -39,6 +39,8 @@ When designing: reduce the number of methods, simplify parameters, hide more com
 
 Map the actor and action or walk the workflow. Assign each step, write and invariant to a logical owner before choosing packages or deployments. Avoid one manager per database entity. Check whether changes typically travel together in history, whether each module has a coherent purpose, and which incoming and outgoing dependencies cross the boundary.
 
+When a rule spans objects, [identify the aggregate](domain-modeling.md#protect-the-invariant) and every path that changes it. Distinguish a business owner, an object identity, a transaction and a deployment. Trace any term whose meaning changes between owners.
+
 Look for **connascence** where parts must agree on names, units, identity, timing or call order. Consider strength, distance and number of dependents. A shared sequence across services needs a protocol and failure tests. Prefer keeping strong dependencies close. Revisit boundaries when many calls merely forward data or a single change repeatedly breaks distant modules.
 
 Turn critical dependency directions, layer access, module ownership and public APIs into checks:

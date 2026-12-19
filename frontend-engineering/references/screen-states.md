@@ -78,6 +78,10 @@ Normal · hover · pressed · focus (keyboard) · disabled · loading · selecte
 
 For each critical action identify the authoritative owner, local draft or optimistic copy, invalidation signal and evidence that permits success. Distinguish accepted but pending work, confirmed completion, definite rejection, version conflict and unknown outcome. A lost response can follow a successful commit.
 
+Separate the request result, the object's current state and the next permitted action. A carrier's `accepted` may only acknowledge a cancellation request. Keep the last confirmed delivery state until cancellation is confirmed. Refund approval and payment each require evidence from the financial owner. For unfamiliar codes, keep the last verified information labeled as such, refresh and withhold actions that depend on the unknown state.
+
+Apply revisions within the source and object that issued them. A preview can guide input. Recheck eligibility against the authoritative state at submission. When separate edits affect one limit, use the revision covering the whole rule. Preserve the allowed proposal on conflict and show the current total. Require atomic validation at the owner and an approved merge or explicit review before applying a revised proposal.
+
 - Track the same operation across retries, reloads and tabs using the API's account-scoped mechanism. Recheck server status on return. Ignore old versions and responses for a previous account. Protect sensitive values from browser storage and URLs.
 - After a lost confirmation preserve the edit and show uncertainty. Offer status lookup or a replay only when the API guarantees it is safe with the same identity. If neither exists, explain the recovery path and flag the missing contract. A separate intentional purchase gets a new identity even for identical items.
 - On rejection, restore the authoritative view while retaining editable input. On conflict, show the current version and the user's edit for resolution. After confirmation reconcile list, detail and counters, including another open tab. Verify [before and after persistence](quality-checklist.md#forcing-states).

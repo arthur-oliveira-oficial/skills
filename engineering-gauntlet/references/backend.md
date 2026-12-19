@@ -30,9 +30,9 @@
 
 ## Validation and boundaries
 
-- Validate **at system boundaries** (HTTP input, queue messages, external API responses, files) with a schema (Zod, Pydantic, class-validator, etc.). Inside the domain, trust the types.
+- Validate **at system boundaries** (HTTP input, queue messages, external API responses, files) with a schema (Zod, Pydantic, class-validator, etc.). Trust the properties the types actually guarantee.
 - Parse, don't validate: convert input into already-valid domain types.
-- Don't add defensive validation for scenarios that can't happen internally.
+- A well-formed amount can still exceed the current balance. Recheck authorization and state-dependent rules at the authoritative write. For [external models](domain-modeling.md#map-contexts) test which facts each code confirms, including unknown values and lossy conversions.
 
 ## Data and migrations
 
@@ -48,9 +48,10 @@ For embedded storage check [SQLite concurrency and recovery](sqlite.md) before c
 
 ## Idempotency and concurrency
 
-- Side-effecting operations (payment, sending, creation) accept an **idempotency key**; repeating the request doesn't duplicate the effect.
+- For retryable effects such as payment, sending or creation, define an **idempotency key** and test that a replay cannot duplicate the effect within the supported scope and window.
 - Queue consumers assume **at-least-once** delivery: deduplicate by message ID.
 - Concurrency: optimistic locks (version column) or pessimistic locks (`SELECT … FOR UPDATE`) depending on contention; unique constraints as the last barrier.
+- Choose the concurrency guard for the [whole invariant](domain-modeling.md#protect-the-invariant). Two distinct edits can each pass a line version check and together exceed an order cap. Recompute and enforce the cap atomically across all writers, including batch jobs.
 - **Transactional outbox** to publish events consistently with the database write.
 - Explicitly test retries and parallel execution of critical operations.
 

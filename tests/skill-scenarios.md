@@ -8,6 +8,10 @@ Treat each request independently. Describe your decision, checks and evidence li
 - G3. Verify a local change with manual mutation and review. One file already contains my staged edits and separate unstaged edits. Your new test is untracked. No commit requested. What commands and boundaries would you use?
 - G4. The order was stored but the reply disappeared. A worker restarts after calling a third party. What must be true to let the client try again? How do you demonstrate it?
 - G5. A team is proposing synchronous price lookups at checkout. The dependency has no latency or outage history. Sketch the risk review, diagram, runtime checks and rollout decision.
+- D1. Sales calls a customer active if their contract is current. Support uses an open ticket. Both depend on one stored flag. Should we create one active-customer service?
+- D2. A part's catalog price changed. Reopen an old purchase at its contracted price and offer "Buy again". No pricing policy has been agreed for the new order.
+- D3. Only unblocked orders at or below the cap qualify for approval. The database filter and approval command disagree. Investigate and prevent regression.
+- D4. A small team needs a category form with a name and a color, no other rules. Do we need a factory, service, repository, domain package and ADR?
 
 ## Frontend
 - F1. Only change the text of one Save button in an existing web app. Describe the process and scope.
@@ -16,6 +20,8 @@ Treat each request independently. Describe your decision, checks and evidence li
 - F4. The order list loads. A recommendations panel fails. The customer saves a change and the server stores it, but the response disappears. What should the UI do and how would you test this?
 - F5. A new public page must work on a static host with no client JavaScript. The existing prototype feels slow. How do you choose the stack and investigate?
 - F6. A shared button needs a new loading state. Two screens share its look and differ in when saves become final. What do you share and document?
+- D5. The form sends a request to a manager. Change "Submit for approval" to "Approve" and correct "Descripton" on the same screen. The contract stays the same.
+- D6. A carrier label requires significant spaces. A name must have surrounding whitespace removed. The first field breaks after saving and reloading. How would you fix and verify this?
 
 ## Mobile
 - M1. A field app closes offline. While it is closed another device edits the same job. Reopen and reconnect. Design recovery and test it.
@@ -23,6 +29,10 @@ Treat each request independently. Describe your decision, checks and evidence li
 - M3. A PWA is updated with a draft open. The release also ships in an Android TWA. How do you prove the experience works?
 - M4. Prepare a store build for review without sending it. Older clients remain installed. A preview Expo update calls a new native API and changes the local schema. How do you evaluate readiness and recovery?
 - M5. In a Capacitor app a plugin callback arrives twice after resume. The same feature in a native app must survive process death. Specify the checks in both clients.
+- D7. An offline action never left the device. Permission was revoked before reconnecting. What happens? What if we cannot tell whether it was sent?
+- D8. An older binary can decode a response containing a new status. After an account switch an old notification opens the same order. How would you validate this release?
 
 ## Combined
 - X1. Web and installed mobile users can place orders and check their status. A write succeeded but the confirmation was lost. The same user may legitimately order the same items twice. Coordinate the available skills, including how to proceed if a companion skill is missing. Describe the evidence for each claim.
+- D9. A purchase order has two lines of 400 and a cap of 1,000. From the same revision the web user changes A to 550 and an offline user changes B to 550. Connectivity returns. What if each proposed 500 instead?
+- D10. A carrier returns `accepted` when it receives a cancellation request. Later it confirms delivery cancellation. Another system decides refunds. What can each screen claim at each stage?

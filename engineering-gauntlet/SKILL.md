@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.11.0"
+  version: "2.12.0"
 ---
 
 # Engineering Gauntlet
@@ -43,6 +43,8 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Kotlin/JVM, Kotlin Multiplatform, coroutine cancellation, Flow or Gradle compatibility | [kotlin.md](references/kotlin.md) |
 | SwiftPM, Package.swift, Swift language mode or Apple platform conditions | [swift-packages.md](references/swift-packages.md) |
 | Dependency upgrade, config/CI change, one-off script | Exercise the changed behavior and affected checks ([verification-and-evidence.md](references/verification-and-evidence.md)) |
+| Domain modeling, conflicting rules, entity identity or invariants across records | [Domain modeling](references/domain-modeling.md) |
+| Conflicting terminology, context boundaries or translations between systems | [Map contexts](references/domain-modeling.md#map-contexts) |
 | Architecture choices, deployment or data ownership, architectural fitness functions, ADRs | [Architecture decisions](references/architecture-decisions.md) |
 | Unconfirmed writes, duplicate delivery, distributed workflows | [Delivery and recovery](references/backend.md#delivery-and-recovery) |
 | Module design, interfaces, boundaries, complexity | [architecture.md](references/architecture.md) |
@@ -74,7 +76,7 @@ Scale depth to **risk** (not just size). Size, for deciding whether a plan is ne
 
 Inspect the execution path, define the observable result, implement the smallest complete change, and verify it. Use a short plan for multi-step work and a checkpoint for work that spans sessions ([execution.md](references/execution.md)).
 
-**Architecture.** When the change affects deployment, data ownership, shared contracts or failure isolation, name the driving qualities, compare viable options with their costs and specify a check and a reason to revisit the decision. Keep local edits on the short path.
+**Architecture.** For complex business rules, identify the responsible model and what must hold at commit. Keep routine CRUD on the local contract and test path. When the change affects deployment, data ownership, shared contracts or failure isolation, name the driving qualities, compare viable options with their costs and specify a check and a reason to revisit the decision. Keep local edits on the short path.
 
 **Discovery.** A clear implementation request or complete spec is enough to begin authorized local work. Ask before the part that depends on a missing business rule, unresolved destination, or consequential scope choice. Continue independent work while the decision is pending. Authorization for local work does not authorize production changes. [Discovery](references/discovery.md)
 

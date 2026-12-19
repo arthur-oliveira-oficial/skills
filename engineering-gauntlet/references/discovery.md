@@ -19,7 +19,7 @@ Use for new features, components, behavior changes, integrations, and non-trivia
 
 When adding a capability to an existing system (auth, multi-tenancy, permissions, billing), the first open question is usually the **data and ownership model** (who owns what, who may see it, what happens to existing data), because it changes the schema and every route.
 
-A clear implementation request or complete spec settles discovery. Start the authorized working-tree changes and local checks. A request for diagnosis, a plan, or review calls for that deliverable.
+A clear implementation request or complete spec is enough to start. If project evidence later contradicts a rule, reopen only that decision. Describe [two cases that distinguish the meanings](domain-modeling.md#discover-the-decision), identify who can settle it and keep independent work moving. Start the authorized working-tree changes and local checks. A request for diagnosis, a plan, or review calls for that deliverable.
 
 ## What needs a decision
 

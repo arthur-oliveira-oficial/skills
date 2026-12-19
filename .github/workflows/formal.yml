@@ -28,6 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -I -B tests/test_order_recovery.py -v
+      - run: python -I -B tests/test_order_limit.py -v
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

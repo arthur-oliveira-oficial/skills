@@ -18,3 +18,5 @@ Identify the ORM and CLI versions in the lockfile, schema owner, migration direc
 ## Evidence for either workflow
 
 Confirm the intended [database and transaction behavior](databases.md). Run against an empty disposable database and a representative prior schema when upgrading. Inspect generated SQL, verify history and persisted reads/writes through the real client, then repeat the deploy step to detect accidental replay. Cover constraint violations and rollback for affected multi-write paths. Report generation, application, client checks and untested deployment conditions separately.
+
+When upgrading stored [domain objects](domain-modeling.md#choose-the-smallest-model), reopen a historical record through the application. Check original identity and agreed values such as the contracted price. Assert that loading it emits no creation effects.

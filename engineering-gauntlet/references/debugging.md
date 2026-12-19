@@ -15,7 +15,7 @@
 - Find similar working examples in the same codebase.
 - Read reference implementations completely.
 - List **every** difference between the working and broken cases, however small.
-- Identify dependencies, settings, and assumptions.
+- Identify dependencies, settings, and assumptions. For recurring exceptions, [compare two cases](domain-modeling.md#discover-the-decision) that differ in a single business fact. Check whether one term hides two policies.
 
 ### 3. Hypothesis and testing
 - One specific hypothesis: "I think X causes the problem because Y."

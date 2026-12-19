@@ -1,9 +1,9 @@
 ---
 name: frontend-engineering
-description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, partial failures, optimistic updates, unconfirmed submissions, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
+description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, action labels, field normalization, business state transitions, partial failures, optimistic updates, unconfirmed submissions, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.12.0"
+  version: "2.13.0"
 ---
 
 # Frontend Engineering
@@ -33,19 +33,20 @@ Identify the mode and read **only** the references it needs:
 |---|---|---|
 | Create, validate, export, or import a `DESIGN.md`; audit design-system drift | Design system | [design-md.md](references/design-md.md) |
 | Any frontend change when a DESIGN.md exists | Apply design system | [apply-design-md.md](references/apply-design-md.md) |
-| New or shared control, token or global style, with or without DESIGN.md | Shared components | [Changing a shared piece](references/apply-design-md.md#changing-a-shared-piece) |
+| New or shared control, token or global style, with or without DESIGN.md | Shared components | [Component rules](references/apply-design-md.md#new-or-changed-components) and [Changing a shared piece](references/apply-design-md.md#changing-a-shared-piece) |
 | Astro islands, htmx fragments, Alpine state, Hono HTML or standalone Vite | Stack | [HTML interactions](references/html-interactions.md) |
 | React state, Next.js boundaries, TypeScript checks or Tailwind integration | Stack | [React with Vite or Next.js](references/react.md) |
 | New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md). For React projects, including the default new stacks, read [react.md](references/react.md). |
 | Options, alternatives, variations, "I don't like it", "rethink this" | Proposals | [proposals.md](references/proposals.md), plus the Build or Redesign references |
-| Lost replies, uncertain writes, retries, stale or partial data | Recovery | [Operation outcomes](references/screen-states.md#operation-outcomes), [failure checks](references/quality-checklist.md#forcing-states) |
+| Action labels that change a promise, ambiguous business terms or field normalization | Contract | [Action meaning and field values](references/interface-guidelines.md#action-meaning-and-field-values), [Operation outcomes](references/screen-states.md#operation-outcomes) |
+| Lost replies, uncertain writes, retries, related edits, stale or partial data | Recovery | [Operation outcomes](references/screen-states.md#operation-outcomes), [failure checks](references/quality-checklist.md#forcing-states) |
 | "Which states are missing?", "is this ready for dev?" | States | [screen-states.md](references/screen-states.md) |
 | Improve existing UI | Redesign | [visual-direction.md](references/visual-direction.md), [ux-laws.md](references/ux-laws.md), [responsive-layout.md](references/responsive-layout.md) |
 | UI bug | Debug | `engineering-gauntlet` debugging if installed, else reproduce → root cause → failing check → fix → re-run; [browser-verification.md](references/browser-verification.md) ([browser-quick.md](references/browser-quick.md) for one component) |
 | Slow page, layout shift, heavy bundle | Performance | [react.md](references/react.md) (Performance) or framework equivalent; [browser-verification.md](references/browser-verification.md) (vitals) |
 | Dark mode, motion | Theme/motion | [visual-direction.md](references/visual-direction.md) (Color, Motion); [browser-verification.md](references/browser-verification.md) (Color scheme) |
 | Review a frontend diff or PR | Review | [quality-checklist.md](references/quality-checklist.md) as a scan list, [interface-guidelines.md](references/interface-guidelines.md); findings P0/P1/P2 as in UX audit |
-| Copy/microcopy, trivial style tweak | Trivial | [interface-guidelines.md](references/interface-guidelines.md) (Content) only; quick check if rendered |
+| Copy/microcopy preserving actor, effect and commitment, trivial style tweak | Trivial | [interface-guidelines.md](references/interface-guidelines.md) (Content) only. Quick check if rendered |
 | Audit usability, flow, conversion, friction | UX audit | [ux-laws.md](references/ux-laws.md); [browser-verification.md](references/browser-verification.md) when the app can run |
 | Audit accessibility (WCAG, keyboard, screen reader, contrast) | A11y audit | [interface-guidelines.md](references/interface-guidelines.md), [browser-verification.md](references/browser-verification.md) (axe and its blind spots), [quality-checklist.md](references/quality-checklist.md) (Accessibility) |
 | Mobile, tablet, desktop layouts, breakpoints, touch vs. pointer | Responsive | [responsive-layout.md](references/responsive-layout.md) |
@@ -57,7 +58,7 @@ Identify the mode and read **only** the references it needs:
 
 Choose the primary route and read supporting references only for behavior the task touches. Reuse prior findings on follow-ups and deliver one report.
 
-**For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For localized copy and styling, use the quick pass and check the affected state or breakpoint. Report just the change, checks, screenshot counts and verification gaps. Skip the full checklist, new-screen matrix and architecture review.
+**For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For localized copy and styling that preserve the action and its meaning, use the quick pass and check the affected state or breakpoint. Report just the change, checks, screenshot counts and verification gaps. Skip the full checklist, new-screen matrix and architecture review.
 
 1. For a public-facing site with no existing theme, derive the palette and type roles from its subject and content using the [design practices](references/design-sources.md). For other work with no DESIGN.md or theme, use the [visual direction defaults](references/visual-direction.md#defaults-when-the-project-has-none).
 2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
@@ -84,7 +85,7 @@ Copy and track for substantial work:
 - [ ] 8. Run the quality checklist and report
 ```
 
-**1. Inspect.** Read `AGENTS.md`/`CLAUDE.md`/README and `package.json`. List `components/ui` and the app tree; open only the files you will change, their imports, and the token/global CSS file. Never speculate about unopened code. DESIGN.md: `docs/design/DESIGN.md`, else at the root or under `docs/`; one found elsewhere is canonical (no duplicate). Substantial change to existing UI that can run: capture a baseline before the first edit (375 and 1440 screenshots, `a11y --json`, `vitals --json` in `<abs>/baseline/`; see [browser-verification.md](references/browser-verification.md)). Small change: none ("baseline: not captured").
+**1. Inspect.** For consequential wording, trace the actual action and the evidence that permits the claim. Read `AGENTS.md`/`CLAUDE.md`/README and `package.json`. List `components/ui` and the app tree. Inspect the affected files, imports and tokens. Follow the relevant contract, translations and shared consumers as needed. Never speculate about unopened code. DESIGN.md: `docs/design/DESIGN.md`, else at the root or under `docs/`; one found elsewhere is canonical (no duplicate). Substantial change to existing UI that can run: capture a baseline before the first edit (375 and 1440 screenshots, `a11y --json`, `vitals --json` in `<abs>/baseline/`; see [browser-verification.md](references/browser-verification.md)). Small change: none ("baseline: not captured").
 
 **Default stack for new web projects when the user has not selected a stack**
 

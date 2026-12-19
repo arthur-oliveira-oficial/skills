@@ -48,6 +48,8 @@ Combine layers that catch different failure modes; map each risk to a layer:
 | Security (negative) | unauthorized access, injection, malicious input |
 | Concurrency | race conditions, idempotency under retry |
 
+At a [context boundary](domain-modeling.md#map-contexts), test one lossy translation and one unfamiliar value where possible. Assert what the consumer displays, permits and persists.
+
 Criteria: behavior covered at the right boundary; important invariants have property tests; integrations have boundary tests; sensitive flows have negative tests. Don't duplicate layers that cover the same failure mode.
 
 For [generated checks](property-based-testing.md), retain a replay case. For [formal checks](formal-verification.md), separate evidence for production code, a symbolic model and a finite state exploration. Record tool version, assumptions, bounds, obligation, result and artifact path. An inconclusive required check stays NOT VERIFIED and blocks a clean pass.

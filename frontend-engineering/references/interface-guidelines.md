@@ -5,6 +5,7 @@ Concrete, verifiable rules for interaction, forms, content, and accessibility. A
 ## Contents
 - Interaction and focus
 - Forms
+- Action meaning and field values
 - Feedback and states
 - Navigation and URL
 - Content and accessibility
@@ -36,7 +37,7 @@ Concrete, verifiable rules for interaction, forms, content, and accessibility. A
 - Every control has an associated `<label>`; clicking the label focuses the control. Checkbox/radio and label share one hit target.
 - Visible labels; a placeholder is not a label. Placeholders are examples and end with `…`.
 - Correct `type`, `inputmode`, `autocomplete`, and `name`. Disable spellcheck for email, codes, and usernames.
-- Accept any typing and validate with feedback; do not block keystrokes. Trim surrounding whitespace.
+- Accept any typing and validate with feedback; do not block keystrokes. Apply the [field contract](#action-meaning-and-field-values) before submission.
 - Keep submit available for input validation. If a required policy, price or permission is unresolved, block the affected action and explain what is missing. During submission prevent duplicates, retain the accessible label and reuse the API-supported idempotency key for retries of the same intent.
 - No backend or endpoint yet: loading and error states, no fake success screen; the 2xx branch follows a redirect if present, else one neutral status line, listed as NOT VERIFIED (see quality-checklist.md).
 - Errors next to the field, associated via `aria-describedby`; on submit, focus the first error. Preserve what the user typed.
@@ -46,6 +47,12 @@ Concrete, verifiable rules for interaction, forms, content, and accessibility. A
 - Differentiate destructive actions and require confirmation or offer undo within a safe window.
 - Set explicit `background-color` and `color` on `<select>` (Windows dark mode).
 - Long forms: group with `fieldset`/`legend`; single column by default.
+
+## Action meaning and field values
+
+- Trace the role, action and promised effect through the handler and the actual contract. A requester can “Submit for approval”. Only a reviewer who grants approval can “Approve”. Flag a requested label that would promise the wrong effect, suggest truthful wording and keep the existing authority. Handle independent spelling fixes on the quick path. Trace shared translation keys. Split them if consumers promise different actions. Check the visible label and accessible name in each affected role and locale.
+- Normalize per field only when the contract calls for it. Preserve significant whitespace and case in opaque values. Trace the exact input, serialized payload, stored value and reload. A carrier label `" AB  7 "` can require an exact round trip while a name `" Ana  Luz "` becomes `"Ana  Luz"` under a trim-only rule. Check internal spaces too. Report unobserved persistence separately.
+- Distinguish [operation outcomes](screen-states.md#operation-outcomes). Give the policy reason and next valid action for a refusal, show both versions on conflict, name a known technical failure and show uncertainty when completion is unknown.
 
 ## Feedback and states
 

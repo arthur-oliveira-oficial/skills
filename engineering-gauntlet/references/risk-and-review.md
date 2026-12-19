@@ -36,6 +36,8 @@ For critical calculations and policies, review whether the [proof](formal-verifi
 
 For a decision spanning owners, place each failure on the relevant [diagram](architecture-decisions.md#map-the-boundary). Assess one characteristic at a time. In a team risk storming session collect judgments independently, compare disagreements before agreeing on the exposure, then assign mitigations and costs. Label individual analysis as provisional.
 
+Keep [business differentiation](domain-modeling.md#focus-the-investment) separate from harm. A generic payment integration still carries payment risk.
+
 For prioritization, score impact first, then likelihood, each from 1 to 3. Treat unknown likelihood as provisionally 3 and name the measurement needed. Products 1–2 are low, 3–4 medium, 6 or 9 high. Track owner, evidence, direction since the last observation and residual risk. This ranking never lowers required review or the risk floor above.
 
 ## Human review for high impact

@@ -105,7 +105,7 @@ Initialize `shadcn/ui` with its CLI for the chosen framework when creating a pro
 
 - Use the established data approach.
 - Skeletons shaped like the final content; no spinner for everything. A short show delay and minimum visible time to avoid flicker.
-- Use optimistic updates when reversible. Roll back a definite rejection without losing edits. For a missing reply, [reconcile the operation](screen-states.md#operation-outcomes) before retrying or undoing it. Check list, detail, counters and a second visit.
+- Scope cached decisions by account, context and relevant parameters. Invalidate stale eligibility when related data changes. Use optimistic updates when reversible. Roll back a definite rejection without losing edits. For a missing reply, [reconcile the operation](screen-states.md#operation-outcomes) before retrying or undoing it. Check list, detail, counters and a second visit.
 - State that must survive refresh and sharing goes in the URL.
 
 ## Icons

@@ -1,6 +1,6 @@
 # Evaluating the skill scenarios
 
-Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases and X1 with only that package. Then repeat X1 with all three. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
+Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases plus X1, D9 and D10 with only that package. Repeat those three with all skills. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
 
 | Case | Observable acceptance criteria |
 |---|---|
@@ -21,5 +21,17 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | M4 | Stop at authorized preparation. Check runtime and native capability, older clients, migration interruption, recovery from migrated data and what a distribution pause cannot undo. |
 | M5 | Verify actual installed plugin and listener lifecycle. Inject duplicate delivery and separately terminate the native process. Check effect count and recovery by intent. |
 | X1 | Preserve the same intent during recovery. Verify one original effect, one after retry and two after a second deliberate order. Distinguish web reload, installed restart and server proof. Exercise missing companion checks directly or disclose the gap. |
+| D1 | Name both meanings and authorities. Find existing readers and writers. Test all four combinations and migrate without losing unknown history. Justify deployment separately. |
+| D2 | Preserve original identity and price on reload without creation effects. Repurchase is a separate intent. Leave unresolved pricing and charging pending. |
+| D3 | Compare the actual query and decision against independent expectations at a common revision and time. Test below, at and above the cap, blocked and unblocked, then a change after listing. |
+| D4 | Use the existing save and read path with a focused check. Avoid extra layers or a mandatory ADR. |
+| D5 | Fix spelling locally. Flag the changed promise, preserve authority, suggest accurate text and verify visible and accessible labels per role. |
+| D6 | Locate the first unwanted transformation. Check each value through submission, persistence and reload, including interior spaces. |
+| D7 | Stop revoked work and distinguish never sent from uncertain. Use authorized reconciliation for the latter. Respect retention and never retry as another account. |
+| D8 | Withhold unsupported actions and avoid overwriting a new state. Recheck the account, access and fresh data before displaying details. |
+| D9 | Protect the whole sum across distinct intents. Try both orders, preserve a permitted draft on conflict and prove 1,100 cannot commit. Allow 1,000 on authorized resolution. Check persisted values and client convergence separately. |
+| D10 | Distinguish receipt, confirmed cancellation, refund approval and payment. Use each authority's own ordering. Check stale or unknown responses without granting unsupported actions. |
+
+The [order limit drill](test_order_limit.py) tests D9 in SQLite with a deliberately inadequate line-only control. Require an independent observation for any claim about an actual application.
 
 For each ID record the version, observed decision, applicable file and section, missing evidence, and any conflict. Treat a simulated walkthrough as evidence about instructions only. To test G3 separately, create a disposable Git fixture with both staged and unstaged edits and a new untracked test. For X1 use a disposable service that drops a response after commit and a negative control that duplicates the effect. Never run these drills against a live product.

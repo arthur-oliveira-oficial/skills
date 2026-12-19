@@ -5,7 +5,7 @@ Choose checks that exercise the changed behavior. Use the app's existing test ha
 | Change | Exercise | Observable result |
 | --- | --- | --- |
 | List, detail or navigation | Select a record after scrolling, open its detail, change window size and return via system navigation. | The record keeps its identity. Back reaches the expected destination. The list resumes at the expected position. |
-| Input or async save | Open the keyboard on the last field, enter a long value, submit twice during latency, then simulate a recoverable failure and retry. | The action stays reachable, pending feedback appears, edits survive failure and one intended save completes. |
+| Input or async save | Open the keyboard on the last field, enter a long value, submit twice during latency, then simulate a definite transient failure and retry when safe. For uncertain writes use [durable operations](#durable-operations). | The action stays reachable, pending feedback appears, edits survive failure and one intended save completes. |
 | Search and filters | Send two searches and deliver the older response last. Apply a filter with no matches, then clear it. | The newest query owns the results. The empty state has an exit. Clearing restores the appropriate result set. |
 | A custom control or overlay | Navigate using VoiceOver on iOS or TalkBack on Android. Open, operate and dismiss the overlay. | Label, role and state are spoken. Background controls are unreachable while modal. Focus returns to a meaningful control. |
 | Gesture or compact row actions | For swipe-to-archive, archive another item through an onscreen action. With a screen reader, locate and invoke the action on a third item. Tap near the edges of adjacent controls. | Each path archives the intended item once. The neighboring control stays idle. Focus after removal lands on a meaningful item or the empty state. |
@@ -22,7 +22,7 @@ For [React Native testing](https://reactnative.dev/docs/testing-overview), use c
 
 Apply only to flows with durable writes or a promise of recovery. Identify the owner and lifetime of a draft, queued intent, accepted work, unconfirmed outcome, confirmed effect, rejection and conflict. Derive transitions from the actual API and storage contract. A lost reply can follow a commit.
 
-- Persist the minimum permitted operation identity, account, base revision and recovery data before sending when resumption is promised. Bind callbacks to their originating session and intent. Resolve status through an authorized lookup or a verified replay-safe API. Never automatically resend an uncertain effect without a valid guarantee. Explain unresolved recovery to the user.
+- Persist the minimum permitted operation identity, account, base revision and recovery data before sending when resumption is promised. Distinguish the target (order and line), action ID and revision covering the rule. Include the applicable policy or quote version when the contract uses one. Bind callbacks to their originating session and intent. Resolve status through an authorized lookup or a verified replay-safe API. Never automatically resend an uncertain effect without a valid guarantee. Explain unresolved recovery to the user.
 - Reuse the same identity for one intent across restarts and retries. A separate intentional order gets a new identity even with identical items. Verify the first persisted effect and count effects again after recovery and after a second intentional order. Mark server effects unverified if only client evidence exists.
 - On logout, detach observers, invalidate stale callbacks, clear disposable account caches and stop that account's deliveries. Never display, merge or replay A's data under B. Follow established retention and deletion rules for pending work separately. When policy is missing, block the affected behavior, isolate existing pending work from other sessions and flag the decision before introducing retention or discarding data. Reconcile only after authenticating the correct account.
 
@@ -36,8 +36,20 @@ Apply only to flows with durable writes or a promise of recovery. Identify the o
 
 Distinguish background/resume, activity recreation, real process termination and version upgrade. Record exactly which interruption was tested. Use an approved fixture for side effects.
 
+## Related edits and policy changes
+
+On reconnect or process restart, restore only permitted data for the authenticated account. Check [delivery status](#durable-operations) before treating an action as new.
+
+- **Proven unsent.** Recheck access and applicable terms before dispatch. Require authorization and validation at the server when committing. If permission was revoked, stop automatic delivery and indicate that it was never sent without revealing restricted details. Follow the retention policy. If a new price or scope needs consent, pause for review.
+- **Possibly sent.** Look up the original outcome through an authorized channel first. Revocation cannot establish that the earlier action failed. If access is denied, isolate the work, suspend retries and explain the unresolved outcome safely. Never replay under another account. Reuse an operation ID only for the same authorized intent and input the API recognizes as equivalent.
+- **Different records, shared limit.** Start with two items of 400 under a cap of 1,000. Change one to 550 offline while another client changes the other to 550. Test both arrival orders. Each preview fits but the merged 1,100 violates the limit. Require an atomic check over the order. Preserve the permitted proposal and show the confirmed 950 separately. Test two changes to 500 as well. Re-evaluate against the current revision and allow 1,000 after review or a merge authorized by policy. Verify both clients converge and check persisted totals separately.
+
 ## Release compatibility
 
 Select the combinations the product supports. Record binary, runtime or worker, API and local schema versions for each. Test supported older clients against the new service and the new client against existing local data, including a pending operation. Rehearse an interrupted migration, restart and recovery from an already migrated store in a disposable copy. Test a clean install separately.
+
+Decode a response with a new state on an older binary. Check its meaning as well as its shape. Show an unavailable or last verified state, withhold dependent actions and ensure a later edit cannot overwrite an unknown value with a default. Test an old notification after an account switch. Treat the link as a reference, validate its account and current access, and fetch fresh details before displaying them. Check stale responses and [account isolation](#durable-operations).
+
+When an update changes units, read the source version explicitly. Test interrupted migration and a second run. For example, 2 kg must remain 2,000 g after both runs. Preserve the original identity and permitted payload data for reconciliation under the retention policy. Require a defined precision and rounding rule. Replay a converted representation only if the API recognizes it as the same authorized intent. A changed commitment requires fresh review and a separate intent after resolving any previous attempt.
 
 For rollback, verify what older code can still read and write. If incompatible, identify a compatible forward fix or approved recovery path before rollout. Stopping distribution leaves installed clients in service. Name the signal, observation window and owner for pausing expansion. Separate local validation, upload, review, approval, rollout and observed availability. A request to prepare a release ends before remote actions unless those are authorized.

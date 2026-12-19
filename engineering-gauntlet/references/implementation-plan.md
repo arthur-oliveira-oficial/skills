@@ -76,7 +76,7 @@ Per story and contract, observable and verifiable: happy path, validation, permi
 Current and proposed execution path; responsibilities; data flow; API/contract changes; database/schema/models; migration/backfill; caching/state; events/queues/jobs; external integrations; auth; security/privacy; performance; flags/configuration; logs/metrics/tracing; rollout and rollback. New abstraction → explain why existing ones are insufficient. See [backend.md](backend.md).
 
 ### 7. Architecture boundaries
-Allowed dependency directions, modules that must not know each other, stable public interfaces, ownership, data access, external services, complexity limits, checks that enforce them. See [architecture.md](architecture.md). For significant decisions include the [decision record](architecture-decisions.md#decision-record) inline or link the existing ADR and name the evidence that would change it.
+When meanings differ, name the [contexts and translation](domain-modeling.md#map-contexts), open decision and consumer test. Allowed dependency directions, modules that must not know each other, stable public interfaces, ownership, data access, external services, complexity limits, checks that enforce them. See [architecture.md](architecture.md). For significant decisions include the [decision record](architecture-decisions.md#decision-record) inline or link the existing ADR and name the evidence that would change it.
 
 ### 8. File-level change map
 Files/modules to create or modify **based on evidence**: intended modification, requirement/story/backlog item served, architectural responsibility. Uncertain paths marked `TBD`.
