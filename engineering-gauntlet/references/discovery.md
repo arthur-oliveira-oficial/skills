@@ -50,7 +50,7 @@ Use DECIDE when uncertainty about people's behavior could change the decision. K
 2. **Explore the questions.** Separate finding a control, understanding its consequence and completing the task. For example, can first-time buyers find proof of payment without help?
 3. **Choose the method.** Inspect for likely obstacles. Observe first attempts for discovery. Ask neutral follow-ups for interpretation. Compare these with technical traces for execution. A sketch can test wording and sequence, a clickable prototype can test navigation, and an instrumented build can test focus, timing and service effects where connected. Name simulated behavior and unsupported conclusions.
 4. **Identify practical constraints.** Pilot the task with representative fictitious data. Give the goal without naming or pointing at the control. Match data and fidelity across alternatives, vary order where learning could bias results and withhold the team's preference.
-5. **Decide how to handle ethics.** Work within authorization for recruitment and observation. Obtain consent for participation and separately for recording. Minimize collected data and agree on access and deletion. For optional choices check whether declining, leaving and changing a saved choice are accessible and honored after return.
+5. **Decide how to handle ethics.** Work within authorization for recruitment and observation. Obtain consent for participation and separately for recording. Minimize collected data and agree on access and deletion. For optional choices check whether declining, leaving and changing a saved choice are accessible and honored after return. After opt-out, also verify pending reminders are suppressed at dispatch and no new delivery is scheduled.
 6. **Evaluate, interpret and present.** Record first action, assistance, stopping point and outcome. Before explaining, ask what changed and what is still pending. Compare observed behavior, stated expectations and recorded effects. Report the sessions actually observed and which finding would change the decision. An agent walkthrough supplies hypotheses about people.
 
 For interrupted submissions, compare what people recognize on return with what the service recorded. Preserve platform conventions. Test resume and a separate process restart. For each, identify the account, object, last verified state and next safe action. Count persisted effects for the same intent before and after recovery, even when the UI shows only one result.
@@ -70,7 +70,7 @@ Two or three genuinely different approaches, each with trade-offs (complexity, r
 ## Design doc
 
 - **Small change:** a short doc in the conversation covering the agreed points.
-- **Small but high risk** (auth, money, migration): short doc in the conversation; writing a doc file is not "building".
+- **Small but high risk** (auth, money, migration): cover risks, verification, review and recovery in the conversation. Create a file only if requested.
 - **Project:** a full doc as `<feature-slug>-design.md` in the path the user names, else the repository's existing plans/specs/ADR folder; with neither, ask before creating `docs/plan-implementation/`. Never staged or committed unless the user asks.
 
 Contents:

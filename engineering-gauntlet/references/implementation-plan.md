@@ -11,7 +11,7 @@ Don't implement the feature unless the user also asks for implementation.
 
 ## Short plan (medium work)
 
-Sections 1, 3, 5, 8, 11, 13, 18 only, written in the conversation or the host's plan/task mechanism. Create a file only when the user asks for a document or the work is large (see Output location). When a boundary changes, include the decision and its check in the short contract. Then skip to Engineering tasks and Handoff.
+Use sections 1, 3, 5, 8, 11, 13 and 18 in the conversation or the host's plan/task mechanism. For high risk add failure modes, independent review and recovery. Create a file only when the user asks for a document or the work is large (see Output location). When a boundary changes, include the decision and its check in the short contract. Then skip to Engineering tasks and Handoff.
 
 ## Contents
 - Short plan (medium work)
@@ -50,8 +50,9 @@ For an existing feature or bug, trace the current execution path before proposin
 
 Size as defined in [SKILL.md](../SKILL.md), crossed with risk ([risk-and-review.md](risk-and-review.md)): small + auth = high risk. Read only the references the routing table selects.
 
-- **Short plan (medium):** see Short plan above.
-- **Full plan (large or high risk):** all relevant sections.
+- **Small:** brief contract in the conversation. Use the short plan above for medium work.
+- **Large:** full plan with all relevant sections.
+- **High risk at any size:** include failure modes, test strategy, independent review and recovery. Size and explicit requests determine where the plan lives.
 
 Omit irrelevant sections; avoid unnecessary Scrum ceremony.
 
@@ -136,7 +137,7 @@ Lightweight, proportional to size: `REQ-*` requirements, `BC-*`/`INV-*` contract
 
 ## Output location
 
-Short plan (medium): in the conversation or the host's plan/task mechanism; create a file only when the user asks for a document or the work is large. Full plan: `<feature-slug>.md` (lowercase kebab-case) in the path the user names, else the repository's existing plans/specs/ADR folder; with neither, ask before creating `docs/plan-implementation/`. Follow the [delivery rules](../SKILL.md#delivery). Plan and design files are never staged or committed unless the user asks. Write the plan in the repository's language.
+Small or medium: in the conversation or the host's plan/task mechanism; create a file only when the user asks for a document or the work is large. Large work or a requested document: `<feature-slug>.md` (lowercase kebab-case) in the path the user names, else the repository's existing plans/specs/ADR folder; with neither, ask before creating `docs/plan-implementation/`. Follow the [delivery rules](../SKILL.md#delivery). Plan and design files are never staged or committed unless the user asks. Write the plan in the repository's language.
 
 ## Final quality gate
 

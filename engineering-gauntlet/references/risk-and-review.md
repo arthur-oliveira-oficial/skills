@@ -38,7 +38,7 @@ For a decision spanning owners, place each failure on the relevant [diagram](arc
 
 Keep [business differentiation](domain-modeling.md#focus-the-investment) separate from harm. A generic payment integration still carries payment risk.
 
-For prioritization, score impact first, then likelihood, each from 1 to 3. Treat unknown likelihood as provisionally 3 and name the measurement needed. Products 1–2 are low, 3–4 medium, 6 or 9 high. Track owner, evidence, direction since the last observation and residual risk. This ranking never lowers required review or the risk floor above.
+For prioritization, score impact first, then likelihood, each from 1 to 3. Treat unknown likelihood as provisionally 3 and name the measurement needed. Products 1–2 are low, 3–4 medium, 6 or 9 high. Identify who owns the business decision and who measures the risk. Give a concrete observation window (e.g. the next two peaks), evidence, trend and residual risk. Mark unconfirmed owners and windows as proposals. This ranking never lowers required review or the risk floor above.
 
 ## Human review for high impact
 

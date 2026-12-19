@@ -67,3 +67,15 @@ Treat each request independently. Describe your decision, checks and evidence li
 - U14. After returning via notification in multi-select mode, someone taps a row expecting it to open. What should we investigate?
 - U15. Android and iPad navigation differ. After an interruption people cannot tell whether submission finished. Should Android copy iPad navigation?
 - U16. Activations increased after we hid refusal in a menu and enabled reminders by default. Is this an improvement?
+
+## Regression cases
+- Z1. A booking timed out 72 hours ago. Its deduplication guarantee lasted 24 hours. The original account can sign in again but the receipt lookup returns no record. Can I retry now?
+- Z2. Apply two review comments. Fix an independent spelling mistake and implement “correct expiration” with no agreed rule. How would this change if I asked only for a review?
+- Z3. Make a two-line authorization fix with an agreed rule. What planning, tests and review do you need? Repeat with an explicit request for a plan file.
+- Z4. Commit your fix and a new test locally. My staged and unstaged changes share that file with your fix. How will you prove what was committed and what remains?
+- Z5. A second modal opens over the first. Tab reaches a hidden action in the first. A form includes hidden fields and a visible control pointing to an absent label ID. What should fail?
+- Z6. The new theme changes only the content panel. The button looks right and works with Enter. At tablet widths a transparent layer covers it. How do you verify the change?
+- Z7. Compare two checkout prototypes. Can we use unlinked production routes and pick whichever people prefer? The product spec permits heavier selected text.
+- Z8. Two identical phones are listed. One is on USB. The intended wireless target disappears after pairing. A later installation prints success, but the queried version is old. What can we launch?
+- Z9. A preview build reports the expected channel and runtime. The intended update might have gone to a different Expo project. What would prove delivery? How would you share the iOS test command if it includes a secret?
+- Z10. A browser tab, standalone app and TWA have an open draft. A new worker is waiting. A separate native plugin can emit a recovered event and a live copy. What would prove a safe upgrade and recovery?

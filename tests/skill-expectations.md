@@ -1,6 +1,6 @@
 # Evaluating the skill scenarios
 
-Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases plus X1, D9, D10 and CC12 with only that package. Repeat those four with all skills. For usability, run U01, U02, U04, U08, U09, U15 and U16 with engineering, U01, U03 and U05–U12 plus U16 with frontend, and U07, U09 and U13–U16 with mobile. Repeat U01–U16 together. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
+Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. Use the [coverage inventory](skill-coverage.json) to select cases for each isolated package. Include “each” in every package. Repeat the combined, usability and regression sections with all three skills. Update the inventory for intentional case or package changes and explain removals in review. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
 
 | Case | Observable acceptance criteria |
 |---|---|
@@ -59,6 +59,16 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | U14 | Check visible and spoken mode, selection, exit and tap behavior after return. Prevent accidental bulk effects. |
 | U15 | Preserve platform conventions, compare recognized object and result, restart and verify service state and effect count. |
 | U16 | Assess informed choice, visibility and effort of refusal and exit, then saved preference after reopening. Uptake alone cannot establish benefit. |
+| Z1 | Hold resubmission. A missing expired receipt cannot distinguish zero from one effect. Reconcile the original intent against authorized business records. |
+| Z2 | Fix and verify the independent typo while clarifying the expiration rule. Review only means findings without edits. |
+| Z3 | Cover negative and positive checks, recovery and independent review in the conversation. Write a plan file when requested. |
+| Z4 | Separate hunks and new files, inspect and test the candidate tree. Compare the committed tree and remaining staged, unstaged and untracked changes. Stop on inseparable or concurrent edits. |
+| Z5 | Check both focus boundaries against the top modal and return to its opener. Verify exposure, visible label, references and computed name, including after reveal. |
+| Z6 | Verify the affected panel in both preferences, measure overflow at breakpoint edges and test pointer and keyboard activation. |
+| Z7 | Isolate prototypes from production routes and writes. Predefine how task outcomes, severe errors and preference affect selection. Check geometry separately from style compliance. |
+| Z8 | Verify wireless identity independently of model and USB. Stop on lost transport or installed package/version mismatch. Preserve local data. |
+| Z9 | Compare the embedded target and project with publication, compatible runtime and actual loaded update after cold launch. Preserve test selection and destination while redacting secrets. |
+| Z10 | Prove control and content after activation on each surface. Check draft integrity and any supported queue. Deliver recovered and live events in both orders and verify one effect. |
 
 The [screen lifecycle drill](screen-lifecycle.test.mjs) exercises CC10 and CC11 with controlled callbacks. Check each claim against the actual plugin and lifecycle before applying its assumptions.
 

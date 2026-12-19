@@ -15,18 +15,18 @@ Technical correctness over social comfort. Verify before implementing; ask befor
 3. Check it against the codebase.
 4. Evaluate: is it correct **for this codebase**?
 5. Respond with a brief acknowledgment or reasoned pushback.
-6. Implement one item at a time, testing each.
+6. When changes are authorized, implement one settled item at a time and test each.
 
-**Unclear items:** if any item is unclear, implement nothing yet — ask about the unclear items first, since related items may depend on each other.
+**Scope first.** For review only, report findings without edits. When fixes are authorized, clarify material ambiguities and pause only dependent changes. For example, fix and test an independent typo while asking which expiration rule applies.
 
 **By source**
 - **The human partner:** implement once understood; ask if scope is unclear.
 - **External reviewers (people, bots, other agents):** be careful and skeptical. Check whether it breaks existing behavior, why the current code exists, compatibility constraints, and whether the reviewer had full context. Flag what you cannot verify.
-- **Conflicts with decisions the human already made:** stop and discuss before changing anything.
+- **Conflicts with decisions the human already made:** pause the conflicting item and its dependencies. Discuss the conflict while continuing independent authorized changes.
 
 **YAGNI check:** for suggestions to add "proper"/"professional" features (extra config, abstraction, validation), search for actual usage. Unused → propose dropping the suggestion. Used → implement it properly.
 
-**Order:** clarify → blocking issues (breakage, security) → simple fixes (typos, imports) → complex fixes (logic, refactors). Run tests after each; check for regressions.
+**Order for settled work:** blocking issues (breakage, security) → simple fixes (typos, imports) → complex fixes (logic, refactors). Run tests after each; check for regressions.
 
 **Push back when** the suggestion breaks functionality, the reviewer lacks context, it adds unused features, it is technically wrong for this stack, legacy/compatibility constraints apply, or it conflicts with architecture decisions. Be specific: cite code, tests, or constraints. Escalate architectural disagreements to the human.
 
@@ -38,6 +38,12 @@ Technical correctness over social comfort. Verify before implementing; ask befor
 ## Finishing a development branch
 
 Run when implementation is complete and the relevant checks are recorded. Follow the user's requested delivery action directly. A feature branch is the default for new commits. Use an explicitly named default branch when allowed. If the user requested only local changes, leave the verified work in the working tree.
+
+For an authorized commit with mixed changes:
+
+1. Record the branch or detached state, HEAD, index, unstaged edits and untracked content. A status listing alone misses edits to an already untracked file. Identify ownership by hunk. A path-only commit can include someone else's edits. Stop the affected commit on inseparable overlap or concurrent changes.
+2. Build the candidate from HEAD plus only the intended changes. Inspect the full candidate diff and test that tree in isolation. Prepare the expected residual index and working tree separately. A temporary index alone can leave staged reversals or deletions in the real index.
+3. Recheck the baseline before committing. Verify the branch, expected parent and candidate tree after commit. Another commit can change the parent without changing the tree. Before reconciling any residual state, confirm the real index and working files have not changed concurrently. Check `git diff --cached`, `git diff` and `git status --short` against the expected residual edits, including new files and staging boundaries. Stop before pushing on any discrepancy. Never reset user changes to repair a mismatch.
 
 For an explicit commit and push to a named branch, verify the current or intended checkout, the destination remote and its branch, and the staged and outgoing scope. Fetch to check divergence before pushing. Preserve unrelated staged or unstaged changes. If the outgoing range would publish unrelated commits or require rewriting history, stop that push and report the specific conflict. For a high-risk release with missing independent review, follow [risk-and-review.md](risk-and-review.md). After an authorized push, compare the published branch revision with the expected commit.
 

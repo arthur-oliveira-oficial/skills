@@ -125,6 +125,50 @@ class OrderLimit(unittest.TestCase):
         with self.connect() as reader:
             self.assertEqual(self.snapshot(reader, "A"), (1, 0, 400, 900, 800))
 
+    def assert_recovery(self, db):
+        self.assertFalse(db.in_transaction)
+        with self.connect() as other:
+            fresh = self.snapshot(other, "A")
+            self.assertEqual(fresh, (0, 0, 400, 1000, 800))
+            self.assertEqual(self.snapshot(other, "B"), fresh)
+            self.assertEqual(self.save(other, "A", 550, fresh), "saved")
+        self.assertEqual(self.snapshot(db, "A"), (1, 1, 550, 1000, 950))
+        self.assertEqual(self.snapshot(db, "B"), (1, 0, 400, 1000, 950))
+
+    def test_ignored_item_rolls_back_order_revision(self):
+        with self.connect() as db:
+            db.execute("""
+                CREATE TEMP TRIGGER skip_item BEFORE UPDATE ON item
+                WHEN (SELECT revision FROM purchase WHERE id=1)=1
+                BEGIN SELECT RAISE(IGNORE); END;
+            """)
+            base = self.snapshot(db, "A")
+            self.assertEqual(self.save(db, "A", 550, base), "conflict")
+            self.assert_recovery(db)
+
+    def test_aborted_item_rolls_back_order_revision(self):
+        with self.connect() as db:
+            db.execute("""
+                CREATE TEMP TRIGGER abort_item BEFORE UPDATE ON item
+                WHEN (SELECT revision FROM purchase WHERE id=1)=1
+                BEGIN SELECT RAISE(ABORT, 'forced failure'); END;
+            """)
+            base = self.snapshot(db, "A")
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "forced failure"):
+                self.save(db, "A", 550, base)
+            self.assert_recovery(db)
+
+    def test_busy_writer_allows_fresh_submission(self):
+        with self.connect() as db, self.connect() as locker:
+            db.execute("PRAGMA busy_timeout=0")
+            base = self.snapshot(db, "A")
+            locker.execute("BEGIN IMMEDIATE")
+            with self.assertRaises(sqlite3.OperationalError) as error:
+                self.save(db, "A", 550, base)
+            self.assertEqual(error.exception.sqlite_errorcode, sqlite3.SQLITE_BUSY)
+            locker.rollback()
+            self.assert_recovery(db)
+
     def test_simultaneous_submissions(self):
         ready = Barrier(2)
 

@@ -28,7 +28,7 @@ Distinguish an automated path, an inspection and an observed participant session
 
 For a wrong choice, check the intended item, actual hit target, active mode and expected effect. Test spacing when someone misses the target and wording when the right control had an unexpected meaning. Change one factor at a time. If intent is unknown, report competing explanations.
 
-For conversion, define eligible starts, outcome, unit, window and comparison. Check traffic mix, changes to event collection, missing and duplicate events. A raw count or a handful of sessions cannot establish a causal lift. Compare like cohorts and state what the design supports. Compare visibility, wording, steps and effort to accept, decline, defer and leave. Reopen and check the saved choice and how to change it. Preserve informed choice when simplifying options.
+For conversion, define eligible starts, outcome, unit, window and comparison. Check traffic mix, changes to event collection, missing and duplicate events. A raw count or a handful of sessions cannot establish a causal lift. Compare like cohorts and state what the design supports. Compare visibility, wording, steps and effort to accept, decline, defer and leave. Reopen and check the saved choice, how to change it and whether previously scheduled reminders honor revocation. Preserve informed choice when simplifying options.
 
 ## The seven cognitive laws
 

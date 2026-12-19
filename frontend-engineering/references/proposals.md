@@ -48,14 +48,14 @@ If two rows share an axis *and* a value, replace one. Shared fixes are fine: say
 
 Never edit the real screens until the pick; options that leak into the product are decisions nobody made.
 
-- **Code project:** a temporary route or page (`/explorations/<topic>`) or files under `explorations/<topic>/`, not linked from the product's navigation; or, when the project has Storybook, one story per option.
+- Preview options in a disposable copy or an isolated story excluded from production builds and route discovery. An unlinked file can still create a public route. Use fictitious data and local substitutes for saves, analytics and external effects. Check the product diff, untracked files, route manifest or build output and absence of real writes. If no choice is made, keep previews isolated.
 - **Current** sits beside the options when a design exists today: people judge change against what they know.
 - Small twists on one option are sub-variants (A2, A3), not new letters.
 - Capture each option at the same widths (the Responsive sizes for the change) for the comparison.
 
 ## Comparing options with participants
 
-For authorized evaluation, pilot a neutral task using fictitious data. Keep goals, starting conditions, data and fidelity comparable. Hide the team's preference and any winner labels. Rotate the order across sessions or use separate groups if learning would carry over. Record order, first steps, help, mistakes and completion before asking for preferences. Report learning effects and limits. Obtain consent before observation and separate permission for recording. Limit access and retention.
+For authorized evaluation, decide how to weigh unaided completion, consequential errors and preference before collecting results. Define what would leave the choice open. Pilot a neutral task using fictitious data. Keep goals, starting conditions, data and fidelity comparable. Hide the team's preference and any winner labels. Rotate the order across sessions or use separate groups if learning would carry over. Record order, first steps, help, mistakes and completion before asking for preferences. Report learning effects and limits. Obtain consent before observation and separate permission for recording. Limit access and retention.
 
 ## Presenting them
 

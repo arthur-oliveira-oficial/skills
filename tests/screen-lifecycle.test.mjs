@@ -71,6 +71,37 @@ for (const order of ['old first', 'new first']) {
   });
 }
 
+for (const result of [{ value: 'new' }, { error: 'offline' }]) {
+  const outcome = result.error ? 'failure' : 'success';
+  test('queued events after removal preserve current ' + outcome, async () => {
+    const source = plugin();
+    // Count finalizers even when a second write of false would look harmless.
+    const loading = [];
+    const view = { results: [], set loading(value) { loading.push(value); } };
+    const old = open(source, view);
+    await old.registered();
+    assert.equal(source.size(), 1);
+    const stale = [source.queue({ value: 'old' }), source.queue({ error: 'old' })];
+    old.close();
+    assert.equal(source.size(), 0);
+
+    const current = open(source, view);
+    await current.registered();
+    assert.equal(source.size(), 1);
+    for (const deliver of stale) deliver();
+    assert.deepEqual(loading, [true, true]);
+    assert.deepEqual(view.results, []);
+    source.queue(result)();
+    assert.deepEqual(loading, [true, true, false]);
+    assert.deepEqual(view.results, [result]);
+    for (const deliver of stale) deliver();
+    assert.deepEqual(loading, [true, true, false]);
+    assert.deepEqual(view.results, [result]);
+    current.close();
+    assert.equal(source.size(), 0);
+  });
+}
+
 test('current failures remain visible after repeated navigation', async () => {
   const source = plugin();
   for (let visit = 0; visit < 3; visit++) {

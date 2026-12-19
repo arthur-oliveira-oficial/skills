@@ -55,12 +55,18 @@ Check [Next.js docs](https://nextjs.org/docs) for the installed version. Follow 
 - **Code splitting:** `React.lazy` + `<Suspense>` per route; load heavy modules on demand.
 - **Data:** TanStack Query (or the project's pattern) for caching, loading, errors, retries, and optimistic updates. Avoid scattered manual `useEffect` + `fetch`.
 - **Route states:** error boundaries per route/area; `Suspense` fallbacks with skeletons.
-- **Images:** explicit `width`/`height`, `loading="lazy"` below the fold, `fetchpriority="high"` on the hero image, modern formats (AVIF/WebP).
+- **Images:** explicit `width`/`height`, `loading="lazy"` below the fold, `fetchPriority="high"` in React JSX/TSX for the critical hero (plain HTML uses `fetchpriority="high"`). Use modern formats (AVIF/WebP) and type-check against the installed React types.
 - **Fonts:** self-host (e.g. `@fontsource/*` or files in `public/`) with `font-display: swap` and `<link rel="preload">` for critical fonts in `index.html`.
 - **Title/meta:** update `document.title` per route (the router usually offers a mechanism).
 - **Alias:** confirm `@/` in `vite.config.*` (`resolve.alias`) and `tsconfig` (`paths`) before using it.
 - **Environment variables:** inspect the configured [Vite exposure prefix](https://vite.dev/guide/env-and-mode), which defaults to `VITE_`. Treat all values embedded into browser code as public.
 - Run the [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) check for each affected project. A root config may contain only references. Use the repository's build-mode script or target the browser config with `tsc -p tsconfig.app.json --noEmit` when appropriate. Check tooling separately. Run lint and `vite build`, then exercise the output with `vite preview`.
+
+For a regression check, include this minimal example in a disposable TSX file covered by the app's type check. Confirm the file is selected. With React types enforcing the prop name, lowercasing `fetchPriority` should fail and the original should pass.
+
+```tsx
+export const hero = <img alt="Hero" src="hero.webp" width={480} height={240} fetchPriority="high" />
+```
 
 ## Tailwind CSS (v3 and v4)
 

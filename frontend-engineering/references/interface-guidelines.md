@@ -66,7 +66,7 @@ For every screen, make clear: what is clickable, editable, selected, loading, fa
 - Skeletons identical to the final layout.
 - Status pairs color with text/icon.
 - Full state catalogue (concurrency, expired, slow, partial, roles): [screen-states.md](screen-states.md).
-- Nothing changes size between states: a loading button can overlay a spinner on a transparent label that still names the button; a label that swaps ("Copy" → "Copied", "Follow" → "Following") is sized to its longest label; selecting never changes font weight (use a background, or a border that is always present and transparent at rest); content swaps (tabs, steps, a success message replacing a form) reserve their height.
+- Nothing changes size between states: a loading button can overlay a spinner on a transparent label that still names the button; a label that swaps ("Copy" → "Copied", "Follow" → "Following") is sized to its longest label; by default keep weight stable on selection. When the specification changes weight, reserve room for both states and verify that labels and neighbors stay in place; content swaps (tabs, steps, a success message replacing a form) reserve their height.
 - A whole-app problem goes in a top banner; a problem with one item goes inline on that item.
 - Toasts are the system's one toast component, in its usual position, never a one-off.
 - Failure is worded as failure ("Couldn't save"), never as a pause ("Stopped"); a deliberate pause looks neutral and offers Resume.

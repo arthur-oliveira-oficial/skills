@@ -83,7 +83,7 @@ Run the full pass for every substantial UI change; small changes use [browser-qu
 
 ## Responsive sizes
 
-Size classes are in [responsive-layout.md](responsive-layout.md). This loop is the single minimum matrix; the overflow checks run at every width and must print `false`:
+Size classes are in [responsive-layout.md](responsive-layout.md). Extend the minimum matrix below with both sides of affected breakpoints (e.g. 767/768 and 1023/1024 for a tablet rule). Compare scroll and client widths at every size. For changes affecting hit areas or stacking, also verify a safe action by pointer and keyboard there. The page overflow check must print `false`.
 
 ```bash
 V=/abs/project/.verification; S=task-name; URL='http://localhost:3000/route?v=1'
@@ -162,24 +162,27 @@ agent-browser screenshot "$V/screenshots/focus-1.png"   # focus ring visible?
 
 Repeat `press Tab` through the primary flow. Verify: logical order, visible focus on every stop, no focus traps outside dialogs, `Escape` closes overlays and focus returns to the trigger, `Enter`/`Space` activate controls.
 
-**Dialogs: check containment by behavior.** Open the dialog, then repeat `press Tab` more times than it has controls, checking after each:
+**Modal containment.** Identify the exact top modal from the action that opened it. Replace `#active-modal` with its unique selector. From the last control press Tab, from the first press Shift+Tab, then traverse a full cycle in both directions. Inspect every stop, including after opening a second modal.
 
 ```bash
-agent-browser eval "(a => a === document.body || !!a.closest('dialog,[role=dialog],[role=alertdialog]'))(document.activeElement)"   # must stay true
+agent-browser eval "(() => { const m = document.querySelectorAll('#active-modal'), a = document.activeElement; if (m.length !== 1 || !document.hasFocus() || !a || a === document.body) return 'inspect'; return m[0].contains(a) ? 'inside' : 'outside' })()"
 ```
 
 False failures to avoid: `<input type="date">` has several Tab stops in Chrome and the host does not match `:focus-visible` on the picker stop (check `:focus-within`); open custom controls with a real `click` on the label ref, not `label.click()` in `eval`; radio groups move with arrow keys, not Tab.
 
-`body` means focus passed to the browser UI, which native modals allow. Any of `dialog:modal`, `inert` on the background, or `aria-hidden` on its siblings is an acceptable implementation; do not fail one for lacking another.
+An outside page control, even one in an earlier dialog, fails. For an ambiguous stop, check browser focus, the next destination and the active element within any frame or shadow root. A host inside the modal alone cannot establish the inner focus path. Report unresolved stops as unverified. Check that covered controls are unreachable and that closing each layer restores focus to its own trigger or logical successor. `aria-hidden` alone does not block keyboard input. A nonmodal panel may allow focus to leave.
 
 ## Color scheme and reduced motion
 
 ```bash
-agent-browser eval "getComputedStyle(document.body).backgroundColor"   # light value
-agent-browser set media dark
-agent-browser open http://localhost:3000/route
-agent-browser eval "getComputedStyle(document.body).backgroundColor"   # must differ
-agent-browser screenshot "$V/screenshots/route-dark.png"
+# Adapt the selectors to the actual themed surfaces and relevant controls.
+for mode in light dark; do
+  agent-browser set media "$mode"
+  agent-browser open http://localhost:3000/route
+  agent-browser wait --load load
+  agent-browser eval "['main','main button'].map(selector => { const el = document.querySelector(selector); if (!el) return [selector,'missing']; const s = getComputedStyle(el); return [selector,s.color,s.backgroundColor,s.borderColor] })"
+  agent-browser screenshot "$V/screenshots/route-$mode.png"
+done
 
 agent-browser set media light reduced-motion
 agent-browser open http://localhost:3000/route
@@ -187,7 +190,7 @@ agent-browser eval "matchMedia('(prefers-reduced-motion: reduce)').matches"     
 agent-browser eval "getComputedStyle(document.querySelector('<animated selector>')).transitionDuration"
 ```
 
-Same background in both → the theme is class/attribute-driven: use the app's toggle or set the class/`data-theme` the project uses, then re-check and screenshot. Dark mode claimed but unchanged = FAIL. Emulated media persists for the session: run this block last or in its own session, or reset with `set media light`. Pass when dark mode preserves hierarchy and contrast, and animated elements have no or minimal motion under reduced motion.
+Confirm the active preference and the product's actual theme mechanism. For an explicit app toggle, switch through the UI and repeat the measurements after rendering settles. Trace transparent layers to the painted surface. Compare the expected roles, contrast and screenshots in each state. A change to `body` alone proves nothing about `main`, and `body` may stay transparent throughout. A missing target is unverified. A required role stuck on the wrong theme fails. Emulated media persists for the session: run this block last or in its own session, or reset with `set media light`. Pass when dark mode preserves hierarchy and contrast, and animated elements have no or minimal motion under reduced motion.
 
 ## Accessibility audit
 
@@ -202,7 +205,9 @@ agent-browser a11y --tags best-practice             # advisory, report separatel
 Pass when the change introduces no new `serious`/`critical` violations versus the baseline (no baseline: see [Standard verification pass](#standard-verification-pass)). Report pre-existing violations separately. axe catches roughly a third to half of issues; keyboard, focus, and screen-reader semantics still need the manual checks above.
 
 Known axe blind spots that need a manual check:
-- **Placeholder-only labels pass axe** (the placeholder counts as an accessible name). List inputs with no `<label>`: `eval "[...document.querySelectorAll('input:not([type=hidden],[type=submit],[type=button],[type=reset],[type=image]),select,textarea')].filter(el => !el.labels?.length && !el.getAttribute('aria-labelledby')).map(el => (el.getAttribute('aria-label') ? 'no visible label: ' : 'NO LABEL: ') + el.outerHTML.slice(0, 80))"`. `NO LABEL` entries are failures; `no visible label` (`aria-label` only) is a usability finding, not a failure.
+- **Field labels.** Inspect exposed controls in a fresh accessibility snapshot. Use this DOM inventory to locate candidates without logging field values. For each rendered field check the visible label, resolved references with meaningful text and computed accessible name. A placeholder alone can escape automated checks. A broken reference can coexist with a valid fallback. Confirm missing names in the tree before declaring a failure. Check hidden fields again when revealed and investigate visible fields missing from the tree.
+
+  `agent-browser eval "[...document.querySelectorAll('input:not([type=hidden],[type=submit],[type=button],[type=reset],[type=image]),select,textarea')].map((el,index) => ({index, rendered: el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible', labels: el.labels?.length, missingIds: (el.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(id => id && !el.ownerDocument.getElementById(id))}))"`
 - **Clickable non-controls** (`<div onclick>`) are not flagged; they show as `generic` in `snapshot -i` and are skipped by `press Tab`.
 - **Focus visibility**: axe does not check it; take a screenshot after `press Tab`.
 - **Encoding**: a missing `<meta charset="utf-8">` shows as mojibake (`Ã§`) only when the server omits the charset; check the source.

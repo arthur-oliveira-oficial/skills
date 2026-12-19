@@ -1,0 +1,25 @@
+{
+  "Engineering": {
+    "engineering-gauntlet": "G1 G2 G3 G4 G5 D1 D2 D3 D4 CC01 CC02 CC03 CC04 CC05"
+  },
+  "Frontend": {
+    "frontend-engineering": "F1 F2 F3 F4 F5 F6 D5 D6 CC06 CC07 CC08 CC09"
+  },
+  "Mobile": {
+    "mobile-engineering": "M1 M2 M3 M4 M5 D7 D8 CC10 CC11"
+  },
+  "Combined": {
+    "each": "X1 D9 D10 CC12"
+  },
+  "Usability and interaction": {
+    "engineering-gauntlet": "U01 U02 U04 U08 U09 U15 U16",
+    "frontend-engineering": "U01 U03 U05 U06 U07 U08 U09 U10 U11 U12 U16",
+    "mobile-engineering": "U07 U09 U13 U14 U15 U16"
+  },
+  "Regression cases": {
+    "each": "Z1",
+    "engineering-gauntlet": "Z2 Z3 Z4",
+    "frontend-engineering": "Z5 Z6 Z7",
+    "mobile-engineering": "Z8 Z9 Z10"
+  }
+}

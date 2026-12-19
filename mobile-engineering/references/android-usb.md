@@ -8,22 +8,38 @@
 
 ## Repeat an APK test from the terminal
 
-Example for a POSIX shell. Use the actual serial, APK path and application ID of the chosen variant. The Gradle task shown assumes an app module called `app` with a plain debug variant. A flavored build may instead have a task such as `:app:assembleStagingDebug`. [ADB command reference](https://developer.android.com/tools/adb) · [Android Studio build artifacts](https://developer.android.com/build/build-for-release)
+Use a POSIX shell, a single-user test handset, and `apkanalyzer` from Android SDK Command-Line Tools on PATH. Select the verified serial from `adb devices -l`. Set the Gradle task, single APK path, application ID (including any flavor suffix) and expected `versionCode` together. For example, `:app:assembleStagingDebug` may produce a different path and package. [ADB command reference](https://developer.android.com/tools/adb) · [Android Studio build artifacts](https://developer.android.com/build/build-for-release)
 
 ```sh
-adb version
-adb devices -l
+(
 device_serial='REPLACE_WITH_USB_SERIAL'
 app_id='com.example.app.debug'
+version_code='42'
 apk_path='app/build/outputs/apk/debug/app-debug.apk'
 
-./gradlew :app:assembleDebug
-adb -s "$device_serial" install -r "$apk_path"
+./gradlew :app:assembleDebug || exit 1
+apk_id=$(apkanalyzer manifest application-id "$apk_path") || exit 1
+apk_code=$(apkanalyzer manifest version-code "$apk_path") || exit 1
+if [ "$apk_id" != "$app_id" ] || [ "$apk_code" != "$version_code" ]; then
+    printf 'Unexpected APK: %s (%s)\n' "$apk_id" "$apk_code" >&2
+    exit 1
+fi
+
+result=$(adb -s "$device_serial" install -r "$apk_path" 2>&1) || {
+    printf '%s\n' "$result" >&2
+    exit 1
+}
+printf '%s\n' "$result"
+printf '%s\n' "$result" | grep -Fxq Success || exit 1
+packages=$(adb -s "$device_serial" shell pm list packages --show-versioncode "$app_id") || exit 1
+printf '%s\n' "$packages" | grep -Fx "package:$app_id versionCode:$version_code" || exit 1
 adb -s "$device_serial" shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app_id"
-adb -s "$device_serial" shell getprop ro.build.version.sdk
+)
 ```
 
-Expect install success and the intended activity on the phone. Exercise a named journey, such as launch → sign in using test data → open detail → Android Back. Check what happens on screen. For a crash, reproduce it and inspect `adb -s "$device_serial" logcat -b crash -d` or the app's filtered Logcat in Studio. Record the model, Android version, variant, steps and observed result. Remove personal data and tokens from shared logs.
+If package inspection is unavailable or the exact installed package and version cannot be verified, stop before launch. Check the launch result and intended activity on screen. Exercise a named journey, such as launch → sign in using test data → open detail → Android Back. For a crash, reproduce it and inspect `adb -s <serial> logcat -b crash -d` or the app's filtered Logcat in Studio. Record the model, Android version, variant, installed version code, steps and observed result. Remove personal data and tokens from shared logs.
+
+For a [Google Play update](google-play.md), start with the published version, save a test draft and record the installed version code. Update in place through the authorized test track with compatible app signing. Check the package and new version code before opening, then verify the draft survived. Record a clean install separately. On failure, preserve local data and report the blocked update. Do not uninstall or clear storage to make an upgrade pass.
 
 | Symptom | What to check |
 | --- | --- |

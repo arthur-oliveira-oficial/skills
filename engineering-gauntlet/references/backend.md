@@ -27,7 +27,7 @@
 - One structured format; for HTTP prefer **RFC 9457 (Problem Details)**: `type`, `title`, `status`, `detail`, `instance` + a stable machine-readable code.
 - Messages useful to the client, with no stack traces, SQL, or internal details.
 - Classify errors by the API contract. Correct rejected input. For transient failures including rate limits, retry only replay-safe requests within a bounded deadline, honoring `Retry-After`. An interrupted write can have an unknown outcome.
-- Preserve the cause internally when adding context or translating errors. Choose the layer that owns the failure to log it once with safe correlation data. Check for duplicate reports across adapter, service and controller.
+- Preserve the cause internally when adding context or translating errors. Choose the layer that owns the failure to log it once with safe correlation data. Name the owner in the change. For example, if the service terminates a failed job, it records one diagnostic. The adapter preserves the cause and the caller avoids logging it again. Count reports for one injected failure.
 
 ## Dependency behavior
 
@@ -67,12 +67,12 @@ For embedded storage check [SQLite concurrency and recovery](sqlite.md) before c
 For writes that can be retried, check the contract at each boundary. Separate draft, accepted/pending, confirmed, rejected, conflicting and unknown outcomes. A timeout after commit does not establish rejection.
 
 1. Give each user intent a stable operation ID. Scope it to the authenticated account and operation. Define payload equivalence, retention and expiry. Reuse the ID on replay of that intent, reject mismatched input and give a separate intentional purchase a new ID even for identical contents. Authorize every status lookup and replay.
-2. Persist the effect and deduplication outcome atomically where possible. Serialize concurrent claims, expose pending work and recover interrupted claims. After an [ambiguous commit](databases.md#driver-and-transaction-tests), look up the authoritative status or replay under a proven idempotency contract. With absent or expired guarantees, reconcile before any resend.
+2. Persist the effect and deduplication outcome atomically where possible. Serialize concurrent claims, expose pending work and recover interrupted claims. After an [ambiguous commit](databases.md#driver-and-transaction-tests), look up the authoritative status or replay under a proven idempotency contract. With absent or expired guarantees, a missing receipt is consistent with both no write and a completed write. Hold replay and reconcile the original intent against the authoritative business record before any resend.
 3. For durable notification, commit an outbox record with the domain change. Track publishing separately from consumption. Acknowledge after durable processing. Preserve identity through redelivery. For external effects use the provider's supported deduplication or reconcile its receipt before replay. If neither exists, hold uncertain work for investigation. An outbox alone cannot guarantee one external send.
 4. Distinguish a command to one owner from a fact available to multiple consumers. Version payloads for overlapping consumers. Choose enough data to avoid synchronous lookups without exposing unrelated fields. Test lag, duplicate and out-of-order messages, poison messages, repair and safe replay. Monitor oldest pending work and correlate the initiating request with the terminal outcome.
 5. For a multi-owner invariant, reconsider grouping the writes first. If a saga is needed, identify the coordinator or each event owner, durable progress, compensation and the response to failed compensation. Keep irreversible effects explicit.
 
-**Failure drill.** In a disposable fixture reject before commit (zero effects), drop the response after commit, race two retries and restart the worker between sending and recording its receipt. Verify one stored order for the first successful intent and two after an intentional identical purchase. Check the provider independently. A stub proves only its own boundary. Verify recovery of pending work separately from duplicate suppression.
+**Failure drill.** In a disposable fixture reject before commit (zero effects), drop the response after commit, then race two identical retries within the guarantee. A lookup alone cannot demonstrate safe replay. Count stored orders after the original commit (one), after both retries (one) and after an intentional identical purchase with a new key (two). Restart the worker between sending and recording its receipt. Check the provider independently. A stub proves only its own boundary. Verify recovery of pending work separately from duplicate suppression.
 
 ## Queues, jobs, and integrations
 

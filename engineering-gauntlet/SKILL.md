@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), legacy refactoring, test selection, usability evaluation, conversion evidence, technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.14.0"
+  version: "2.15.0"
 ---
 
 # Engineering Gauntlet
@@ -60,7 +60,7 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Request for an implementation plan, spec, PRD, backlog, or to break down work | [implementation-plan.md](references/implementation-plan.md) |
 | Execute a plan, delegate independent work, or resume from a checkpoint | [execution.md](references/execution.md) |
 | Deploy, migrate, or verify a remote service | [operations.md](references/operations.md) |
-| Respond to code review feedback; finish a branch (merge, PR, keep, discard) | [delivery.md](references/delivery.md) |
+| Respond to code review feedback, scoped commit with mixed edits, finish a branch (merge, PR, keep, discard) | [delivery.md](references/delivery.md) |
 | Writing prompts, skills, AGENTS.md/CLAUDE.md, orchestrating subagents | [prompts-and-agents.md](references/prompts-and-agents.md) |
 
 Start with the reference that resolves the next decision. Add another only when the task actually needs it. Reuse earlier findings on follow-ups.
@@ -69,13 +69,13 @@ Question only: answer after reading the code. Review only: findings per [risk-an
 
 If `frontend-engineering` is installed, it leads web interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
 
-For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, discard results from a previous screen or account for replaceable reads. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. Verify the stored effect count before and after recovery and after a new deliberate submission. If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
+For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, discard results from a previous screen or account for replaceable reads. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. In a controlled test, replay the write with the same account, input and key within its guarantee. Verify persisted effects after commit, after replay and after a new deliberate submission (1 → 1 → 2). If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
 
 ## Default workflow
 
 Scale depth to **risk** (not just size). Size, for deciding whether a plan is needed:
 
-- **Small:** one behavior, a few files, done in one sitting (a bug fix, a field, a validation). No written plan; contract can live in the report.
+- **Small:** one behavior, a few files, done in one sitting (a bug fix, a field, a validation). Keep the contract in the report. For high risk, cover failure modes, verification, independent review and recovery in the conversation. Write a plan file only on request.
 - **Medium:** several behaviors or modules, or a new endpoint/screen. Short plan in the conversation or the host's plan mechanism (no file unless asked).
 - **Large:** a feature spanning layers, a migration, or work for several sessions/agents. Full plan executed per [execution.md](references/execution.md).
 

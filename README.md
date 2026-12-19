@@ -27,15 +27,27 @@ Run this from the root of this repository. Set `skills_dir` to the user-wide dir
 
 ```bash
 skills_dir="$HOME/.agents/skills"
-mkdir -p "$skills_dir" && for skill in frontend-engineering engineering-gauntlet mobile-engineering; do
-  target="$skills_dir/$skill"
-  if [ -e "$target" ] || [ -L "$target" ]; then
-    printf 'Keeping existing entry: %s\n' "$target"
-  else
-    ln -s "$PWD/$skill" "$target"
-  fi
-done
+(
+  mkdir -p "$skills_dir" || exit 1
+  failed=0
+  for skill in frontend-engineering engineering-gauntlet mobile-engineering; do
+    target="$skills_dir/$skill"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      printf 'Keeping existing entry: %s\n' "$target"
+    elif [ ! -f "$PWD/$skill/SKILL.md" ] || ! ln -s "$PWD/$skill" "$target"; then
+      printf 'Cannot install %s from %s\n' "$skill" "$PWD" >&2
+      failed=1
+    fi
+    if [ ! -f "$target/SKILL.md" ] || [ ! -r "$target/SKILL.md" ]; then
+      printf 'Missing or unreadable: %s/SKILL.md\n' "$target" >&2
+      failed=1
+    fi
+  done
+  exit "$failed"
+)
 ```
+
+The installer preserves existing entries and returns a nonzero status for broken links or unreadable skills. Inspect any reported entry before replacing it.
 
 To share checked-in skills with teammates, copy the complete folders into the project directories. Start a new agent session after installation if the skills do not appear in the current session.
 
@@ -91,19 +103,24 @@ node scripts/check-skills.mjs
 node --test tests/check-skills.test.mjs tests/screen-lifecycle.test.mjs
 python3 -I -B tests/test_order_recovery.py -v
 python3 -I -B tests/test_order_limit.py -v
+python3 -I -B tests/test_android_guide.py -v
 ```
 
-The Node checks require Node 18+ and no packages. They validate frontmatter, names, description length and characters, the 500-line limit, LICENSE, internal destinations, direct links to Markdown guides in `references/` and a Contents section for long guides. Use local inline links to stable ATX headings instead of numbered SKILL.md steps. Tests exercise wrong destinations, broken sections, fenced examples and standalone packages. Run the checks before committing.
+The Node checks require Node 18+ and no packages. They validate frontmatter, names, description length and characters, the 500-line limit, LICENSE, internal destinations, direct links to Markdown guides in `references/` and a Contents section for long guides. Use local inline links to stable ATX headings instead of numbered SKILL.md steps. Tests exercise wrong destinations, broken sections, Markdown comments and code examples, standalone packages and installation in a disposable home on POSIX. The [coverage inventory](tests/skill-coverage.json) keeps prompts and criteria aligned even when both lose the same ID. Run the checks before committing.
 
 Use unquoted top-level keys followed immediately by a colon and a space. Provide one `name` and `description` each, with a nonblank value on one line. Use simple plain text, single quotes with doubled apostrophes, or double quotes with JSON escapes. Quote values containing YAML punctuation and values that look like null, booleans or numbers. Separate a trailing comment with whitespace. The checker inspects these two fields and leaves nested metadata alone. Use a YAML parser for full document validation.
 
+The [Android guide tests](tests/test_android_guide.py) run the documented shell blocks with simulated tools on POSIX systems. They check installation failures, mismatched versions and wireless target selection without contacting a device.
+
 The [screen lifecycle drill](tests/screen-lifecycle.test.mjs) exercises a replaceable read across screen visits. It controls registration order and queued events. Negative controls show how correct content can hide leaked listeners and a correct listener count can hide stale results. Device, browser and plugin behavior need separate checks.
 
-The [SQLite exercise](tests/test_order_recovery.py) uses only the Python standard library. It checks account-scoped replay after a lost acknowledgement, concurrent claims, changed input and a second intentional purchase. Its negative control removes uniqueness in a temporary database and shows that equal receipts can hide duplicate rows. This verifies the exercise under its assumptions. Repeat the drill at the actual service and client boundaries before claiming application guarantees.
+The [SQLite exercise](tests/test_order_recovery.py) uses only the Python standard library. It checks account-scoped replay after a lost acknowledgement, concurrent claims, changed input and a second intentional purchase. A separate fixture with a 24-hour receipt window tests why a missing receipt after expiry cannot establish whether the original order committed. Its forced replay creates a duplicate. The original exercise removes uniqueness in a temporary database and shows that equal receipts can hide duplicate rows. This verifies the exercise under its assumptions. Repeat the drill at the actual service and client boundaries before claiming application guarantees.
 
 The [order limit drill](tests/test_order_limit.py) covers distinct edits against one cap. Independent SQLite connections exercise both commit orders, concurrent submissions, rollback and a review at the exact limit. Its negative control shows why checking each line separately can admit an invalid sum.
 
 ## Versions
+
+- **engineering-gauntlet 2.15.0** clarifies review scope, planning for small high-risk fixes, mixed Git changes and recovery after receipt expiry. **frontend-engineering 2.16.0** strengthens modal focus, labels, breakpoint interaction, theme checks and cache variants. **mobile-engineering 1.15.0** verifies Android build identity and covers installed updates, late delivery and recovery. The regression suite checks Markdown examples, behavior coverage, delayed callbacks and database rollback.
 
 - **engineering-gauntlet 2.14.0** adds [usability evaluation](engineering-gauntlet/references/discovery.md#evaluate-a-user-task), prototype limits and evidence for conversion claims. **frontend-engineering 2.15.0** covers [shared change scope](frontend-engineering/references/apply-design-md.md#changing-a-shared-piece), pattern inventories, direct entry, visual grouping and neutral comparisons. **mobile-engineering 1.14.0** adds [return and selection checks](mobile-engineering/references/verification.md#intent-and-orientation), platform comparisons and voluntary exit. The [16 UX exercises](tests/skill-scenarios.md#usability-and-interaction) separate technical outcomes from participant observations.
 

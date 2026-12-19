@@ -5,6 +5,7 @@
 // direct reference links, local sections, a Contents section in long references and a LICENSE per skill.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { basename, join, resolve, dirname, relative, sep } from 'node:path';
+import { visibleLines } from './markdown-lines.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(process.argv[2] ?? fileURLToPath(new URL('../', import.meta.url)));
@@ -86,40 +87,31 @@ function frontmatter(text, file, problems) {
   return { ...fields, body: text.slice(m[0].length) };
 }
 
-// The bundles use ATX headings and inline Markdown links. Fenced examples
-// may contain both headings and links that belong to a different document.
+// The bundles use ATX headings and inline Markdown links. Ignore fenced
+// examples and HTML comments for all checks, including the Contents section.
 function markdown(text) {
   const anchors = new Set();
   const links = [];
-  let fence;
+  const lines = text.split('\n');
+  let hasContents = false;
   let numberedStep = false;
-  for (const line of text.split('\n')) {
-    if (fence) {
-      if (fence.test(line)) fence = null;
-      continue;
-    }
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-    if (marker) {
-      fence = new RegExp('^ {0,3}' + marker[0] + '{' + marker.length + ',}\\s*$');
-      continue;
-    }
-    const heading = line.match(/^ {0,3}#{1,6}\s+(.+)/)?.[1];
+  for (const { line, heading, prose } of visibleLines(lines)) {
     if (heading) {
-      const slug = heading.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-        .replace(/\s+#+\s*$/, '').trim().toLowerCase()
+      const title = line.slice(heading[0].length).replace(/[ \t]+#+[ \t]*$/, '').trim()
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+      if (heading[1] === '##' && title === 'Contents') hasContents = true;
+      const slug = title.toLowerCase()
         .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-');
       let id = slug;
       for (let i = 1; anchors.has(id); i++) id = slug + '-' + i;
       anchors.add(id);
     }
-    // Keep filenames in labels and section references, ignore example markup.
-    const prose = line.replace(/`([^`\n]*)`/g, (_, code) => /^[\w.-]+\.md$/.test(code) ? code : '');
     if (/\bSKILL\.md\s+step\s+\d+/i.test(prose)) numberedStep = true;
     for (const [, label, target] of prose.matchAll(/\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
       links.push({ label, target });
     }
   }
-  return { anchors, links, numberedStep };
+  return { anchors, links, numberedStep, hasContents, lineCount: lines.length };
 }
 
 function checkSkill(dir) {
@@ -184,8 +176,8 @@ function checkSkill(dir) {
       problems.push(`${folder}/SKILL.md: missing direct link: ${relative(dir, f)}`);
     }
     if (f === skillMd) continue;
-    const body = normalise(readFileSync(f, 'utf8'));
-    if (body.split('\n').length > CONTENTS_THRESHOLD && !/^## Contents$/m.test(body)) problems.push(`${rel}: over ${CONTENTS_THRESHOLD} lines without a "## Contents" section`);
+    const { lineCount, hasContents } = docs.get(f);
+    if (lineCount > CONTENTS_THRESHOLD && !hasContents) problems.push(`${rel}: over ${CONTENTS_THRESHOLD} lines without a "## Contents" section`);
   }
   return problems;
 }

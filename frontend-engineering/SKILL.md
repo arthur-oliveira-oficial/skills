@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, action labels, field normalization, business state transitions, partial failures, optimistic updates, unconfirmed submissions, browser QA, usability studies, visual hierarchy, design systems and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.15.0"
+  version: "2.16.0"
 ---
 
 # Frontend Engineering
@@ -34,6 +34,7 @@ Identify the mode and read **only** the references it needs:
 | Create, validate, export, or import a `DESIGN.md`; audit design-system drift | Design system | [design-md.md](references/design-md.md) |
 | Any frontend change when a DESIGN.md exists | Apply design system | [apply-design-md.md](references/apply-design-md.md) |
 | Ambiguous visual grouping, typography or hierarchy | Layout | [Design checks](references/quality-checklist.md#design) |
+| Modal focus, stacking or keyboard escape | Accessibility | [Active modal checks](references/browser-verification.md#keyboard-and-focus) |
 | Direct links, orientation or lost visitors | Navigation | [Direct entry](references/browser-verification.md#direct-entry) |
 | Component consolidation or inconsistent patterns | Design system | [Pattern inventory](references/design-md.md#pattern-inventory) and [composition checks](references/apply-design-md.md#new-or-changed-components) |
 | Participant studies or conversion claims | UX evaluation | [Evidence for usability](references/ux-laws.md#evidence-for-usability) and [comparing options](references/proposals.md#comparing-options-with-participants) |
@@ -54,7 +55,7 @@ Identify the mode and read **only** the references it needs:
 | Copy/microcopy preserving actor, effect and commitment, trivial style tweak | Trivial | [Content](references/interface-guidelines.md#content-and-accessibility). Check consumers before changing a shared translation. Quick check if rendered |
 | Audit usability, flow, conversion, friction | UX audit | [ux-laws.md](references/ux-laws.md); [browser-verification.md](references/browser-verification.md) when the app can run |
 | Audit accessibility (WCAG, keyboard, screen reader, contrast) | A11y audit | [interface-guidelines.md](references/interface-guidelines.md), [browser-verification.md](references/browser-verification.md) (axe and its blind spots), [quality-checklist.md](references/quality-checklist.md) (Accessibility) |
-| Mobile, tablet, desktop layouts, breakpoints, touch vs. pointer | Responsive | [responsive-layout.md](references/responsive-layout.md) |
+| Mobile, tablet, desktop layouts, breakpoints, touch vs. pointer | Responsive | [responsive-layout.md](references/responsive-layout.md). Measure overflow on both sides of affected breakpoints. For overlays, check actual clicks and keyboard actions at those widths. |
 | Forms, interactions, a11y, fine details | Polish | [interface-guidelines.md](references/interface-guidelines.md) |
 | Web-generated PDF, print stylesheet, or printable preview | Print verification | [print-verification.md](references/print-verification.md) |
 | Browser check of a small change | Quick check | [browser-quick.md](references/browser-quick.md) |
@@ -67,7 +68,7 @@ Choose the primary route and read supporting references only for behavior the ta
 
 1. For a public-facing site with no existing theme, derive the palette and type roles from its subject and content using the [design practices](references/design-sources.md). For other work with no DESIGN.md or theme, use the [visual direction defaults](references/visual-direction.md#defaults-when-the-project-has-none).
 2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
-3. Stable controls: a loading button keeps its width and accessible name; selected items keep the same font weight.
+3. Stable controls: a loading button keeps its width and accessible name; keep selection geometry stable and follow the specified type roles.
 4. For a flow that deletes data, offer undo when the project can safely restore it. Confirm irreversible deletion.
 5. Run the relevant automated checks. For filtered runs confirm the intended cases executed and passed on the right target. A file-level pass alone is inconclusive. Cover changed logic or API behavior where existing tests leave a meaningful gap.
 6. Use the full browser matrix for new screens and substantial flow changes. Check supported themes, keyboard, accessibility, overflow and layout stability as applicable. Verify the named role and state for authenticated flows.

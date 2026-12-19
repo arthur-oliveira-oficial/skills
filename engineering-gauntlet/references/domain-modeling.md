@@ -30,7 +30,7 @@ Name the smallest unit whose rules must hold when a write commits (**aggregate**
 **Purchase order drill.** A cap of 1,000 covers two items of 400. Two clients read the same revision and each changes a different item to 550. Each preview totals 950. Both writes together would total 1,100 despite unique operation IDs and distinct lines.
 
 - Serialize the authoritative check and write, for example with a conditional order revision and a fresh sum in one transaction. Include changes to the cap. Verify every writer participates. A catalog update must respect agreed historical pricing.
-- Test both orders of arrival. Under a strict revision check the second write conflicts at 950. Retain the permitted proposal, refresh and re-evaluate. Reject the excess without partial writes. With two proposals of 500, allow 1,000 after an authorized review or a proven safe merge. Measure avoidable conflicts before widening locks.
+- Test both orders of arrival. Under a strict revision check the second write conflicts at 950. Retain the permitted proposal, refresh and re-evaluate. Reject the excess without partial writes. Read back the committed revision and total independently, then refresh both clients and assert that each converges to that revision and total without a second write. With two proposals of 500, allow 1,000 after an authorized review or a proven safe merge. Measure avoidable conflicts before widening locks.
 - Test the [real database](databases.md#driver-and-transaction-tests) with independent connections. Read persisted totals and revisions. Use line-only checks as a negative control. [Duplicate delivery](backend.md#delivery-and-recovery) is a separate failure mode.
 - For a promise allowed to settle later, name its owner, acceptable delay, observation and repair path. If an intermediate violation is forbidden, redesign the boundary or coordinate the write before accepting it.
 
@@ -52,7 +52,7 @@ A **bounded context** is where one model and vocabulary hold. Sketch the current
 | Separate Ways | Independent solutions serve the need | Confirm the journey works without integration. |
 | Open Host Service and Published Language | Several consumers need stable access | Define the protocol and shared vocabulary. Check overlapping client versions. |
 
-For example, a carrier's `accepted` can mean receipt of a cancellation request. Only its subsequent confirmation establishes canceled delivery. Refund decisions and settlement require their own financial evidence. Exercise unknown, delayed and out-of-order updates without enabling unsupported actions.
+For example, a carrier's `accepted` can mean receipt of a cancellation request. Only its subsequent confirmation establishes canceled delivery. Refund decisions and settlement require their own financial evidence. Exercise unknown, delayed and out-of-order updates without enabling unsupported actions. Order only within a source with a reliable sequence. If events conflict without one, query the authority and keep dependent actions disabled until reconciled.
 
 ## Focus the investment
 

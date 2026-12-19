@@ -1,6 +1,7 @@
+import { visibleLines } from '../scripts/markdown-lines.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -123,6 +124,31 @@ test('an intra-file link cannot point into a fenced example', t => {
   f.check(1, /broken anchor: #just-an-example/);
 });
 
+test('an intra-file link cannot point into an HTML comment', t => {
+  const f = fixture(t);
+  f.edit('SKILL.md', '## Workflow', '## Workflow\n[skip](#hidden)\n<!--\n## Hidden\n-->');
+  f.check(1, /broken anchor: #hidden/);
+});
+
+for (const [heading, valid] of [
+  ['## Contents ', true],
+  ['   ##\tContents ###\t', true],
+  ['## Contents <!-- note -->', true],
+  ['### Contents', false],
+  ['## Contents#', false],
+  ['    ## Contents', false],
+  ['<!--\n## Contents\n-->', false],
+  ['```md\n## Contents\n```', false],
+  ['~~~~md\n~~~\n## Contents\n~~~~', false],
+]) {
+  test('long guide ' + (valid ? 'accepts ' : 'rejects ') + JSON.stringify(heading), t => {
+    const f = fixture(t);
+    f.edit('references/react.md', '## Contents', heading);
+    if (valid) f.check(0, /ok: 1 skill/);
+    else f.check(1, /references\/react.md: over 100 lines without a "## Contents" section/);
+  });
+}
+
 test('handles duplicate, accented and inline-code headings, ignores example links', t => {
   const f = fixture(t);
   f.edit('SKILL.md', '## Workflow', [
@@ -136,6 +162,27 @@ test('a transitive link cannot replace a direct guide', t => {
   const f = fixture(t, 'engineering-gauntlet');
   f.edit('SKILL.md', '[architecture.md](references/architecture.md)', 'Architecture');
   f.check(1, /missing direct link: references\/architecture.md/);
+});
+
+for (const separator of ['', '\n']) {
+  test('a guide link in a ' + (separator ? 'multiline' : 'single-line') + ' comment is not direct', t => {
+    const f = fixture(t, 'engineering-gauntlet');
+    const link = '[architecture.md](references/architecture.md)';
+    f.edit('SKILL.md', link, ['<!--', link, '-->'].join(separator));
+    f.check(1, /missing direct link: references\/architecture.md/);
+  });
+}
+
+test('comments and code examples cannot hide surrounding Markdown from the checker', t => {
+  const f = fixture(t);
+  f.edit('SKILL.md', '## Workflow', [
+    '## Workflow', '```html', '<!--', '```', 'Use `<!--` to start a comment.',
+    '[before](#before) <!-- [ignore](bad.md) --> <!--', '~~~', 'SKILL.md step 99',
+    '--> [after](#after)'
+  ].join('\n'));
+  const report = f.check(1, /broken anchor: #before/);
+  assert.match(report, /broken anchor: #after/);
+  assert.doesNotMatch(report, /bad\.md|step number/);
 });
 
 test('an existing but wrong route fails even with direct links to both guides', t => {
@@ -232,16 +279,103 @@ test('a linked heading uses its visible text', t => {
   f.check(0, /ok: 1 skill/);
 });
 
+const testFile = name => readFileSync(join(repo, 'tests', name), 'utf8');
+const prompts = testFile('skill-scenarios.md');
+const criteria = testFile('skill-expectations.md');
+const coverage = JSON.parse(testFile('skill-coverage.json'));
+
+function checkCoverage(scenarios, rubric) {
+  const packages = ['engineering-gauntlet', 'frontend-engineering', 'mobile-engineering'];
+  const expected = new Map();
+  for (const [section, groups] of Object.entries(coverage)) {
+    for (const [group, ids] of Object.entries(groups)) {
+      assert.ok(group === 'each' || packages.includes(group), group);
+      for (const id of ids.split(/\s+/)) {
+        if (!expected.has(id)) expected.set(id, { section, skills: new Set() });
+        const entry = expected.get(id);
+        assert.equal(entry.section, section, id);
+        for (const skill of group === 'each' ? packages : [group]) {
+          assert.ok(!entry.skills.has(skill), `Duplicate ${id} for ${skill}`);
+          entry.skills.add(skill);
+        }
+      }
+    }
+  }
+
+  let section;
+  const found = [];
+  for (const { line } of visibleLines(scenarios.split(/\r?\n/))) {
+    if (line.startsWith('## ')) section = line.slice(3).trim();
+    const id = line.match(/^- ([A-Z]+\d+)\. \S/)?.[1];
+    if (id) {
+      assert.equal(section, expected.get(id)?.section, id);
+      found.push(id);
+    }
+  }
+  const ids = [...expected.keys()].sort();
+  assert.deepEqual(found.sort(), ids, 'Scenario inventory mismatch');
+  const evaluated = [];
+  for (const { line } of visibleLines(rubric.split(/\r?\n/))) {
+    const id = line.match(/^\| ([A-Z]+\d+) \| \S/)?.[1];
+    if (id) evaluated.push(id);
+  }
+  assert.deepEqual(evaluated.sort(), ids, 'Rubric inventory mismatch');
+}
+
 test('each behavior scenario has one matching evaluation criterion', () => {
-  const ids = (file, pattern) => {
-    const text = readFileSync(join(repo, 'tests', file), 'utf8');
-    const found = Array.from(text.matchAll(pattern), match => match[1]);
-    assert.ok(found.length, file);
-    assert.equal(new Set(found).size, found.length, 'Duplicate case in ' + file);
-    return found.sort();
-  };
-  assert.deepEqual(
-    ids('skill-scenarios.md', /^- ([A-Z]+[0-9]+)\. /gm),
-    ids('skill-expectations.md', /^\| ([A-Z]+[0-9]+) \| /gm)
-  );
+  checkCoverage(prompts, criteria);
+});
+
+test('removing a scenario and its criterion still fails coverage', () => {
+  assert.throws(() => checkCoverage(
+    prompts.replace(/^- U15\..*$/m, ''),
+    criteria.replace(/^\| U15 \|.*$/m, '')
+  ), /Scenario inventory mismatch/);
+});
+
+test('README installation preserves a broken symlink and reports failure', {
+  skip: process.platform === 'win32'
+}, t => {
+  const home = mkdtempSync(join(tmpdir(), 'skills home-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const readme = readFileSync(join(repo, 'README.md'), 'utf8');
+  const script = readme.match(/```bash\n(skills_dir=[\s\S]*?)\n```/)[1];
+  const install = () => spawnSync('bash', ['-c', script], {
+    cwd: repo, env: { HOME: home, PATH: process.env.PATH }, encoding: 'utf8'
+  });
+  const target = join(home, '.agents/skills/mobile-engineering');
+  for (let pass = 0; pass < 2; pass++) {
+    const result = install();
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readlinkSync(target), join(repo, 'mobile-engineering'));
+  }
+  rmSync(target);
+  symlinkSync('missing', target);
+  const result = install();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /mobile-engineering\/SKILL\.md/);
+  assert.equal(readlinkSync(target), 'missing');
+});
+
+for (const [name, example] of [
+  ['double backticks', '``LINK``'],
+  ['indented block', '    LINK'],
+  ['quoted fence', '> ```md\n> LINK\n> ```']
+]) {
+  test(name + ' cannot supply a guide link or cause a broken link', t => {
+    const f = fixture(t, 'engineering-gauntlet');
+    const link = '[architecture.md](references/architecture.md)';
+    const sample = example.replace('LINK', link + ' [broken](absent.md)');
+    f.edit('SKILL.md', link, 'Architecture\n\n' + sample + '\n\n');
+    f.check(1, /missing direct link: references\/architecture.md/);
+    f.edit('SKILL.md', sample, link + '\n\n' + sample);
+    f.check(0, /ok: 1 skill/);
+  });
+}
+
+test('hidden scenarios and fenced criteria cannot supply coverage', () => {
+  const hidden = prompts.replace(/^- U15\..*$/m, '<!--\n$&\n-->');
+  const fenced = criteria.replace(/^\| U15 \|.*$/m, '```md\n$&\n```');
+  assert.throws(() => checkCoverage(hidden, criteria), /Scenario inventory mismatch/);
+  assert.throws(() => checkCoverage(prompts, fenced), /Rubric inventory mismatch/);
 });

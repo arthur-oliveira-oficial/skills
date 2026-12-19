@@ -98,5 +98,44 @@ class OrderRecovery(unittest.TestCase):
         self.assertEqual(len(self.orders("A")), 3)
 
 
+class ExpiringReceipt(unittest.TestCase):
+    """Z1 variant. Only the receipt deduplicates this fixed account and intent."""
+
+    def exercise(self, hour, *, committed=True, force_retry=False):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE effects(id INTEGER PRIMARY KEY)")
+            db.execute("CREATE TABLE receipts(effect INTEGER, expires INTEGER)")
+
+            def lookup(now):
+                return db.execute(
+                    "SELECT effect FROM receipts WHERE expires > ?", (now,)
+                ).fetchone()
+
+            def submit(now):
+                with db:
+                    if lookup(now) is None:
+                        row = db.execute("INSERT INTO effects DEFAULT VALUES")
+                        db.execute("INSERT INTO receipts VALUES (?, ?)", (row.lastrowid, now + 24))
+
+            if committed:
+                submit(0)  # Reply lost. The caller cannot observe this branch.
+            receipt = lookup(hour)
+            if hour < 24 or force_retry:
+                submit(hour)
+            # Independent observation unavailable to the retrying client.
+            return receipt, db.execute("SELECT COUNT(*) FROM effects").fetchone()[0]
+
+    def test_same_key_within_window(self):
+        self.assertEqual(self.exercise(23), ((1,), 1))
+        self.assertEqual(self.exercise(23, committed=False), (None, 1))
+
+    def test_expired_lookup_cannot_establish_non_delivery(self):
+        for hour in (24, 25, 72):
+            with self.subTest(hour=hour):
+                self.assertEqual(self.exercise(hour), (None, 1))
+                self.assertEqual(self.exercise(hour, committed=False), (None, 0))
+                self.assertEqual(self.exercise(hour, force_retry=True), (None, 2))
+
+
 if __name__ == "__main__":
     unittest.main()
