@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, and agent instructions. Também para corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.6.0"
+  version: "2.6.1"
 ---
 
 # Engineering Gauntlet

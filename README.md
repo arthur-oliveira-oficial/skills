@@ -43,13 +43,13 @@ Each skill folder carries its own MIT `LICENSE`. The [frontend design practices]
 
 ## Optional dependency: agent-browser
 
-Browser verification, UI bug reproduction, and exploratory QA use [agent-browser](https://github.com/vercel-labs/agent-browser) (commands tested on 0.43):
+Browser verification, UI bug reproduction, and exploratory QA use [agent-browser](https://github.com/vercel-labs/agent-browser) (Chrome checks tested on 0.45.1):
 
 ```bash
 npm i -g agent-browser && agent-browser install
 ```
 
-- Small changes use a short pass (`frontend-engineering/references/browser-quick.md`). The full pass loads the version-matched guide with `agent-browser skills get core` (skipped when the host already provides agent-browser tools), and the bundled `dogfood` workflow is used only for multi-page apps or flows.
+- Small changes use a short pass (`frontend-engineering/references/browser-quick.md`). Both CLI passes load the version-matched guide with `agent-browser skills get core` once. Use the bundled `dogfood` workflow only for multi-page apps or flows.
 - Video recording (`record start`) needs **ffmpeg**; without it, the skills fall back to one screenshot per step.
 - Without the agent-browser CLI, the skills use the host's browser tools (agent-browser MCP, built-in browser) when present; otherwise they report browser checks as **NOT VERIFIED**.
 
@@ -91,6 +91,8 @@ node scripts/check-skills.mjs
 No dependencies (Node 18+). It checks each skill's frontmatter (name matches the folder, description ≤ 1024 characters, no `<`/`>`), `SKILL.md` under 500 lines, relative links that exist and stay inside the skill, every reference reachable from `SKILL.md`, a `## Contents` section in references over 100 lines, and a `LICENSE` per skill. Run it before committing a skill change; exit code 1 lists each problem.
 
 ## Versions
+
+- **2.9.1** — frontend-engineering updates touch emulation, snapshot refs and CLS reporting for agent-browser 0.45.1. Both frontend-engineering and engineering-gauntlet **2.6.1** use the bundled CLI guide and worktree session names.
 
 - **2.6.0** — engineering-gauntlet adds generated tests, symbolic proofs, finite state exploration and CI examples. frontend-engineering **2.9.0** and mobile-engineering **1.7.0** route critical logic to these checks.
 

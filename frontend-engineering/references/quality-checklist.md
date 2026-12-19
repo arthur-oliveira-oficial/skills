@@ -48,7 +48,7 @@ Items above without a command are judgment items: say how you checked them (code
 - [ ] Checked at every size in the Responsive sizes list of `browser-verification.md` (the single minimum; small changes: the sizes in `browser-quick.md`).
 - [ ] Each size class uses the right navigation and layout pattern (apps: bottom bar / rail / sidebar, sequential / two-pane; content sites: a top nav that wraps or collapses).
 - [ ] Rotation and live resize preserve state, scroll, and form input (check: fill a field, `set viewport` to the swapped width/height, confirm value and scroll).
-- [ ] No hover-only actions; works with `pointer: coarse` and with mouse/keyboard on tablet (hover-only: code search per `browser-verification.md`; `pointer: coarse` needs a real device or touch-enabled DevTools, else `NOT VERIFIED`).
+- [ ] No hover-only actions; works with `pointer: coarse` and with mouse/keyboard on tablet (hover-only: code search per `browser-verification.md`; verify the media query in a [touch-enabled session](browser-verification.md#input-modality-and-touch) or on a device, else `NOT VERIFIED`).
 - [ ] Content width capped on large screens; no stretched lines or cards.
 - [ ] 200% zoom and reflow at 320 CSS px without loss of content.
 - [ ] Dialogs, sheets, and sticky elements fit the viewport.

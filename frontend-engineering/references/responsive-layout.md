@@ -218,6 +218,6 @@ The minimum sizes to check are the single list in `browser-verification.md` (Res
 Also verify:
 - Rotation and live resize keep state.
 - 200% zoom and large text settings without loss of content or function (WCAG 1.4.4 / 1.4.10 reflow at 320 CSS px).
-- Touch behavior: no hover-only actions, target sizes, and a real device or DevTools device mode with touch enabled for gesture/`pointer: coarse` changes (agent-browser `set device` emulates size, DPR, and user agent only).
+- Touch behavior: no hover-only actions, target sizes, and [verified touch emulation](browser-verification.md#input-modality-and-touch) or a real device for gesture/`pointer: coarse` changes.
 - Virtual keyboard open on forms (mobile).
 - Keyboard-only navigation at mobile and desktop widths.
