@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for backend, migrations, auth, payments, PRs, technical specs, and agent instructions. Também para corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, and agent instructions. Também para corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # Engineering Gauntlet
@@ -35,6 +35,8 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Dependency upgrade, config/CI change, one-off script | Exercise the changed behavior and affected checks ([verification-and-evidence.md](references/verification-and-evidence.md)) |
 | Module design, interfaces, boundaries, complexity | [architecture.md](references/architecture.md) |
 | API, database, migration, queues, auth, integrations | [backend.md](references/backend.md) |
+| Many input combinations, transformations, edge cases, differential testing | [property-based-testing.md](references/property-based-testing.md) |
+| Critical arithmetic, access policy, concurrency, retries, offline reconciliation, or explicit proof request | [formal-verification.md](references/formal-verification.md) for SMT and model checking |
 | Risk classification, human review, code review, adversarial review | [risk-and-review.md](references/risk-and-review.md) |
 | Request for an implementation plan, spec, PRD, backlog, or to break down work | [implementation-plan.md](references/implementation-plan.md) |
 | Execute a plan, delegate independent work, or resume from a checkpoint | [execution.md](references/execution.md) |
@@ -67,6 +69,8 @@ Inspect the execution path, define the observable result, implement the smallest
 | Local and low risk | Exercise the changed behavior and run the relevant existing checks. |
 | Changed behavior or shared contract | Add boundary or regression coverage where existing tests leave a meaningful gap. Run the affected suites and checks. Review the diff against the contract. |
 | Auth, money, data loss, destructive migration, or broad impact | Verify invariants and negative cases. Run the broader suite and independent review where available, and attempt a targeted mutation check for critical logic when it adds evidence. For release, verify rollback and any required authorization. |
+
+Select complementary checks before implementation. L1 examples cover ordinary behavior. Add L2 generated cases for broad domains, L3 targeted mutations for fragile rules, L4 symbolic checks for precise critical invariants, or L5 state exploration when ordering matters. Apply relevant checks directly, without a mandatory sequence. Keep visual changes on the browser or device path. Record limits or missing evidence for selected checks.
 
 Use [verification-and-evidence.md](references/verification-and-evidence.md) for test scope and [risk-and-review.md](references/risk-and-review.md) for review. Report required checks that could not run.
 

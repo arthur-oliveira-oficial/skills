@@ -5,7 +5,7 @@ Agent skills for Claude Code, Codex, Google Antigravity, and OpenCode. All four 
 | Skill | Use it for |
 |---|---|
 | [`frontend-engineering`](frontend-engineering/SKILL.md) | Designing, building, auditing, and polishing web UIs, with visual direction, accessibility (WCAG 2.2 AA), responsive layout, `DESIGN.md` design systems, and browser verification. New projects use React with Vite for SPAs and internal dashboards or Next.js App Router for other web projects. Both stacks use TypeScript, Tailwind CSS, Lucide React, and shadcn/ui. |
-| [`engineering-gauntlet`](engineering-gauntlet/SKILL.md) | Evidence-driven engineering with AI agents, end to end: discovery and design gate, risk-scaled gates, behavioral contracts, implementation plans, inline or subagent-driven execution, TDD, systematic debugging, architecture, backend practices (including adding auth to an existing API), risk and review, receiving review and finishing branches, prompt and skill authoring. |
+| [`engineering-gauntlet`](engineering-gauntlet/SKILL.md) | Evidence-driven engineering with AI agents, end to end: discovery and design gate, risk-scaled gates, property-based testing, formal verification, behavioral contracts, implementation plans, inline or subagent-driven execution, TDD, systematic debugging, architecture, backend practices (including adding auth to an existing API), risk and review, receiving review and finishing branches, prompt and skill authoring. |
 | [`mobile-engineering`](mobile-engineering/SKILL.md) | Building and reviewing Android and iOS app features with Kotlin, Swift and React Native, designing installable and offline PWAs for Android and iOS, and packaging web apps for Android using Trusted Web Activities (TWA). Includes [interaction patterns from 20 apps](mobile-engineering/references/app-interactions.md), [2026 mobile UI/UX patterns](mobile-engineering/references/mobile-design-2026.md), accessibility, Android Studio and USB/adb testing, Xcode and TestFlight, and release preparation for Google Play and the App Store. |
 
 The skills are written in English and respond in the language of the user's messages (Brazilian Portuguese when it cannot be determined), including report headings; persisted artifacts (commits, PR text, docs, comments) follow the repository's language. Each has a short `SKILL.md` that routes to `references/` files loaded on demand.
@@ -55,6 +55,26 @@ npm i -g agent-browser && agent-browser install
 
 Verification artifacts (screenshots, videos) use **absolute paths** (`"$PWD/.verification/…"`); a relative `.verification/x.png` is parsed by agent-browser as a CSS selector and saved elsewhere. Implementation work writes them to `.verification/` in the target project; the skills do not edit a tracked `.gitignore`, so exclude it locally with ``echo .verification/ >> "$(git rev-parse --git-common-dir)/info/exclude"`` (also works in worktrees). Audit-only work writes nothing into the project and keeps evidence outside it.
 
+## Optional verification tools
+
+For transformations and large input domains, use [property-based tests](engineering-gauntlet/references/property-based-testing.md). For precise critical rules or concurrent effects, use [formal verification](engineering-gauntlet/references/formal-verification.md). Frontend and mobile use these routes when relevant. Visual tasks keep their normal checks.
+
+Run the examples from the repository root with Python 3.12. The retry model also needs Java 21 and a local TLA+ tools jar. The [CI workflow](.github/workflows/formal.yml) pins the jar and checks its SHA-256 digest.
+
+```bash
+formal=engineering-gauntlet/scripts/formal
+work=$(mktemp -d)
+python3 -m venv "$work/venv"
+source "$work/venv/bin/activate"
+python -m pip install -r "$formal/requirements.txt"
+export PYTHONDONTWRITEBYTECODE=1 HYPOTHESIS_STORAGE_DIRECTORY="$work/hypothesis"
+python "$formal/transfer.py"
+python "$formal/test_transfer.py" -v
+TLA2TOOLS_JAR=/absolute/path/to/tla2tools.jar python "$formal/check_retry.py"
+```
+
+The CI job checks the bundled examples on pull requests, pushes to `main` or `codex/formal-verification` and manual runs. It expects a witness for the first effect in the atomic model and a duplicate effect in the deliberately broken model. Adapt the obligations, imports and state transitions to the target project before relying on them for application changes.
+
 ## How the skills were tested
 
 The frontend-engineering and engineering-gauntlet skills were exercised with subagents on fixture projects (a money bug fix, a vague "add auth" request, a static pricing page, and a UX/a11y audit of a broken signup form), scored against the skill's own rules, fixed, and re-run. Notable rules that came out of it:
@@ -71,6 +91,8 @@ node scripts/check-skills.mjs
 No dependencies (Node 18+). It checks each skill's frontmatter (name matches the folder, description ≤ 1024 characters, no `<`/`>`), `SKILL.md` under 500 lines, relative links that exist and stay inside the skill, every reference reachable from `SKILL.md`, a `## Contents` section in references over 100 lines, and a `LICENSE` per skill. Run it before committing a skill change; exit code 1 lists each problem.
 
 ## Versions
+
+- **2.6.0** — engineering-gauntlet adds generated tests, symbolic proofs, finite state exploration and CI examples. frontend-engineering **2.9.0** and mobile-engineering **1.7.0** route critical logic to these checks.
 
 - **2.6.0** — frontend-engineering, from a UI/UX survey of 17 component libraries and galleries (shadcn/ui, Radix, React Aria, Base UI, Mantine, MUI, Chakra, Tailwind Catalyst, Flowbite, Preline, HyperUI, daisyUI, Magic UI, Aceternity, Motion Primitives, Mobbin, Refero) and Behance: default type, spacing, radius, control, layout, colour, depth, and motion values for projects without a theme; a product-vs-showcase rule (light neutral product UI with one highlight element per screen; neon, glass, and glow for marketing pages); AI interface patterns (prompt box, streaming with stop, sources, agent progress, confirmation before effects); a dated-patterns check; a short **required** list in `SKILL.md`, because models that read only `SKILL.md` (Haiku 5.5, GPT-6.2-Sol in Codex) skipped every rule kept in the references; stopping only the servers an agent started, by PID (a Haiku run's `pkill` stopped two other apps); and a report that keeps checks, States, the screenshot count, and Not verified even when the host prefers short replies. Tested on the same task app: Haiku went from 0 to 10 tests and 2 to 5 widths with undo and the slow state; Codex gained the slow state, deleted-elsewhere handling, and stable buttons.
 - **2.5.1** — frontend-engineering, from comparing Opus 5.5 and Fable 5.2 builds of the same app: the slow state applies to requests to a `localhost` server (only request-free client state is exempt); floating toasts, banners, and fixed bars must not cover the last list item (checked by scrolling to the end); one `--full` capture with content taller than the viewport, so backgrounds and sidebars that stop at `h-screen` are caught; reports state "screenshots: N taken, N looked at".

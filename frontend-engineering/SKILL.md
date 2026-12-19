@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit, and verify web interfaces. Use for pages, dashboards, components, responsive UI, accessibility, frontend performance, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.8.0"
+  version: "2.9.0"
 ---
 
 # Frontend Engineering
@@ -123,5 +123,7 @@ Set up the selected stack as part of creating the project. For work inside an ex
 **UX / a11y audit.** Findings with file/screen, evidence, law/heuristic or WCAG criterion, recommendation, and effort, labeled P0 (blocks the task, exposes data, or compliance), P1 (WCAG A/AA failure or major friction), or P2 (polish), ordered by label. No code edits, no files written into the project. When the app can run, verify findings in the browser; `agent-browser skills get dogfood` only for multi-page apps or flows. End with the checks run, what was **not verified**, and an offer to implement the P0/P1 fixes.
 
 ## Relationship with the `engineering-gauntlet` skill
+
+For changed input transformations, pricing or permission logic, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Check the enforcing backend separately where in scope. A hidden button alone cannot establish authorization.
 
 For interface work this skill leads. For medium/high-risk changes (auth, payments, data, critical flows), also load `engineering-gauntlet` if installed and apply its gates; without it, these suffice: behavioral contract, focused regression checks, reproducible evidence. State which gates you applied. Static pages with no test infrastructure: scripted browser checks run red-then-green count as the tests.
