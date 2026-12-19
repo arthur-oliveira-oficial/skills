@@ -1,9 +1,9 @@
 ---
 name: frontend-engineering
-description: "Build, redesign, audit, and verify web interfaces. Use for pages, dashboards, components, responsive UI, accessibility, frontend performance, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
+description: "Build, redesign, audit, and verify web interfaces. Use for React, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.9.1"
+  version: "2.10.0"
 ---
 
 # Frontend Engineering
@@ -33,6 +33,7 @@ Identify the mode and read **only** the references it needs:
 |---|---|---|
 | Create, validate, export, or import a `DESIGN.md`; audit design-system drift | Design system | [design-md.md](references/design-md.md) |
 | Any frontend change when a DESIGN.md exists | Apply design system | [apply-design-md.md](references/apply-design-md.md) |
+| React state, Next.js boundaries, TypeScript checks or Tailwind integration | Stack | [React with Vite or Next.js](references/react.md) |
 | New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md). For new projects and existing React projects, read [react.md](references/react.md). |
 | Options, alternatives, variations, "I don't like it", "rethink this" | Proposals | [proposals.md](references/proposals.md), plus the Build or Redesign references |
 | "Which states are missing?", "is this ready for dev?" | States | [screen-states.md](references/screen-states.md) |

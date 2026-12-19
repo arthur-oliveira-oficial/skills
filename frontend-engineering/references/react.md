@@ -19,9 +19,9 @@ Before any code, identify the real combination by reading files — never assume
 
 | Signal | Conclusion |
 |---|---|
-| `next` in `package.json`, `next.config.*`, `app/` or `pages/` | Next.js (App Router if `app/`, Pages Router if `pages/`) |
+| `next` in `package.json`, `next.config.*`, `app/` or `pages/` | Next.js. Check the affected route under the root or `src/`. App and Pages routers can coexist. |
 | `vite` in `package.json`, `vite.config.*`, `index.html` at the root, `src/main.tsx` | Vite + React (SPA) |
-| `react-router`, `@tanstack/react-router` | Client-side routing (Vite) |
+| `react-router`, `@tanstack/react-router` | Routing dependency. Confirm the bundler and rendering mode from scripts and entry points. |
 | `tailwindcss` v4 / `@import "tailwindcss"` / `@tailwindcss/vite` | Tailwind v4 (CSS config via `@theme`) |
 | `tailwind.config.*` and `@tailwind base` | Tailwind v3 |
 | `components.json` and `components/ui/*` | shadcn/ui installed |
@@ -37,16 +37,20 @@ Follow the stack rule in [SKILL.md](../SKILL.md#workflow) and use the framework 
 
 ## Next.js (App Router)
 
+Check [Next.js docs](https://nextjs.org/docs) for the installed version. Follow the route's actual router. Keep Pages Router data APIs in their existing routes. Verify framework settings such as Cache Components before selecting cache APIs.
+
 - Components are Server Components by default. `"use client"` only where there is interactivity or browser APIs, on the smallest possible component. Never make a whole page client-side because of one control.
-- Fetch data on the server, in parallel (`Promise.all`); avoid waterfalls of independent `await`s.
+- Start independent [server reads](https://nextjs.org/docs/app/getting-started/fetching-data) together after required access checks. Separate request deduplication from persistent caching. Specify freshness per resource and test a second visit after mutation. Keep private data scoped to its owner.
+- Across [server and client boundaries](https://nextjs.org/docs/app/getting-started/server-and-client-components), pass only serializable, necessary data. Keep credentials and database access on the server. Verify that initial server markup matches the first client render.
 - Use `loading.tsx`, `error.tsx`, and `not-found.tsx` for route states; `<Suspense>` for partial streaming.
-- Mutations via Server Actions (or the existing approach), with server-side validation and `useActionState`/`useFormStatus` for pending state.
+- For [Server Actions](https://nextjs.org/docs/app/getting-started/mutating-data), authenticate, authorize the resource and validate input inside the action. A hidden control does not prevent direct requests. Exercise pending, rejected, duplicate and successful submissions. Refresh or invalidate the affected view using the project's cache strategy.
+- Run the project's lint, type checks and production build separately. Where supported, [next typegen](https://nextjs.org/docs/app/api-reference/cli/next) generates route types before a standalone check. Check a direct URL load, client navigation and browser hydration.
 - `next/image` for images, `next/font` for fonts, `next/link` for navigation, `metadata` for `<title>`.
 - Do not import server-only code into client components (use `server-only` when useful).
 
 ## Vite + React (SPA)
 
-- Everything runs on the client: there is no `"use client"`, no Server Components, and no Server Actions. Do not use Next APIs (`next/image`, `next/link`, `next/font`).
+- For a client-only SPA the browser renders the app. Confirm whether SSR or a framework plugin changes that assumption. Do not use Next APIs (`next/image`, `next/link`, `next/font`).
 - **Routing:** use the existing router (React Router, TanStack Router). Navigate with `<Link>`; filter/tab/pagination state in the URL (`useSearchParams` or typed search params).
 - **Code splitting:** `React.lazy` + `<Suspense>` per route; load heavy modules on demand.
 - **Data:** TanStack Query (or the project's pattern) for caching, loading, errors, retries, and optimistic updates. Avoid scattered manual `useEffect` + `fetch`.
@@ -55,10 +59,22 @@ Follow the stack rule in [SKILL.md](../SKILL.md#workflow) and use the framework 
 - **Fonts:** self-host (e.g. `@fontsource/*` or files in `public/`) with `font-display: swap` and `<link rel="preload">` for critical fonts in `index.html`.
 - **Title/meta:** update `document.title` per route (the router usually offers a mechanism).
 - **Alias:** confirm `@/` in `vite.config.*` (`resolve.alias`) and `tsconfig` (`paths`) before using it.
-- **Environment variables:** only `import.meta.env.VITE_*` reach the client; never put secrets in them.
-- Validate with `tsc --noEmit` (or the project's script), lint, and `vite build`; `vite preview` to check the build.
+- **Environment variables:** inspect the configured [Vite exposure prefix](https://vite.dev/guide/env-and-mode), which defaults to `VITE_`. Treat all values embedded into browser code as public.
+- Run the [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) check for each affected project. A root config may contain only references. Use the repository's build-mode script or target the browser config with `tsc -p tsconfig.app.json --noEmit` when appropriate. Check tooling separately. Run lint and `vite build`, then exercise the output with `vite preview`.
 
 ## Tailwind CSS (v3 and v4)
+
+For [Tailwind v4 with Vite](https://tailwindcss.com/docs/installation/using-vite), install `tailwindcss` and `@tailwindcss/vite` through the existing package manager. Merge the plugin into the current config, preserving aliases and other plugins. Import the CSS entry containing `@import "tailwindcss";` from the app.
+
+```ts
+import { defineConfig } from "vite"
+import react from "@vitejs/plugin-react"
+import tailwindcss from "@tailwindcss/vite"
+
+export default defineConfig({ plugins: [react(), tailwindcss()] })
+```
+
+For a Next.js project using v4, follow its [PostCSS integration](https://tailwindcss.com/docs/installation/using-postcss) with `@tailwindcss/postcss`. For either pipeline, map variants to complete literal classes instead of interpolating fragments. Check [source detection](https://tailwindcss.com/docs/detecting-classes-in-source-files) and use `@source` for otherwise excluded shared code. Confirm a representative utility appears in production CSS and takes effect in the browser.
 
 - **v4:** CSS-based config — `@import "tailwindcss";` and tokens in `@theme { --color-primary: …; --radius-md: …; }`. `@tailwindcss/vite` plugin in Vite projects. Dark mode via `@custom-variant dark` if the project uses a class.
 - **v3:** tokens in `tailwind.config.*` (`theme.extend`), `@tailwind base/components/utilities` directives, `darkMode: 'class'` when applicable.
@@ -82,7 +98,7 @@ Initialize `shadcn/ui` with its CLI for the chosen framework when creating a pro
 - Create a component when there is real reuse, independent behavior, or a clear conceptual boundary. Do not fragment JSX into dozens of files to look architected.
 - Semantic names, explicit props, small composable primitives, colocated types, predictable state ownership.
 - Prefer composition (children, slots, compound components) over boolean props that multiply variants.
-- Derive values during render instead of syncing state with `useEffect`.
+- Follow [React](https://react.dev/) state ownership. Derive values during render, put user-triggered work in event handlers and reserve [Effects](https://react.dev/learn/synchronizing-with-effects) for external synchronization. Clean up subscriptions and cancel or ignore superseded requests. Check remounts and out-of-order results. Use stable keys to preserve identity during reordering.
 - Avoid premature generic systems.
 
 ## Data and loading

@@ -1,0 +1,42 @@
+# TypeScript, Bun and Hono
+
+Identify the workspace package, scripts, lockfile, actual production runtime, test runner and deployment adapter. These choices are independent. A Bun lockfile alone does not establish which runtime serves requests. Preserve the existing toolchain.
+
+## TypeScript project boundaries
+
+- Start at the [TypeScript docs](https://www.typescriptlang.org/) and inspect the [effective project](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html), including inherited settings, references and generated declarations. Use the repository's type-check command. For a standalone project with a local compiler, use `tsc -p tsconfig.json --noEmit`. Check referenced projects with the configured build script or `tsc -b` when emit is intended. Confirm the changed file belongs to a checked project.
+- Match [module resolution](https://www.typescriptlang.org/docs/handbook/modules/reference.html) to the loader. Check package exports, ESM/CJS boundaries and runtime aliases in the built artifact. TypeScript path mappings alone cannot make a runtime resolve an alias.
+- Separate ambient globals per environment. If Bun and Vite disagree on `ImportMeta.hot` or `env`, inspect `types`, triple-slash references and file inclusion. Scope `bun` to the server/tests, `vite/client` to browser source and `node` to Node-based tooling where applicable. Run each config. Avoid masking conflicts with casts or a new `skipLibCheck` exemption.
+- Narrow unknown external values through runtime validation. Use discriminated unions for mutually exclusive states. Include rejected inputs in tests even if client types prevent constructing them normally.
+
+## Bun
+
+Use the [Bun docs](https://bun.com/docs) for the installed version. With a committed Bun lockfile, use [bun install --frozen-lockfile](https://bun.com/docs/pm/cli/install) for reproducible CI installs. Preserve the workspace root and lockfile format. Investigate a missing native binary or blocked install script before trusting a dependency.
+
+Run the declared scripts with `bun run <script>`. For the Bun test runner use `bun test` with a focused path first. Executing [TypeScript in Bun](https://bun.com/docs/runtime/typescript) or building a bundle does not establish type correctness. Run the compiler separately. For a runtime migration exercise process startup, environment loading, driver compatibility and shutdown on the actual target.
+
+## Hono HTTP contracts
+
+Follow the [Hono framework](https://hono.dev/) and the target's [runtime entry point](https://hono.dev/docs/getting-started/bun). Keep application construction importable without opening a port. Check route grouping and middleware order, especially across nested routers. Return the intended Response and verify the final status, headers and body after middleware.
+
+Use [request validation](https://hono.dev/docs/guides/validation) at the route boundary. For JSON include the correct Content-Type in tests and exercise wrong media type, malformed input and missing fields separately. When applicable cover denied access, tenant scope, unknown routes and sanitized error responses. Keep runtime bindings and credentials out of shared browser modules.
+
+Adapt this [in-process test](https://hono.dev/docs/guides/testing) to the actual app. For a deployed endpoint also verify adapter routing and environment bindings separately.
+
+```ts
+import { expect, test } from "bun:test"
+import { Hono } from "hono"
+
+const app = new Hono().get("/items/:id", c => {
+  const id = c.req.param("id")
+  if (!/^[1-9][0-9]*$/.test(id)) return c.json({ error: "invalid id" }, 400)
+  return c.json({ id })
+})
+
+test("accepts an ID and rejects malformed input", async () => {
+  const ok = await app.request("/items/42")
+  expect(ok.status).toBe(200)
+  expect(await ok.json()).toEqual({ id: "42" })
+  expect((await app.request("/items/x")).status).toBe(400)
+})
+```

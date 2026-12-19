@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, and agent instructions. Também para corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for TypeScript, Bun, Hono, Python, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, and agent instructions. Também para corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.8.0"
+  version: "2.9.0"
 ---
 
 # Engineering Gauntlet
@@ -32,6 +32,10 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Bug, failing test, regression | [debugging.md](references/debugging.md), then [contract-and-tdd.md](references/contract-and-tdd.md) (focused regression checks; money and calculation rules) and, for high risk, the mutation section of [verification-and-evidence.md](references/verification-and-evidence.md) |
 | UI/visual bug (from `frontend-engineering`) | [debugging.md](references/debugging.md) only; browser before/after captures are the regression evidence |
 | Performance problem | [debugging.md](references/debugging.md) (Performance): before/after measurement with the same command; no red test required |
+| TypeScript configuration, Bun runtime or Hono route contracts | [typescript-bun-hono.md](references/typescript-bun-hono.md) |
+| Python applications, packaging, asyncio or test discovery | [python.md](references/python.md) |
+| PostgreSQL or MariaDB plans, indexes, DDL or transactions | [databases.md](references/databases.md) |
+| Prisma or Drizzle schemas, generated clients and migrations | [orm.md](references/orm.md) |
 | Kotlin/JVM, Kotlin Multiplatform, coroutine cancellation, Flow or Gradle compatibility | [kotlin.md](references/kotlin.md) |
 | SwiftPM, Package.swift, Swift language mode or Apple platform conditions | [swift-packages.md](references/swift-packages.md) |
 | Dependency upgrade, config/CI change, one-off script | Exercise the changed behavior and affected checks ([verification-and-evidence.md](references/verification-and-evidence.md)) |

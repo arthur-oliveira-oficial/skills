@@ -38,7 +38,7 @@
 - Migrations are versioned, reviewed, and reversible when possible.
 - Breaking changes via **expand → migrate → contract**: add the new column/table; write to both; backfill in batches; read from the new one; remove the old one in a later deploy.
 - Never mass `DROP`/`DELETE` without a verified backup, human confirmation, and a rollback plan.
-- Indexes for new queries; check the plan (`EXPLAIN ANALYZE`). Lock-free index creation on large tables (`CREATE INDEX CONCURRENTLY` in Postgres; it cannot run inside a transaction, so put it in its own non-transactional migration).
+- Check existing indexes and estimated plans before adding an index. Executed plans run the statement. Review [PostgreSQL and MariaDB locking and execution](databases.md) and [Prisma or Drizzle migration ownership](orm.md) where applicable.
 - Database constraints (NOT NULL, UNIQUE, FK, CHECK) for invariants — the application is not the only guardian.
 - Avoid N+1; measure.
 - Short transactions; no network calls inside a transaction.
