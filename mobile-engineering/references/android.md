@@ -2,6 +2,12 @@
 
 Identify the app module, Gradle wrapper, variant, minSdk and targetSdk, Compose BOM or Views theme, and navigation library. Check the resolved artifact before using adaptive or expressive APIs. In a Fragment or XML screen, follow its view lifecycle and extend its existing Material components. Use an interop boundary for an isolated Compose feature when it fits the project.
 
+## Kotlin and build checks
+
+- Read the [Kotlin documentation](https://kotlinlang.org/docs/home.html) for the project's language and coroutine versions. Check the wrapper, JDK and plugin compatibility. AGP 9.0 enables [built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin) by default. Check module type and opt-outs before applying a separate Android Kotlin plugin. For compiler mismatches, Kotlin Multiplatform or coroutine tests, use the installed `engineering-gauntlet` Kotlin guide when available.
+- Keep screen work in a lifecycle-owned scope. In Compose use `collectAsStateWithLifecycle` when available. For Views collect against the view lifecycle with `repeatOnLifecycle`. Check stopping and returning to the screen for duplicate work. [Lifecycle-aware coroutines](https://developer.android.com/topic/libraries/architecture/coroutines)
+- Preserve [cancellation](https://kotlinlang.org/docs/coroutines-cancellation.html) in exception handlers. When search results race, cancel superseded work and verify that late results cannot replace the current state. Test cancellation separately from a recoverable error. For durable writes, check completion and retry semantics before adopting latest-only collection.
+
 ## From navigation to state
 
 - Model top-level destinations separately from actions within one destination. A compact window can use a bottom navigation bar and a wider window a rail. Decide from available window space, including multi-window and folds. For an inbox, keep the message ID and scroll position as the layout changes between one pane and two. [Canonical layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts)

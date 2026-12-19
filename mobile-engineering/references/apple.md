@@ -2,6 +2,8 @@
 
 Read deployment targets, schemes, existing view controllers or SwiftUI scene roots, presentation styles and asset catalogs. Keep navigation in the owner already coordinating the feature. A UIKit navigation controller can push a hosting controller for a SwiftUI detail without introducing a second navigation bar.
 
+For a framework change, check the target SDK and minimum OS separately. Use [Xcode builds and tests](xcode.md) to verify availability and the affected destination. For managed app catalogs, use [Managed App Distribution](managed-app-distribution.md).
+
 ## Navigation and ownership
 
 - Use tabs for peer destinations and retain the user's place in each. Use a navigation stack for drill-down. When a regular-width window can support side-by-side browsing, use a split view with an explicit selection. Check what appears when the window collapses with an item selected. Apple's Food Truck sample gives a runnable example for an orders workflow. [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) · [Split views](https://developer.apple.com/design/human-interface-guidelines/split-views) · [Food Truck sample](https://developer.apple.com/documentation/swiftui/food-truck-building-a-swiftui-multiplatform-app)
