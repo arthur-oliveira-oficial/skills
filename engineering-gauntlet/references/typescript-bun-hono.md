@@ -40,3 +40,31 @@ test("accepts an ID and rejects malformed input", async () => {
   expect((await app.request("/items/x")).status).toBe(400)
 })
 ```
+
+## Hono JSX responses
+
+For [Hono JSX](https://hono.dev/docs/guides/jsx) use a TSX entry with the matching transform, typically `jsx: "react-jsx"` and `jsxImportSource: "hono/jsx"`. In a mixed React workspace isolate the server config or use a file-level pragma. Test the actual rendered response, including escaped user text and whether the consumer expects a document or a fragment. Treat raw HTML as a trust boundary.
+
+```tsx
+/** @jsxImportSource hono/jsx */
+import { Hono } from 'hono'
+import { expect, test } from 'bun:test'
+
+const app = new Hono().get('/', c => c.html(<p>{'<demo>'}</p>))
+test('HTML response escapes text', async () => {
+  const res = await app.request('/')
+  expect(res.headers.get('content-type')).toContain('text/html')
+  expect(await res.text()).toBe('<p>&lt;demo&gt;</p>')
+})
+```
+
+## Nitro and Vite
+
+Read the [Nitro quick start](https://nitro.build/docs/quick-start) for the installed major. Distinguish `nitro` v3, older `nitropack` projects and integrations where a parent framework owns discovery. Preserve the existing preset, server directory and plugin configuration. In the v3 Vite setup register `nitro()` from `nitro/vite` once and set `serverDir: "./server"` when using that file layout. Under this configuration `server/api/test.ts` serves `/api/test`.
+
+```ts
+import { defineHandler } from "nitro"
+export default defineHandler(() => ({ ok: true }))
+```
+
+Check the development route and production build separately. For a standalone Node server preset, start the emitted entry such as `node .output/server/index.mjs` on a free loopback port. Confirm status, Content-Type and body. For an edge preset exercise the provider's matching preview and runtime bindings. A static Vite preview alone cannot exercise the server.

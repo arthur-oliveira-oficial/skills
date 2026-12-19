@@ -35,6 +35,8 @@
 
 ## Data and migrations
 
+For embedded storage check [SQLite concurrency and recovery](sqlite.md) before choosing a migration or backup procedure.
+
 - Migrations are versioned, reviewed, and reversible when possible.
 - Breaking changes via **expand → migrate → contract**: add the new column/table; write to both; backfill in batches; read from the new one; remove the old one in a later deploy.
 - Never mass `DROP`/`DELETE` without a verified backup, human confirmation, and a rollback plan.

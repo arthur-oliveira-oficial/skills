@@ -42,3 +42,9 @@ class CleanupTest(unittest.IsolatedAsyncioTestCase):
 ```
 
 Replace the example worker with the real operation and observable cleanup. For DB-backed code, verify transaction outcomes on the [actual engine](databases.md).
+
+## FastAPI
+
+Start with the [FastAPI docs](https://fastapi.tiangolo.com/pt/). Trace the ASGI entry point, included routers and prefixes, dependencies, request schemas and response models. Check the installed FastAPI, Starlette, Pydantic and HTTP test client versions together. Use async handlers with awaitable I/O. Keep synchronous blocking calls off the event loop. Manage shared resource startup and cleanup with the app's [lifespan](https://fastapi.tiangolo.com/advanced/events/).
+
+Exercise the assembled app with [TestClient](https://fastapi.tiangolo.com/tutorial/testing/) in a context manager when startup or shutdown matters. Override the specific dependency for test storage or identity and restore the previous overrides in teardown. Check success, invalid path or body, denied access and response filtering. Expect the project's validation status and error shape, including custom exception handlers. For async resources tied to an event loop, use the project's async client and explicitly manage lifespan if the transport does not. Compare the generated OpenAPI contract for externally visible changes.

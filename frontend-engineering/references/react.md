@@ -15,12 +15,12 @@
 
 ## Detect the stack
 
-Before any code, identify the real combination by reading files — never assume:
+Verify the combination from the route and build scripts. For Astro, htmx, Alpine or server-rendered Hono HTML see [HTML interactions](html-interactions.md).
 
 | Signal | Conclusion |
 |---|---|
 | `next` in `package.json`, `next.config.*`, `app/` or `pages/` | Next.js. Check the affected route under the root or `src/`. App and Pages routers can coexist. |
-| `vite` in `package.json`, `vite.config.*`, `index.html` at the root, `src/main.tsx` | Vite + React (SPA) |
+| `vite` in `package.json`, `vite.config.*`, `index.html` at the root, `src/main.tsx` | Confirm the React entry and SPA mode. Vite can also be part of a framework build. |
 | `react-router`, `@tanstack/react-router` | Routing dependency. Confirm the bundler and rendering mode from scripts and entry points. |
 | `tailwindcss` v4 / `@import "tailwindcss"` / `@tailwindcss/vite` | Tailwind v4 (CSS config via `@theme`) |
 | `tailwind.config.*` and `@tailwind base` | Tailwind v3 |

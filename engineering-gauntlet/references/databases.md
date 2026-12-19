@@ -1,5 +1,7 @@
 # PostgreSQL and MariaDB
 
+For file-backed SQLite and replica recovery use [SQLite, WAL and Litestream](sqlite.md).
+
 Identify engine, exact server version, storage engine where applicable, schema, connection role, driver, pool and migration runner. Check the target independently of its environment variable name. Use disposable instances or schemas for rehearsals. Keep production credentials and private data out of logs. Use [ORM-specific steps](orm.md) when Prisma or Drizzle owns the history.
 
 ## Pick a plan command

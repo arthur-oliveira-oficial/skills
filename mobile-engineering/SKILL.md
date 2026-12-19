@@ -1,9 +1,9 @@
 ---
 name: mobile-engineering
-description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, platform behavior, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
+description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, Capacitor, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, platform behavior, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
 ---
 
 # Mobile engineering
@@ -29,6 +29,7 @@ For branded mobile UI, a visual redesign, or a public-facing page delivered as a
 | ManagedAppDistribution, managed app catalogs or assignments | [Managed App Distribution](references/managed-app-distribution.md) |
 | React Native, platform-specific code, native modules, cross-platform navigation or component kits | [React Native implementation](references/react-native.md) |
 | Expo SDK, development builds, Expo Go, config plugins, Prebuild or EAS Update | [Expo workflow](references/expo.md) |
+| Capacitor web assets, native project synchronization, plugins or WebView behavior | [Capacitor](references/capacitor.md) |
 | Installable web apps on Android or iOS, offline behavior and service worker updates | [PWA implementation](references/pwa.md) |
 | Android packaging of a web app, signing or unexpected browser chrome | [Trusted Web Activity](references/twa.md) |
 | Android Studio, running on a physical Android phone over USB or collecting Logcat evidence | [Android USB testing](references/android-usb.md) |
