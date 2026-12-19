@@ -59,9 +59,11 @@ Turn critical dependency directions, layer access, module ownership and public A
 
 ## Complexity budget
 
-Define repository-specific limits: function/module size, cyclomatic/cognitive complexity, coupling, nesting depth. Measure changed code and refactor when the budget regresses. Exceptions are documented and temporary.
+Apply the project's documented limits for size, nesting, complexity and coupling. Measure changes and respect enforced thresholds. Keep exceptions documented and temporary. Where limits are absent, assess what changes together and which decisions belong to different owners.
 
-Don't let AI satisfy tests with increasingly tangled code.
+Read the flow from the caller's intent down to the details. Keep related operations close. When `computeEnd()` secretly depends on a field set by `computeStart()`, pass the result explicitly or keep both steps together. Prefer a cohesive operation over several helpers whose order the caller must memorize.
+
+Name an operation for its effects. If `getStatus()` starts a retry, expose that decision. If `save(true)` selects a policy, name the policy where it is chosen. Preserve atomic operations that must both update and return a result.
 
 ## Design it twice
 

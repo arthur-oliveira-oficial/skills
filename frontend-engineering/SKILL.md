@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, action labels, field normalization, business state transitions, partial failures, optimistic updates, unconfirmed submissions, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.13.0"
+  version: "2.14.0"
 ---
 
 # Frontend Engineering
@@ -42,11 +42,12 @@ Identify the mode and read **only** the references it needs:
 | Lost replies, uncertain writes, retries, related edits, stale or partial data | Recovery | [Operation outcomes](references/screen-states.md#operation-outcomes), [failure checks](references/quality-checklist.md#forcing-states) |
 | "Which states are missing?", "is this ready for dev?" | States | [screen-states.md](references/screen-states.md) |
 | Improve existing UI | Redesign | [visual-direction.md](references/visual-direction.md), [ux-laws.md](references/ux-laws.md), [responsive-layout.md](references/responsive-layout.md) |
-| UI bug | Debug | `engineering-gauntlet` debugging if installed, else reproduce → root cause → failing check → fix → re-run; [browser-verification.md](references/browser-verification.md) ([browser-quick.md](references/browser-quick.md) for one component) |
+| UI bug | Debug | Reproduce, isolate the cause, fix and repeat. Use [quick checks](references/browser-quick.md) for local visual issues. For behavior, verify [requests and effects](references/quality-checklist.md#forcing-states) and [browser behavior](references/browser-verification.md). Apply `engineering-gauntlet` debugging when available. |
+| Injected failures, unexpected HTTP errors or duplicate requests | Verify | [Errors, console, network](references/browser-verification.md#errors-console-network) |
 | Slow page, layout shift, heavy bundle | Performance | [react.md](references/react.md) (Performance) or framework equivalent; [browser-verification.md](references/browser-verification.md) (vitals) |
 | Dark mode, motion | Theme/motion | [visual-direction.md](references/visual-direction.md) (Color, Motion); [browser-verification.md](references/browser-verification.md) (Color scheme) |
 | Review a frontend diff or PR | Review | [quality-checklist.md](references/quality-checklist.md) as a scan list, [interface-guidelines.md](references/interface-guidelines.md); findings P0/P1/P2 as in UX audit |
-| Copy/microcopy preserving actor, effect and commitment, trivial style tweak | Trivial | [interface-guidelines.md](references/interface-guidelines.md) (Content) only. Quick check if rendered |
+| Copy/microcopy preserving actor, effect and commitment, trivial style tweak | Trivial | [Content](references/interface-guidelines.md#content-and-accessibility). Check consumers before changing a shared translation. Quick check if rendered |
 | Audit usability, flow, conversion, friction | UX audit | [ux-laws.md](references/ux-laws.md); [browser-verification.md](references/browser-verification.md) when the app can run |
 | Audit accessibility (WCAG, keyboard, screen reader, contrast) | A11y audit | [interface-guidelines.md](references/interface-guidelines.md), [browser-verification.md](references/browser-verification.md) (axe and its blind spots), [quality-checklist.md](references/quality-checklist.md) (Accessibility) |
 | Mobile, tablet, desktop layouts, breakpoints, touch vs. pointer | Responsive | [responsive-layout.md](references/responsive-layout.md) |
@@ -64,7 +65,7 @@ Choose the primary route and read supporting references only for behavior the ta
 2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
 3. Stable controls: a loading button keeps its width and accessible name; selected items keep the same font weight.
 4. For a flow that deletes data, offer undo when the project can safely restore it. Confirm irreversible deletion.
-5. Run the relevant automated checks. Cover changed logic or API behavior where existing tests leave a meaningful gap.
+5. Run the relevant automated checks. For filtered runs confirm the intended cases executed and passed on the right target. A file-level pass alone is inconclusive. Cover changed logic or API behavior where existing tests leave a meaningful gap.
 6. Use the full browser matrix for new screens and substantial flow changes. Check supported themes, keyboard, accessibility, overflow and layout stability as applicable. Verify the named role and state for authenticated flows.
 7. Report with a **States** section and "screenshots: N taken, N looked at".
 
@@ -114,7 +115,7 @@ Set up the selected stack as part of creating the project. For work inside an ex
 - **Pointer targets.** Aim for 44 × 44 CSS px on important touch controls. For a WCAG 2.2 AA audit, measure the clickable area and evaluate the applicable 2.5.8 exceptions. [Target size guidance](references/interface-guidelines.md#mobile-and-touch)
 - **Real states:** loading, empty, error, and success are part of the design, not an afterthought.
 - **Honesty:** do not invent logos, testimonials, metrics, awards, "most popular" badges, or conversion lifts. No dark patterns (false urgency, fabricated scarcity, fake progress, hidden cancellation, pre-checked opt-ins). Prices: when showing a per-month equivalent of an annual plan, also show the total actually billed.
-- **Missing content, links, and data:** do not invent URLs, routes, facts, or content. Use neutral copy and visibly marked placeholders for facts; link to destinations that don't exist yet only as a recorded assumption; list all of them in the report as open items.
+- **Missing content, links, and data.** Use neutral copy or omit unconfirmed facts. In a draft for review, visibly mark any provisional content and report all open items. Keep transactions unavailable when the price, policy or destination is unresolved. Never invent facts or URLs. Resolve or remove provisional content before publication.
 - **Open decisions.** Check existing rules first. Use visible, reversible assumptions for presentation. Ask a focused question when a missing rule affects money, eligibility, permissions, retention, the public contract or an external destination. Continue independent work and keep the dependent behavior pending even after a general “go ahead”. For example, build the checkout form while leaving unresolved totals and charging unavailable. Verify claims with the user or use neutral copy.
 - **Tokens, not literals:** use theme variables and semantic tokens; never replace tokens with hard-coded approximations.
 - **Sensitive data:** never in `localStorage`.
@@ -131,7 +132,7 @@ Set up the selected stack as part of creating the project. For work inside an ex
 
 ## Working with engineering and mobile skills
 
-For consequential writes, distinguish a rejected request from a lost confirmation. Keep the same intent during recovery and require evidence of the stored result before declaring success. If `mobile-engineering` is available, coordinate installed app behavior with it, including native clients, PWAs and TWAs. Verify the web route, installed journey and backend effect separately in one report. If a companion is absent, perform applicable checks directly or state the gap.
+On navigation or account change, invalidate old reads, including queued errors and loading updates. For consequential writes, distinguish a rejected request from a lost confirmation. Keep the same intent during recovery and require evidence of the stored result before declaring success. If `mobile-engineering` is available, coordinate installed app behavior with it, including native clients, PWAs and TWAs. Verify the web route, installed journey and backend effect separately in one report. If a companion is absent, perform applicable checks directly or state the gap.
 
 For changed input transformations, pricing or permission logic, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Check the enforcing backend separately where in scope. A hidden button alone cannot establish authorization.
 

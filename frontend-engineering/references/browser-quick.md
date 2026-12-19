@@ -1,6 +1,6 @@
 # Quick browser pass (small changes)
 
-**Use when** the change is small: one component, a style or copy tweak, no new flow, no new route. If wording changes the actor, effect or commitment, follow [action meaning](interface-guidelines.md#action-meaning-and-field-values) and verify the behavior behind the claim. Anything bigger, a failing command, or a check not listed here: [browser-verification.md](browser-verification.md). Before driving the CLI, load `agent-browser skills get core` once unless its version-matched guide is already in context.
+**Use when** the change is small: one component, a style or copy tweak, no new flow, no new route. If an edit changes navigation, submitted values or the number of effects, use [behavior checks](quality-checklist.md#forcing-states) and the full browser pass. If wording changes the actor, effect or commitment, follow [action meaning](interface-guidelines.md#action-meaning-and-field-values) and verify the behavior behind the claim. Anything bigger, a failing command, or a check not listed here: [browser-verification.md](browser-verification.md). Before driving the CLI, load `agent-browser skills get core` once unless its version-matched guide is already in context.
 
 **Tool.** `agent-browser --version`. Missing but the host has other browser tools (agent-browser MCP tools, a built-in browser): run the same checks with them and name the tool. None: report every check below as NOT VERIFIED.
 

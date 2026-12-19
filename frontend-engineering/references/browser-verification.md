@@ -226,7 +226,11 @@ agent-browser console          # warnings: hydration, key, a11y, deprecations
 agent-browser network requests --status 400-599
 ```
 
-Hydration mismatch warnings (Next.js, shown by `console`), failed requests (4xx/5xx), and duplicate requests are findings.
+Report hydration warnings, uncaught exceptions, unexpected failed requests and unexplained duplicates. For a [forced state](quality-checklist.md#forcing-states) keep evidence for each phase before clearing buffers.
+
+1. Record the normal flow with the same account, data and action. Identify the injection method, HTTP verb, route, exact failure and occurrence to force.
+2. Force only the planned failure in an isolated test. For example, fail the first `GET /recommendations` with 503. Verify the panel offers recovery and the main task still works. Record that response as induced. A 500 on the profile, a second unexpected failure or an uncaught exception remains a finding.
+3. Remove the fault, exercise recovery and rerun the normal path without interception. Check content, focus, requests and side effects. If restoration or the clean run cannot be confirmed, mark that phase `NOT VERIFIED`. A successful retry leaves earlier unexpected findings open.
 
 ## React inspection
 

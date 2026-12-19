@@ -28,7 +28,7 @@ Criteria: level stated; factors listed; gates derived from the level (table in `
 
 Anti-pattern: the same lightweight process for changing a label and for payment logic.
 
-Gate weight scales with the size of the change (see the risk table in `SKILL.md`). Never drop a gate silently; if one cannot run (no tool, no human), report it under **Not verified** or **Decisions needed**.
+Use risk and reach to select checks, including for a one-line change. Use size to plan the work. Report checks that cannot run under **Not verified** or **Decisions needed**.
 
 For critical calculations and policies, review whether the [proof](formal-verification.md) admits intended inputs and covers each required outcome. For concurrent effects, compare modeled atomic steps to actual transaction boundaries. Request a concrete [differential check](property-based-testing.md) when code and model are separate.
 
@@ -80,7 +80,9 @@ Findings map to the contract or risks; unresolved ones are reported. Don't hand 
 
 Compare committed work with `git diff <base>...HEAD`. For local work use the scoped evidence above. Evaluate two independent axes and preserve their rankings.
 
-**Standards** — does the code follow documented conventions (`CONTRIBUTING.md`, `AGENTS.md`, style guides)? Documented violations are definite. Code smells are judgment calls, labeled as such ("possible Feature Envy"). Reference smells: Long Function, Long Parameter List, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Mysterious Name.
+**Standards** — cite the applicable rule when a change violates a documented convention. For a design concern, point to the concrete scenario it makes harder to read, change or test. Check names against effects, responsibilities against reasons to change and duplication against the policy each copy represents. Use the [complexity budget](architecture.md#complexity-budget) for size and cohesion. Keep comments explaining a constraint, safety warning, license or compatibility choice. Flag stale explanations and dead code in scope.
+
+Without a violated requirement, standard or demonstrated consequence, label a preference as a suggestion. Give the smallest useful alternative. A method's length alone does not justify blocking a change.
 
 **Spec** — does it implement what the issue/spec asked for? Missing or partial requirements, scope creep, implementation that looks wrong.
 

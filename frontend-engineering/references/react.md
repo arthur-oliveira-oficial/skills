@@ -99,6 +99,7 @@ Initialize `shadcn/ui` with its CLI for the chosen framework when creating a pro
 - Semantic names, explicit props, small composable primitives, colocated types, predictable state ownership.
 - Prefer composition (children, slots, compound components) over boolean props that multiply variants.
 - Follow [React](https://react.dev/) state ownership. Derive values during render, put user-triggered work in event handlers and reserve [Effects](https://react.dev/learn/synchronizing-with-effects) for external synchronization. Clean up subscriptions and cancel or ignore superseded requests. Check remounts and out-of-order results. Use stable keys to preserve identity during reordering.
+- For a replaceable read, hold A's completion, unmount and remount as B. Deliver A's error while B loads, then repeat with A's success after B resolves. Gate data, error and loading cleanup on current identity. Count active subscriptions during B and after teardown. A callback already queued can survive unsubscription. Keep [durable writes](screen-states.md#operation-outcomes) tied to the original intent.
 - Avoid premature generic systems.
 
 ## Data and loading
@@ -121,7 +122,7 @@ Use `lucide-react` in new projects and follow the established icon strategy in e
 - Large lists: virtualization (`@tanstack/react-virtual` if already present) or `content-visibility: auto`.
 - Batch DOM reads/writes; long tasks in Web Workers.
 - Test with CPU and network throttling (DevTools) and in Safari; whichever you could not run is reported as NOT VERIFIED.
-- Remove dead code, unused imports, placeholders, and `console.log` before finishing.
+- Apply the [code checklist](quality-checklist.md#code) for dead code, debug output and draft content.
 
 ## Responsiveness
 

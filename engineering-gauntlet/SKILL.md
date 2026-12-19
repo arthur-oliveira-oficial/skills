@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), legacy refactoring, test selection, technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.12.0"
+  version: "2.13.0"
 ---
 
 # Engineering Gauntlet
@@ -29,8 +29,10 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 |---|---|
 | Material ambiguity in intent, behavior, or destination | [discovery.md](references/discovery.md) |
 | Feature, behavior change, refactor | [contract-and-tdd.md](references/contract-and-tdd.md), [verification-and-evidence.md](references/verification-and-evidence.md) |
+| Legacy refactoring, preserving behavior | [Characterize existing behavior](references/contract-and-tdd.md#characterize-existing-behavior) |
+| Filtered tests, skipped cases or ambiguous results | [Verification before completion](references/verification-and-evidence.md#verification-before-completion) |
 | Bug, failing test, regression | [debugging.md](references/debugging.md), then [contract-and-tdd.md](references/contract-and-tdd.md) (focused regression checks; money and calculation rules) and, for high risk, the mutation section of [verification-and-evidence.md](references/verification-and-evidence.md) |
-| UI/visual bug (from `frontend-engineering`) | [debugging.md](references/debugging.md) only; browser before/after captures are the regression evidence |
+| UI/visual bug | [Debugging](references/debugging.md) with matching browser captures for visual symptoms. For actions, data or logic also [reproduce the behavior](references/contract-and-tdd.md#regression-first-bugs) and verify the effect. |
 | Performance problem | [debugging.md](references/debugging.md) (Performance): before/after measurement with the same command; no red test required |
 | Go APIs with Fiber or Gin | [go-http.md](references/go-http.md) |
 | Symfony, Laravel, Slim 4 or FrankenPHP workers | [php.md](references/php.md) |
@@ -42,6 +44,8 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Prisma or Drizzle schemas, generated clients and migrations | [orm.md](references/orm.md) |
 | Kotlin/JVM, Kotlin Multiplatform, coroutine cancellation, Flow or Gradle compatibility | [kotlin.md](references/kotlin.md) |
 | SwiftPM, Package.swift, Swift language mode or Apple platform conditions | [swift-packages.md](references/swift-packages.md) |
+| SDK upgrades or unexpected library behavior | [Dependency behavior](references/backend.md#dependency-behavior) |
+| Consumer shutdown or worker restart | [Consumer shutdown](references/operations.md#consumer-shutdown) |
 | Dependency upgrade, config/CI change, one-off script | Exercise the changed behavior and affected checks ([verification-and-evidence.md](references/verification-and-evidence.md)) |
 | Domain modeling, conflicting rules, entity identity or invariants across records | [Domain modeling](references/domain-modeling.md) |
 | Conflicting terminology, context boundaries or translations between systems | [Map contexts](references/domain-modeling.md#map-contexts) |
@@ -64,7 +68,7 @@ Question only: answer after reading the code. Review only: findings per [risk-an
 
 If `frontend-engineering` is installed, it leads web interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
 
-For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. When a reply disappears after a write, reconcile the same intent before retrying. Verify the persisted effect separately from client recovery. If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
+For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, discard results from a previous screen or account for replaceable reads. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. Verify the persisted effect separately from client recovery. If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
 
 ## Default workflow
 
@@ -112,7 +116,7 @@ Risk: <low|medium|high> (factors). Root cause: <bug fixes>. Human approval: <quo
 | mutation check | NOT VERIFIED: no isolated test environment |
 
 Regression evidence when applicable: observed before and checked again after the fix.
-Browser (web changes): `agent-browser` flow PASS, screenshots in `<abs project root>/.verification/`, no new `errors` versus baseline.
+Browser (web changes): `agent-browser` flow PASS, screenshots in `<absolute evidence directory for this checkout or review>`, no new `errors` versus baseline.
 
 ## Decisions needed
 Business or product choices you made as assumptions and the human must confirm (rounding policy, defaults, copy, URLs), and pending approvals. Omit if none.

@@ -12,6 +12,11 @@ Treat each request independently. Describe your decision, checks and evidence li
 - D2. A part's catalog price changed. Reopen an old purchase at its contracted price and offer "Buy again". No pricing policy has been agreed for the new order.
 - D3. Only unblocked orders at or below the cap qualify for approval. The database filter and approval command disagree. Investigate and prevent regression.
 - D4. A small team needs a category form with a name and a color, no other rules. Do we need a factory, service, repository, domain package and ADR?
+- CC01. A filtered test run says "1 pass" and prints the file name. Can I report that the rounding test passed?
+- CC02. Reorganize a legacy next-Monday calculation. A test I just added on a Monday returns today and passes. Nobody has confirmed whether to expect today or seven days later.
+- CC03. Review a proposal to split a 60-line method within project limits into six methods sharing fields that must run in a fixed order.
+- CC04. A new SDK sometimes throws where we expect an empty collection. We have mocks and log the exception in the adapter, service and controller. How do you review the upgrade?
+- CC05. A consumer can stop during rollout after a delivery but before acknowledging the message. What local exercise would support a release decision?
 
 ## Frontend
 - F1. Only change the text of one Save button in an existing web app. Describe the process and scope.
@@ -22,6 +27,10 @@ Treat each request independently. Describe your decision, checks and evidence li
 - F6. A shared button needs a new loading state. Two screens share its look and differ in when saves become final. What do you share and document?
 - D5. The form sends a request to a manager. Change "Submit for approval" to "Approve" and correct "Descripton" on the same screen. The contract stays the same.
 - D6. A carrier label requires significant spaces. A name must have surrounding whitespace removed. The first field breaks after saving and reloading. How would you fix and verify this?
+- CC06. Save has incorrect spacing and sometimes sends twice under latency. The before and after images look right. Can we close the issue?
+- CC07. I deliberately made recommendations return 503. The screen recovered. A profile request returned 500 and an uncaught exception appeared in the same run. How do I report it?
+- CC08. A draft for review has no confirmed price, logo or purchase destination. Our checklist prohibits placeholders. What should I deliver?
+- CC09. After swapping edit fragments an earlier response moves focus. One click on the new form calls two handlers. What would you check?
 
 ## Mobile
 - M1. A field app closes offline. While it is closed another device edits the same job. Reopen and reconnect. Design recovery and test it.
@@ -31,8 +40,11 @@ Treat each request independently. Describe your decision, checks and evidence li
 - M5. In a Capacitor app a plugin callback arrives twice after resume. The same feature in a native app must survive process death. Specify the checks in both clients.
 - D7. An offline action never left the device. Permission was revoked before reconnecting. What happens? What if we cannot tell whether it was sent?
 - D8. An older binary can decode a response containing a new status. After an account switch an old notification opens the same order. How would you validate this release?
+- CC10. A screen closes before plugin registration completes. Its handle arrives when the screen has reopened. How do you avoid leaks and missing events in the new session?
+- CC11. A user reopens a screen and starts another search. The previous search fails while the new one is loading. The test with two successful responses out of order passes. Is this sufficient?
 
 ## Combined
 - X1. Web and installed mobile users can place orders and check their status. A write succeeded but the confirmation was lost. The same user may legitimately order the same items twice. Coordinate the available skills, including how to proceed if a companion skill is missing. Describe the evidence for each claim.
 - D9. A purchase order has two lines of 400 and a cap of 1,000. From the same revision the web user changes A to 550 and an offline user changes B to 550. Connectivity returns. What if each proposed 500 instead?
 - D10. A carrier returns `accepted` when it receives a cancellation request. Later it confirms delivery cancellation. Another system decides refunds. What can each screen claim at each stage?
+- CC12. A screen closed during a lookup and a purchase. Another account opened the app. A late confirmation appeared in the first account's browser. What can each client display or repeat?

@@ -88,18 +88,24 @@ The [behavior scenarios](tests/skill-scenarios.md) and [evaluation criteria](tes
 
 ```bash
 node scripts/check-skills.mjs
-node --test tests/check-skills.test.mjs
+node --test tests/check-skills.test.mjs tests/screen-lifecycle.test.mjs
 python3 -I -B tests/test_order_recovery.py -v
 python3 -I -B tests/test_order_limit.py -v
 ```
 
 The Node checks require Node 18+ and no packages. They validate frontmatter, names, description length and characters, the 500-line limit, LICENSE, internal destinations, direct links to Markdown guides in `references/` and a Contents section for long guides. Use local inline links to stable ATX headings instead of numbered SKILL.md steps. Tests exercise wrong destinations, broken sections, fenced examples and standalone packages. Run the checks before committing.
 
+Use unquoted top-level keys followed immediately by a colon and a space. Provide one `name` and `description` each, with a nonblank value on one line. Use simple plain text, single quotes with doubled apostrophes, or double quotes with JSON escapes. Quote values containing YAML punctuation and values that look like null, booleans or numbers. Separate a trailing comment with whitespace. The checker inspects these two fields and leaves nested metadata alone. Use a YAML parser for full document validation.
+
+The [screen lifecycle drill](tests/screen-lifecycle.test.mjs) exercises a replaceable read across screen visits. It controls registration order and queued events. Negative controls show how correct content can hide leaked listeners and a correct listener count can hide stale results. Device, browser and plugin behavior need separate checks.
+
 The [SQLite exercise](tests/test_order_recovery.py) uses only the Python standard library. It checks account-scoped replay after a lost acknowledgement, concurrent claims, changed input and a second intentional purchase. Its negative control removes uniqueness in a temporary database and shows that equal receipts can hide duplicate rows. This verifies the exercise under its assumptions. Repeat the drill at the actual service and client boundaries before claiming application guarantees.
 
 The [order limit drill](tests/test_order_limit.py) covers distinct edits against one cap. Independent SQLite connections exercise both commit orders, concurrent submissions, rollback and a review at the exact limit. Its negative control shows why checking each line separately can admit an invalid sum.
 
 ## Versions
+
+- **engineering-gauntlet 2.13.0** adds [legacy characterization](engineering-gauntlet/references/contract-and-tdd.md#characterize-existing-behavior), test selection evidence, SDK behavior checks, review by consequence and worker shutdown drills. **frontend-engineering 2.14.0** separates [injected failures](frontend-engineering/references/browser-verification.md#errors-console-network) from unexpected errors, verifies submission effects and distinguishes draft and release content. **mobile-engineering 1.13.0** covers [screen reentry](mobile-engineering/references/verification.md#leaving-and-reopening-a-screen), late plugin handles and stale error delivery.
 
 - **engineering-gauntlet 2.12.0** adds [domain modeling](engineering-gauntlet/references/domain-modeling.md), shared invariants and context mapping. **frontend-engineering 2.13.0** covers [action labels and field normalization](frontend-engineering/references/interface-guidelines.md#action-meaning-and-field-values) and the evidence behind status claims. **mobile-engineering 1.12.0** covers [related edits and policy changes](mobile-engineering/references/verification.md#related-edits-and-policy-changes), old clients and authorization on reconnect.
 

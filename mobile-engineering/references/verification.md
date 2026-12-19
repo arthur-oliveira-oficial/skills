@@ -7,16 +7,28 @@ Choose checks that exercise the changed behavior. Use the app's existing test ha
 | List, detail or navigation | Select a record after scrolling, open its detail, change window size and return via system navigation. | The record keeps its identity. Back reaches the expected destination. The list resumes at the expected position. |
 | Input or async save | Open the keyboard on the last field, enter a long value, submit twice during latency, then simulate a definite transient failure and retry when safe. For uncertain writes use [durable operations](#durable-operations). | The action stays reachable, pending feedback appears, edits survive failure and one intended save completes. |
 | Search and filters | Send two searches and deliver the older response last. Apply a filter with no matches, then clear it. | The newest query owns the results. The empty state has an exit. Clearing restores the appropriate result set. |
+| Screen-owned subscription or read | [Leave and reopen](#leaving-and-reopening-a-screen) with a result already queued. | Only the current screen publishes results. Old resources are released. |
 | A custom control or overlay | Navigate using VoiceOver on iOS or TalkBack on Android. Open, operate and dismiss the overlay. | Label, role and state are spoken. Background controls are unreachable while modal. Focus returns to a meaningful control. |
 | Gesture or compact row actions | For swipe-to-archive, archive another item through an onscreen action. With a screen reader, locate and invoke the action on a third item. Tap near the edges of adjacent controls. | Each path archives the intended item once. The neighboring control stays idle. Focus after removal lands on a meaningful item or the empty state. |
 | Adaptive or expressive layout | Try compact and expanded windows, enlarged text, dark mode and reduced motion as applicable. Scroll to the last action. | Text and controls remain reachable, contrast holds over moving content and the user can finish with motion reduced. |
 | State that must survive interruption | Background and resume. Separately recreate the Android activity or terminate and relaunch when persistence is part of the contract. | Check transient, saved and durable values against their specified lifetimes. Report which interruption was exercised. |
+
+For filtered tests, confirm the intended case ID actually ran on the expected build variant and destination. Report skips separately. If output shows only a successful build or file, inspect the detailed report or rerun without the filter. Leave the case unverified until identified.
 
 For Kotlin, discover the app's variant tasks with `./gradlew :app:tasks --all` (substitute the actual module). For a plain debug variant, use `./gradlew :app:testDebugUnitTest` for local tests and `./gradlew :app:connectedDebugAndroidTest` for instrumentation on intended connected targets. Check reports for executed cases and skips.
 
 For Swift, use the target's Swift Testing or XCTest suite and run the affected UI flow on an eligible destination. See [Xcode builds and tests](xcode.md).
 
 For [React Native testing](https://reactnative.dev/docs/testing-overview), use component tests for user-visible states and callbacks. For [Expo](expo.md), record the SDK, client type, build identity and update runtime when relevant. Report diagnostics, bundling, native compilation and device interaction separately. Use a native build on each affected OS for navigation, system Back, the keyboard, native modules and screen-reader behavior. Report unavailable targets and the checks actually completed.
+
+## Leaving and reopening a screen
+
+Identify who owns the subscription, request and result. A shared service can outlive the screen. Detach that observer without stopping other consumers. Check the actual lifecycle boundary, such as Android Activity recreation with a surviving ViewModel, an Apple view identity change or a reopened [React Native search](react-native.md#build-a-shared-flow).
+
+1. Pause an old read with a controllable fake or barrier. Leave A, reopen as B and start another read, even with the same query. Invalidate A's authority to publish and release its resources. An already queued callback may still arrive.
+2. Fail A while B loads. Neither the error nor A's finalizer may change B's progress. Repeat with A succeeding and failing after B completes. Verify B's own success and failure remain visible. For a capture flow, distinguish cancellation, permission denial and a result for an earlier asset.
+3. Count active registrations, published values and triggered actions separately. For one screen-owned listener expect one during B after setup settles, one action per valid event and zero listeners after final exit. Repeat entry and exit. For asynchronous handles use the [plugin checks](capacitor.md#verify-the-native-boundary).
+4. In an installed PWA, resume a stale tab and check its old result cannot overwrite the current record. Reconcile [durable operations](#durable-operations) independently. Discarding a screen callback never cancels an already submitted write.
 
 ## Durable operations
 

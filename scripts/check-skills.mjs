@@ -23,19 +23,67 @@ function walk(dir) {
   });
 }
 
-function frontmatter(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
-  if (!m) return null;
-  const fields = {};
-  for (const line of m[1].split('\n')) {
-    const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/); // top-level keys only; nested metadata is ignored
-    if (!kv) continue;
-    let v = kv[2].trim();
-    if (/^".*"$/.test(v)) v = JSON.parse(v);
-    else if (/^'.*'$/.test(v)) v = v.slice(1, -1).replace(/''/g, "'");
-    fields[kv[1]] = v;
+// The required fields use the single-line subset documented in README.md.
+function scalar(raw) {
+  if (raw.startsWith('"')) {
+    const quoted = raw.match(/^("(?:[^"\\]|\\.)*")(?:\s+#.*)?$/);
+    if (!quoted) return { error: 'invalid' };
+    try {
+      return { value: JSON.parse(quoted[1]) };
+    } catch (error) {
+      if (error instanceof SyntaxError) return { error: 'invalid' };
+      throw error;
+    }
   }
-  return fields;
+  if (raw.startsWith("'")) {
+    const quoted = raw.match(/^'((?:[^']|'')*)'(?:\s+#.*)?$/);
+    return quoted ? { value: quoted[1].replaceAll("''", "'") } : { error: 'invalid' };
+  }
+  const value = raw.replace(/(?:^|\s)#.*$/, '').trim();
+  if (/^[|>{}\[\]!*&@%,`]|^[-?](?:\s|$)|:(?:\s|$)/.test(value)) return { error: 'unsupported' };
+  // Quote ambiguous values so a YAML reader also sees a string.
+  if (/^(?:~|null|true|false|yes|no|on|off|[-+]?(?:\d+\.?\d*|\.\d+))$/i.test(value)) {
+    return { error: 'unsupported' };
+  }
+  return { value };
+}
+
+function frontmatter(text, file, problems) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) {
+    problems.push(file + ': missing or malformed frontmatter');
+    return { body: text };
+  }
+  const fields = {};
+  let key;
+  for (const line of m[1].split('\n')) {
+    if (/^\s*(#|$)/.test(line)) continue;
+    if (/^\s/.test(line)) {
+      if (key) problems.push(file + ': unsupported ' + key + ' continuation');
+      key = undefined;
+      continue;
+    }
+    const match = line.match(/^([A-Za-z0-9_-]+):(?:\s+(.*))?$/);
+    if (!match) problems.push(file + ': unsupported frontmatter key or separator');
+    key = match?.[1];
+    if (key !== 'name' && key !== 'description') {
+      key = undefined;
+      continue;
+    }
+    if (Object.hasOwn(fields, key)) {
+      problems.push(file + ': duplicate ' + key);
+      continue;
+    }
+    const { value, error } = scalar((match[2] ?? '').trim());
+    fields[key] = value;
+    if (error) problems.push(file + ': ' + error + ' ' + key);
+  }
+  for (const required of ['name', 'description']) {
+    if (!Object.hasOwn(fields, required) || fields[required]?.trim() === '') {
+      problems.push(file + ': missing ' + required);
+    }
+  }
+  return { ...fields, body: text.slice(m[0].length) };
 }
 
 // The bundles use ATX headings and inline Markdown links. Fenced examples
@@ -79,15 +127,13 @@ function checkSkill(dir) {
   const folder = relative(root, dir) || '.';
   const skillMd = join(dir, 'SKILL.md');
   const text = normalise(readFileSync(skillMd, 'utf8'));
-  const fm = frontmatter(text);
-  if (!fm) return [`${folder}/SKILL.md: missing or malformed frontmatter`];
-  const name = fm.name ?? '';
-  const base = dir.split(sep).pop();
-  if (name !== base) problems.push(`${folder}/SKILL.md: name "${name}" does not match folder "${base}"`);
-  if (!/^[a-z0-9-]{1,64}$/.test(name)) problems.push(`${folder}/SKILL.md: name must be 1-64 chars of a-z, 0-9, -`);
-  if (/anthropic|claude/.test(name)) problems.push(`${folder}/SKILL.md: name must not contain "anthropic" or "claude"`);
-  const desc = fm.description ?? '';
-  if (!desc) problems.push(`${folder}/SKILL.md: missing description`);
+  const { name, description: desc = '', body } = frontmatter(text, folder + '/SKILL.md', problems);
+  if (name?.trim()) {
+    const base = basename(dir);
+    if (name !== base) problems.push(folder + '/SKILL.md: name "' + name + '" does not match folder "' + base + '"');
+    if (!/^[a-z0-9-]{1,64}$/.test(name)) problems.push(folder + '/SKILL.md: name must be 1-64 chars of a-z, 0-9, -');
+    if (/anthropic|claude/.test(name)) problems.push(folder + '/SKILL.md: name must not contain "anthropic" or "claude"');
+  }
   if (desc.length > DESCRIPTION_LIMIT) problems.push(`${folder}/SKILL.md: description is ${desc.length} chars (limit ${DESCRIPTION_LIMIT})`);
   if (/[<>]/.test(desc)) problems.push(`${folder}/SKILL.md: description must not contain < or >`);
   const lines = text.replace(/\n$/, '').split('\n').length;
@@ -95,7 +141,10 @@ function checkSkill(dir) {
   if (!existsSync(join(dir, 'LICENSE'))) problems.push(`${folder}: missing LICENSE`);
 
   const files = walk(dir).filter((f) => f.endsWith('.md'));
-  const docs = new Map(files.map(file => [file, markdown(normalise(readFileSync(file, 'utf8')))]));
+  const docs = new Map(files.map(file => {
+    const content = file === skillMd ? body : normalise(readFileSync(file, 'utf8'));
+    return [file, markdown(content)];
+  }));
   const direct = new Set();
   const reachable = new Set([skillMd]);
   const queue = [skillMd];

@@ -1,9 +1,9 @@
 ---
 name: mobile-engineering
-description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, Capacitor, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, platform behavior, offline sync, policy changes, conflict recovery, legacy client compatibility, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
+description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, Capacitor, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, platform behavior, offline sync, listener cleanup, late callbacks, policy changes, conflict recovery, legacy client compatibility, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.12.0"
+  version: "1.13.0"
 ---
 
 # Mobile engineering
@@ -15,7 +15,7 @@ Start with the user's task and its entry and exit points. For example, a person 
 3. Plan the states that change the user's next action. On a search screen, for example, distinguish the first visit, an empty result, a refresh of visible data and a failed request. Specify what a dismissal, retry or Back does to entered data.
 4. Verify the affected journey through the app's normal entry point. Name the platform, configuration and result for each check. Distinguish a preview, a build, an automated interaction and an on-device observation in the report.
 
-For durable changes, track the same operation across retries and restarts. After a lost reply, reconcile status before a new attempt. Isolate accounts. A queued action that provably never left the device needs current permission and a check of the affected business rules before dispatch. When rules for money, permissions, conflicts or retention are missing, continue independent work and leave consequential choices pending. Preparation, remote builds, uploads, review submission and release have distinct effects. Act within the authorized target and scope.
+Bind replaceable reads to the current screen and request. Closing a screen can end its observation while a purchase continues. For durable changes, track the same operation across retries and restarts. After a lost reply, reconcile status before a new attempt. Isolate accounts. A queued action that provably never left the device needs current permission and a check of the affected business rules before dispatch. When rules for money, permissions, conflicts or retention are missing, continue independent work and leave consequential choices pending. Preparation, remote builds, uploads, review submission and release have distinct effects. Act within the authorized target and scope.
 
 For changed calculations, payments, offline queues or concurrent sync, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Include retries, process restarts and duplicate delivery where relevant. Keep device checks. If unavailable, exercise boundary cases and replay failures directly and state any unverified guarantees.
 
@@ -27,6 +27,7 @@ For branded mobile UI, a visual redesign, or a public-facing page delivered as a
 
 | When working on | Read |
 | --- | --- |
+| Late callbacks, overlapping reads or subscriptions across navigation | [Leaving and reopening a screen](references/verification.md#leaving-and-reopening-a-screen) |
 | Offline writes, ambiguous replies, account changes or conflicting edits | [Durable operations](references/verification.md#durable-operations) |
 | Related edits, permissions or prices changing while offline | [Related edits and policy changes](references/verification.md#related-edits-and-policy-changes) |
 | Unfamiliar states or old notifications after account changes | [Release compatibility](references/verification.md#release-compatibility) |

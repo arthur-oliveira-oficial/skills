@@ -9,21 +9,24 @@ import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const checker = join(repo, 'scripts/check-skills.mjs');
 
-function fixture(t, skill = 'frontend-engineering') {
+function fixture(t, skill = 'frontend-engineering', ...others) {
   const dir = mkdtempSync(join(tmpdir(), 'skills-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  cpSync(join(repo, skill), join(dir, skill), { recursive: true });
+  for (const name of [skill, ...others]) cpSync(join(repo, name), join(dir, name), { recursive: true });
   return {
-    edit(path, from, to) {
-      const file = join(dir, skill, path);
+    edit(path, from, to, name = skill) {
+      const file = join(dir, name, path);
       const body = readFileSync(file, 'utf8');
       assert.ok(body.includes(from), 'Missing test input in ' + path);
       writeFileSync(file, body.replace(from, to));
     },
     check(status, expected) {
-      const run = spawnSync(process.execPath, [checker, dir], { encoding: 'utf8' });
+      const run = spawnSync(process.execPath, [checker, dir], { encoding: 'utf8', timeout: 15000 });
+      assert.ifError(run.error);
+      assert.equal(run.signal, null);
       assert.equal(run.status, status, run.stdout + run.stderr);
       assert.match(run.stdout, expected);
+      return run.stdout;
     }
   };
 }
@@ -31,6 +34,76 @@ function fixture(t, skill = 'frontend-engineering') {
 for (const skill of ['engineering-gauntlet', 'frontend-engineering', 'mobile-engineering']) {
   test(skill + ' works as a standalone package', t => fixture(t, skill).check(0, /ok: 1 skill/));
 }
+
+const description = readFileSync(join(repo, 'frontend-engineering', 'SKILL.md'), 'utf8')
+  .match(/^description: .*$/m)[0];
+
+for (const value of ['Café # note', '"Café \\"mobile\\" #1" # note', "'L''écran #1'", '"#"', 'build#1', '"null"', '"true"']) {
+  test('accepts a description with ' + value, t => {
+    const f = fixture(t);
+    f.edit('SKILL.md', description, 'description: ' + value);
+    f.check(0, /ok: 1 skill/);
+  });
+}
+
+for (const [value, reason] of [
+  ['"unfinished', 'invalid'], ["'unfinished", 'invalid'], ["'a'b'", 'invalid'],
+  ['"valid" extra', 'invalid'], ['"" # note', 'missing'], ['# note', 'missing'],
+  ["'  '", 'missing'], ['"\\t"', 'missing'], ['|\n  wrapped', 'unsupported'],
+  ['first\n  continuation', 'unsupported'], ['[one, two]', 'unsupported'],
+  ['- item', 'unsupported'], ['? key', 'unsupported'], ['@reserved', 'unsupported'],
+  ['null # empty', 'unsupported'], ['~', 'unsupported'], ['true', 'unsupported'], ['42', 'unsupported'],
+  ['first\ndescription: second', 'duplicate']
+]) {
+  test('reports ' + reason + ' description for ' + JSON.stringify(value), t => {
+    const f = fixture(t);
+    f.edit('SKILL.md', description, 'description: ' + value);
+    f.check(1, new RegExp('frontend-engineering/SKILL.md: ' + reason + ' description'));
+  });
+}
+
+for (const key of ['description ', '"name"', "'description'"]) {
+  test('rejects unsupported key spelling ' + JSON.stringify(key), t => {
+    const f = fixture(t);
+    f.edit('SKILL.md', description, description + '\n' + key + ': second');
+    f.check(1, /SKILL.md: unsupported frontmatter key/);
+  });
+}
+
+test('metadata and comments cannot add Markdown links or override required fields', t => {
+  const f = fixture(t);
+  f.edit('SKILL.md', 'metadata:', "metadata:\n  name: nested\n  description: '[ignore](no-file.md)'");
+  f.edit('SKILL.md', description, 'description: sample # [ignore](no-file.md)');
+  f.check(0, /ok: 1 skill/);
+});
+
+test('a frontmatter link cannot replace a direct guide in the body', t => {
+  const f = fixture(t, 'engineering-gauntlet');
+  const link = '[architecture.md](references/architecture.md)';
+  f.edit('SKILL.md', link, 'Architecture');
+  f.edit('SKILL.md', 'license: MIT', 'license: MIT # ' + link);
+  f.check(1, /missing direct link: references\/architecture.md/);
+});
+
+test('reports a repeated name even if the last value matches', t => {
+  const f = fixture(t);
+  f.edit('SKILL.md', 'name: ', 'name: first\nname: ');
+  f.check(1, /SKILL.md: duplicate name/);
+});
+
+test('preserves quoted # and checks the decoded value without its comment', t => {
+  const f = fixture(t);
+  f.edit('SKILL.md', description, 'description: "Café # \\u003c" # note');
+  f.check(1, /description must not contain/);
+});
+
+test('reports invalid escapes and independent problems in other packages', t => {
+  const f = fixture(t, 'frontend-engineering', 'mobile-engineering');
+  f.edit('SKILL.md', description, 'description: "bad\\q"');
+  f.edit('SKILL.md', 'references/pwa.md', 'references/absent.md', 'mobile-engineering');
+  const report = f.check(1, /frontend-engineering\/SKILL.md: invalid description/);
+  assert.match(report, /mobile-engineering\/SKILL.md: broken link: references\/absent.md/);
+});
 
 test('a missing guide fails', t => {
   const f = fixture(t, 'mobile-engineering');
@@ -93,6 +166,12 @@ test('malformed escapes identify the source instead of crashing', t => {
 // Keep these separate from the general Markdown checker. An existing guide
 // may have valid headings and still answer the wrong question.
 const routes = [
+  ['engineering-gauntlet', 'Legacy refactoring', 'contract-and-tdd.md#characterize-existing-behavior'],
+  ['engineering-gauntlet', 'SDK upgrades', 'backend.md#dependency-behavior'],
+  ['engineering-gauntlet', 'Consumer shutdown', 'operations.md#consumer-shutdown'],
+  ['frontend-engineering', 'UI bug', 'quality-checklist.md#forcing-states'],
+  ['frontend-engineering', 'Injected failures', 'browser-verification.md#errors-console-network'],
+  ['mobile-engineering', 'Late callbacks', 'verification.md#leaving-and-reopening-a-screen'],
   ['engineering-gauntlet', 'Domain modeling', 'domain-modeling.md'],
   ['engineering-gauntlet', 'Conflicting terminology', 'domain-modeling.md#map-contexts'],
   ['frontend-engineering', 'Action labels', 'interface-guidelines.md#action-meaning-and-field-values'],

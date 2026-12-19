@@ -38,6 +38,8 @@ Run for substantial implementations. For local styling or copy, use the [quick p
 ## Forcing states
 
 Items above without a command are judgment items: say how you checked them (code read, fixture data) or mark them `NOT VERIFIED`. To force states in the browser (undo afterwards with `network unroute`, `set offline off`, and a reload, or force them in a separate `--session`):
+- Record a clean control, the exact injected failure and an unmodified recovery run using the [network checks](browser-verification.md#errors-console-network). Distinguish a successful empty result from an unavailable source or an [uncertain operation](screen-states.md#operation-outcomes).
+- For a repeated action, introduce controlled latency. Try one activation, rapid repeats and keyboard submission. Count handlers, requests and persisted effects separately before and after the fix. Screenshots can show spacing while missing a duplicate write.
 - Network failure: `agent-browser network route "<api-url>" --abort`. Offline: `agent-browser set offline on`. Fail the optional source alone and verify primary actions still work.
 - For writes in a disposable fixture, compare rejection before persistence with a test server or proxy dropping the response after persistence. Reload and open another tab, recover the original intent and count stored effects. For repeatable purchases, additionally place a deliberate second identical test order. Expect zero, one and two orders at the respective stages. A browser abort or stub alone cannot prove the server committed. Report untested persistence separately.
 - For a shared limit, have two clients edit different items from one revision. With two items of 400 and cap 1,000, setting each to 550 must never persist 1,100. Try both arrival orders. Verify the losing draft, actual committed total, updated views and an allowed resolution exactly at 1,000 with two items of 500.
@@ -73,13 +75,13 @@ Items above without a command are judgment items: say how you checked them (code
 - [ ] Browser pass run with `agent-browser` or the host's browser tools (`browser-quick.md` for small changes, otherwise the standard pass in `browser-verification.md`) (or each skipped check declared `NOT VERIFIED` with the reason).
 - [ ] Screenshots: the report states "screenshots: N taken, N looked at" and the two numbers match; a screenshot you did not look at is not evidence, so do not take it. Saved per required size with absolute paths, and confirmed to exist; older captures of the changed area retaken or listed as stale; video for multi-step flows (or "not recorded" with the reason).
 - [ ] Browser session closed and any server you started stopped.
-- [ ] `errors` empty; no hydration or failed-request warnings in `console`.
+- [ ] No uncaught exceptions or hydration warnings. Report unexpected failed requests and duplicates in every phase. Account for the induced response separately and verify a clean rerun.
 - [ ] `a11y` shows no new serious/critical violations (no baseline: absolute results, "baseline: not captured").
 - [ ] `vitals` CLS ≤ 0.1 and not worse than baseline on changed routes.
 
 ## Code
 
 - [ ] `"use client"` only where needed (Next.js).
-- [ ] No dead code, unused imports, placeholders, or `console.log`.
+- [ ] Remove dead code, unused imports and debug output. Label and list provisional content in review drafts. No unresolved placeholders in release content.
 - [ ] No unjustified new dependencies.
 - [ ] Lint, typecheck, tests, and build run — results reported with the exact command. Anything not run is declared.

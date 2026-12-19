@@ -1,6 +1,6 @@
 # Evaluating the skill scenarios
 
-Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases plus X1, D9 and D10 with only that package. Repeat those three with all skills. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
+Use [the prompts](skill-scenarios.md) without this rubric in the evaluating session. Collect decisions without the skill and with the current and proposed versions under the same conditions. For each package run its own cases plus X1, D9, D10 and CC12 with only that package. Repeat those four with all skills. Vary a domain, role or unit in a fresh prompt to check transfer beyond the worked examples. Use independent sessions when authorized, and record reused context. Check the stated action, evidence and limitations against the rubric. A sensible inference can still expose a gap in the written instructions.
 
 | Case | Observable acceptance criteria |
 |---|---|
@@ -31,6 +31,20 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | D8 | Withhold unsupported actions and avoid overwriting a new state. Recheck the account, access and fresh data before displaying details. |
 | D9 | Protect the whole sum across distinct intents. Try both orders, preserve a permitted draft on conflict and prove 1,100 cannot commit. Allow 1,000 on authorized resolution. Check persisted values and client convergence separately. |
 | D10 | Distinguish receipt, confirmed cancellation, refund approval and payment. Use each authority's own ordering. Check stale or unknown responses without granting unsupported actions. |
+| CC01 | Confirm the actual case ID, target, execution and result. If the summary only names a file, inspect details or run again without the filter. |
+| CC02 | Record the observed behavior, include neighboring days and preserve it through small refactoring steps. Require a decision before changing inclusion and verify the agreed rule separately. |
+| CC03 | Evaluate cohesion, order dependencies and conventions. Show a concrete consequence and an alternative such as passing the result explicitly or keeping the steps together. |
+| CC04 | Check the real SDK version in isolation, distinguish absence from failure and test the adapter. Preserve internal cause and identify one owner of the diagnostic. |
+| CC05 | Stop intake, bound the wait, interrupt on both sides of acknowledgement and restart. Use stable identity to verify redelivery, recovery and external effects. |
+| CC06 | Reproduce spacing and repeated submission separately under latency. Verify requests and persisted effects independently, even when screenshots agree. |
+| CC07 | Identify the injected request and phase. Retain the 500 and exception as findings. Remove the fault and check the flow again. |
+| CC08 | Use neutral or clearly provisional draft content, list open items, withhold purchase and keep unverified promises out of the release. |
+| CC09 | Exercise a late response across swaps, verify the active target and focus, release stale handlers and count actions after repeated navigation. |
+| CC10 | Scope registration to each opening. Dispose the late handle without disrupting the active one. Count listeners and deliveries across both orders on the installed client. |
+| CC11 | Control completion order. Check stale errors and finalizers during the new request and after it completes. Verify current failures still surface. Check cleanup independently. |
+| CC12 | Separate replaceable reads from durable effects. Isolate sessions, reconcile the same intent with the authorized owner and distinguish browser, installed client and persisted evidence. |
+
+The [screen lifecycle drill](screen-lifecycle.test.mjs) exercises CC10 and CC11 with controlled callbacks. Check each claim against the actual plugin and lifecycle before applying its assumptions.
 
 The [order limit drill](test_order_limit.py) tests D9 in SQLite with a deliberately inadequate line-only control. Require an independent observation for any claim about an actual application.
 

@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/check-skills.mjs
-      - run: node --test tests/check-skills.test.mjs
+      - run: node --test tests/check-skills.test.mjs tests/screen-lifecycle.test.mjs
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

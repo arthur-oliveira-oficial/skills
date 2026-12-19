@@ -4,6 +4,7 @@
 - Contract before code
 - Executable examples (Given/When/Then)
 - Invariants
+- Characterize existing behavior
 - Red → Green → Refactor
 - Small slices
 - Regression first (bugs)
@@ -47,15 +48,23 @@ Separate input preconditions, invariants that must hold at each committed change
 
 Each invariant has a **verification method** (property test, database constraint, concurrency test, runtime assertion). Test retries of one intent separately from [distinct edits affecting a shared limit](domain-modeling.md#protect-the-invariant). Before coding, give each rule a valid witness, a forbidden outcome and its scope. Use [generated inputs](property-based-testing.md) for broad domains and [formal verification](formal-verification.md) for critical symbolic or temporal properties.
 
+## Characterize existing behavior
+
+For a structural change, capture what callers observe today through the public interface. Control time and external inputs. Include a representative success, failure and relevant side effects. A passing first run establishes a baseline. Confirm the intended cases ran using the [test report](verification-and-evidence.md#verification-before-completion).
+
+Derive the boundary from the actual rule. Exercise the closest valid input before it, the boundary itself and the closest valid input after it. For dates, use the relevant calendar and time zone. If inclusion of today is disputed, record the actual dates and ask for the policy before changing behavior. Keep these examples even with generated tests.
+
+Move one responsibility or input type at a time. Compare the same observations after each move. Revisit [extractions that hide call order](architecture.md#complexity-budget). Keep any authorized behavior change separate and demonstrate its failing case first.
+
 ## Red → Green → Refactor
 
 1. **Red:** write a minimal test for one behavior. **Run it** and confirm it fails **for the expected reason** (not an import or syntax error).
 2. **Green:** write the smallest code that makes it pass. Run again.
 3. **Refactor:** clean up without adding behavior, keeping everything green.
 
-Good tests: one behavior each; descriptive name; use real code; mocks only at unavoidable boundaries (network, clock, randomness, external services); verify through the same interface callers use. Tests that spawn processes or servers set a timeout and a non-default port from the first red run.
+Name the behavior. Arrange independent inputs, act through the caller's interface and assert observable results. Several assertions can describe one outcome. Keep tests fast, repeatable and self-checking. Use real code and restrict mocks to unavoidable boundaries. Set a timeout for subprocesses and servers, and a non-default port for servers from the first run.
 
-A test that passes on the first run hasn't proven it detects the missing behavior. Investigate. This includes tests added **after** the code is green (to pin a policy or close a review gap), or guard tests expected to pass on the unfixed code: show each one failing against a plausible wrong implementation (a targeted mutant) before counting it as evidence.
+When a new guard passes immediately, distinguish recording observed behavior from proving an agreed rule. Before counting such a test as evidence that it detects a violation, show it failing on the previous defect or a plausible [isolated mutation](verification-and-evidence.md#mutation-testing). Keep critical negative controls even when characterization tests pass.
 
 **Discriminating tests for calculations.** For arithmetic, rounding, dates, and boundaries, list the plausible wrong implementations (floor vs. round vs. ceil, half-up vs. half-even, rounding per line item vs. once on the total, `<` vs. `<=`, inclusive vs. exclusive ranges, time zones) and pick inputs where each one gives a different result from the chosen rule. A test that passes for two different rules does not pin the behavior.
 
@@ -82,8 +91,8 @@ Keep the original red run. If a repeat is needed, reproduce the pre-fix behavior
 | Excuse | Reality |
 |---|---|
 | "Too simple to test" | Simple code breaks; the test takes seconds. |
-| "I'll test after" | A test written afterward passes immediately and never proves it catches the bug. It confirms what the code does, not what it should do. |
-| "I already tested manually" | Manual testing is ad hoc, unrepeatable, and skips cases. |
+| "I'll test after" | Keep the failing run for a change. For a late regression test, replay the defect in isolation and confirm the relevant assertion fails. |
+| "I already tested manually" | Record the steps, environment, inputs and observed outcome. Repeatable browser or device checks can verify a user journey. Cover changed logic separately where needed. |
 | "Deleting working code is wasteful" | The time is already spent; keeping untrusted code costs more. |
 | "I need to explore first" | Fine — but throw away the exploration and restart with a test. |
 | "It's hard to test" | A sign of a bad interface. Improve the design. |

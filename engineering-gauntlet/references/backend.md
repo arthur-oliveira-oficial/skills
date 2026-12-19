@@ -3,6 +3,7 @@
 ## Contents
 - API design
 - Errors
+- Dependency behavior
 - Validation and boundaries
 - Data and migrations
 - Idempotency and concurrency
@@ -26,7 +27,13 @@
 - One structured format; for HTTP prefer **RFC 9457 (Problem Details)**: `type`, `title`, `status`, `detail`, `instance` + a stable machine-readable code.
 - Messages useful to the client, with no stack traces, SQL, or internal details.
 - Classify errors by the API contract. Correct rejected input. For transient failures including rate limits, retry only replay-safe requests within a bounded deadline, honoring `Retry-After`. An interrupted write can have an unknown outcome.
-- Don't swallow exceptions; log with context and rethrow or handle.
+- Preserve the cause internally when adding context or translating errors. Choose the layer that owns the failure to log it once with safe correlation data. Check for duplicate reports across adapter, service and controller.
+
+## Dependency behavior
+
+When a decision relies on a library's behavior, write a focused learning test against the installed version in an isolated environment. On upgrade, repeat with the candidate version and compare. Exercise the public adapter too, including the actual router, middleware or driver when those change the result.
+
+Check a successful read, a legitimate empty result and relevant failures. Translate an exception to an empty collection only when the contract makes them equivalent. Keep cancellation, refusal, transient failure and uncertain writes distinct. Verify what the caller sees and what gets logged. Align any test double with the observed contract. Report the integration as unverified if only the double ran.
 
 ## Validation and boundaries
 
