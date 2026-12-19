@@ -1,6 +1,6 @@
 # Quality checklist
 
-Run before declaring any implementation work done. If several answers are "no", iterate before finishing. Mark items that cannot apply (e.g. hydration or 1000+ items on a static page) as N/A instead of skipping them silently. For audits, use the sections as a scan list, not as a gate.
+Run for substantial implementations. For local styling or copy, use the [quick pass](browser-quick.md) and the affected checks only. If several answers are "no", iterate before finishing. Mark items that cannot apply (e.g. hydration or 1000+ items on a static page) as N/A instead of skipping them silently. For audits, use the sections as a scan list, not as a gate.
 
 ## Design
 
@@ -38,7 +38,8 @@ Run before declaring any implementation work done. If several answers are "no", 
 ## Forcing states
 
 Items above without a command are judgment items: say how you checked them (code read, fixture data) or mark them `NOT VERIFIED`. To force states in the browser (undo afterwards with `network unroute`, `set offline off`, and a reload, or force them in a separate `--session`):
-- Network failure: `agent-browser network route "<api-url>" --abort`; offline: `agent-browser set offline on`.
+- Network failure: `agent-browser network route "<api-url>" --abort`. Offline: `agent-browser set offline on`. Fail the optional source alone and verify primary actions still work.
+- For writes in a disposable fixture, compare rejection before persistence with a test server or proxy dropping the response after persistence. Reload and open another tab, recover the original intent and count stored effects. For repeatable purchases, additionally place a deliberate second identical test order. Expect zero, one and two orders at the respective stages. A browser abort or stub alone cannot prove the server committed. Report untested persistence separately.
 - Empty/long/1000+ data: a fixture, mock, or the app's seed; never edit production data.
 - No backend or endpoint exists: implement loading and error, no success screen; the 2xx branch follows a redirect if present, else shows one neutral status line, and is listed as `NOT VERIFIED`.
 

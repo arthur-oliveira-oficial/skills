@@ -47,6 +47,8 @@ For complex work, summarize the intended outcome and any material assumptions wh
 
 ## Approaches
 
+For a [structural decision](architecture-decisions.md), translate the business goal into explicit and implied capabilities. Break down “never lose orders at peak” into throughput, durability and recovery under interruption. Identify the few qualities that distinguish the options and keep mandatory constraints separate. Use evidence from the project and flag missing targets. Ask only when the answer could change the outcome.
+
 Two or three genuinely different approaches, each with trade-offs (complexity, risk, cost, reversibility, fit with the existing code), and one recommendation with the reason. Not a menu that steers toward a predetermined answer.
 
 ## Design doc

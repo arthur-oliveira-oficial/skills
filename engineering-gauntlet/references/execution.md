@@ -19,7 +19,8 @@ Use the current session for tightly coupled work and ordinary low-risk changes. 
 
 1. Use a feature branch by default for commits. Follow an explicitly requested destination branch when permitted. Isolate concurrent writers in separate worktrees. Coordinate shared files through the integrating session.
 2. Record the starting revision and relevant pre-existing changes. Establish a focused baseline and widen it when the change crosses shared contracts or the release requires it.
-3. Read the relevant plan and spec. Resolve material conflicts early and continue independent work.
+3. For a shared ledger resolve `git rev-parse --path-format=absolute --git-common-dir` in the target checkout. Outside Git or without a writable common directory use the host scratch directory and retain its absolute path.
+4. Read the relevant plan and spec. Resolve material conflicts early and continue independent work.
 
 ## Ledger
 

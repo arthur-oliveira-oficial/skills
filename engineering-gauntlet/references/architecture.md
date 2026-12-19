@@ -26,7 +26,7 @@ When designing: reduce the number of methods, simplify parameters, hide more com
 - **Interface:** everything a caller must know to use it correctly — types, invariants, call ordering, error modes, configuration, performance. Not just the signature.
 - **Seam:** where the interface lives. Where to place it is a separate decision from what sits behind it.
 - **Adapter:** a concrete implementation that fills a role at a seam.
-- **One adapter = hypothetical seam; two adapters = real seam.** Don't create a seam unless something actually varies across it.
+- A single changing SDK can justify one narrow adapter that translates provider types and failures. Require a real source of change before generalizing.
 
 ## Testability
 
@@ -37,7 +37,11 @@ When designing: reduce the number of methods, simplify parameters, hide more com
 
 ## Executable boundaries
 
-An architecture diagram that CI doesn't validate is decoration. Turn dependency direction, layers, module ownership, and public APIs into checks:
+Map the actor and action or walk the workflow. Assign each step, write and invariant to a logical owner before choosing packages or deployments. Avoid one manager per database entity. Check whether changes typically travel together in history, whether each module has a coherent purpose, and which incoming and outgoing dependencies cross the boundary.
+
+Look for **connascence** where parts must agree on names, units, identity, timing or call order. Consider strength, distance and number of dependents. A shared sequence across services needs a protocol and failure tests. Prefer keeping strong dependencies close. Revisit boundaries when many calls merely forward data or a single change repeatedly breaks distant modules.
+
+Turn critical dependency directions, layer access, module ownership and public APIs into checks:
 
 | Ecosystem | Tools |
 |---|---|
@@ -59,11 +63,11 @@ Don't let AI satisfy tests with increasingly tangled code.
 
 ## Design it twice
 
-For important interfaces, sketch 2–3 radically different designs and compare them on depth, locality, and seam placement before choosing. Parallel subagents work well for this.
+For important interfaces compare realistic alternatives on depth, locality, stability and failure containment. For changes across deployments or owners use [architecture decisions](architecture-decisions.md).
 
 ## When to create an abstraction
 
-- Don't create helpers/utilities/abstractions for one-time operations.
+- Keep a one-off operation local unless a boundary isolates an observed risk or change.
 - Don't design for hypothetical future requirements; the right complexity is the minimum for the current task.
 - Prefer extending existing repository patterns over inventing new architecture. When proposing a new abstraction, explain why existing ones are insufficient.
-- Rule of three: duplication becomes an abstraction when the third real case appears and the variation is clear.
+- A third occurrence prompts a review. Share what changes together and has a stable contract. Similar screens can share a control while keeping independent confirmation policies.

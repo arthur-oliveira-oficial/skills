@@ -11,7 +11,7 @@ For a `src/` layout, check where the imported module comes from. Exercise the in
 ## Async work and cleanup
 
 - At an application boundary use [asyncio.run](https://docs.python.org/3/library/asyncio-runner.html) when the program owns the event loop. In an async framework await the coroutine inside the existing loop.
-- On Python 3.11+ use [TaskGroup](https://docs.python.org/3/library/asyncio-task.html) for sibling tasks that should fail together. Define whether partial results are acceptable first. Release resources in context managers or finally blocks. Propagate cancellation after cleanup. Use deadlines around the operation they bound and keep blocking I/O off the loop.
+- On Python 3.11+ use [TaskGroup](https://docs.python.org/3/library/asyncio-task.html) for sibling tasks that should fail together. Decide which responses are required. For example, if recommendations are optional, isolate their expected failure and verify that the order list remains usable while the client can retry recommendations independently. Release resources in context managers or finally blocks. Propagate cancellation after cleanup. Use deadlines around the operation they bound and keep blocking I/O off the loop.
 - For cancellation tests, synchronize with an event before cancelling the task. Check that cleanup ran, cancellation reached the caller and no pending work leaked. Avoid timing-dependent sleeps.
 
 ## Evidence

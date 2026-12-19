@@ -4,6 +4,8 @@ Use this route for a signed iOS app, including a React Native iOS target. A web 
 
 For build failures and scheme selection start with [Xcode builds and tests](xcode.md). For a device management solution displaying assigned apps, also check [Managed App Distribution](managed-app-distribution.md).
 
+For local preparation stop at the requested artifact and local checks. Upload, beta assignment, review submission and release require authorization for the corresponding effect. Verify [installed client compatibility](verification.md#release-compatibility) before recommending rollout.
+
 ## Run on iPhone and archive
 
 1. Open the project's workspace when it uses CocoaPods, otherwise its Xcode project or established workspace. Select the app scheme. Connect and unlock the iPhone, trust the Mac and enable Developer Mode on the device when prompted. In Xcode add the development account and check the target's **Signing & Capabilities**, team, bundle ID and provisioning. Select the physical iPhone as the run destination and use **Product → Run**. Reproduce the main journey on device. A personal team can be sufficient for development on your own devices. Store distribution requires appropriate program membership and account access. [Run on physical devices](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)

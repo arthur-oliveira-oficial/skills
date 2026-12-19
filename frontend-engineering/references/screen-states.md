@@ -9,6 +9,7 @@ A screen is not designed until every state it can be in is designed; the happy p
 - Activity
 - People
 - Interaction
+- Operation outcomes
 - Rules for every state
 - Making states reviewable in code
 
@@ -20,7 +21,7 @@ Walk every group and mark each item one of three ways:
 - **doesn't apply**, with the reason ("single-user app: no someone-else states");
 - **open question**, listed under the report's open items.
 
-Write the list before coding. When a human is reachable and the screen is new, has more than one kind of user, or shows shared or live data, show the list with the scope before building (it counts toward the SKILL.md question budget). Either way, the final report carries it as a **States** section: one line per group (Data, System, Activity, People) naming the states that apply, those that don't with the reason, and the open ones, and which were checked in the browser. Example: `System — applies: first load, couldn't load, offline, deleted in another tab; doesn't apply: changed by someone else (single user); open: none; checked: all but offline (NOT VERIFIED)`. The examples use an invented bakery's orders screen.
+Write the list before coding. For a complex shared or live screen, surface material open decisions with the scope and continue independent work. Either way, the final report carries it as a **States** section: one line per group (Data, System, Activity, People, Interaction). For Interaction, reference the component matrix and summarize any layout or content change. For each group, report the states that apply, those that don't with the reason, and the open ones, and which were checked in the browser. Example: `System — applies: first load, couldn't load, offline, deleted in another tab; doesn't apply: changed by someone else (single user); open: none; checked: all but offline (NOT VERIFIED)`. The examples use an invented bakery's orders screen.
 
 ## Data
 
@@ -44,6 +45,8 @@ Write the list before coding. When a human is reachable and the screen is new, h
 | Couldn't load | Any fetch | "Couldn't load today's orders." + Try again |
 | Offline | Online apps | Keep the last data, "Offline since 10:31", queue or block actions |
 | Partly failed | Several sources or items | 13 orders loaded, 1 failed inline with Retry |
+| Optional service unavailable | Independent data sources | Keep orders usable and retry only recommendations. If a required total is missing, block confirmation and explain why. |
+| Unconfirmed write | Reply missing after submission | “We can’t confirm your order yet.” Check status for this operation. |
 | Slow | Operations that can take seconds | After ~2 s: "Still working…", never a frozen screen |
 | Changed while viewing | Shared or live data | "This order changed. Review again." |
 | Already done by someone else | More than one person acts on the same thing | "Ana already marked this ready at 9:12" (the server's 409/412 answer, not a generic error) |
@@ -70,6 +73,14 @@ Write the list before coding. When a human is reachable and the screen is new, h
 ## Interaction
 
 Normal · hover · pressed · focus (keyboard) · disabled · loading · selected, per interactive piece. They come from the component's states matrix (`apply-design-md.md`), not redrawn per screen. On the screen, only handle the ones that change layout or content: a loading button, a selected row that opens details.
+
+## Operation outcomes
+
+For each critical action identify the authoritative owner, local draft or optimistic copy, invalidation signal and evidence that permits success. Distinguish accepted but pending work, confirmed completion, definite rejection, version conflict and unknown outcome. A lost response can follow a successful commit.
+
+- Track the same operation across retries, reloads and tabs using the API's account-scoped mechanism. Recheck server status on return. Ignore old versions and responses for a previous account. Protect sensitive values from browser storage and URLs.
+- After a lost confirmation preserve the edit and show uncertainty. Offer status lookup or a replay only when the API guarantees it is safe with the same identity. If neither exists, explain the recovery path and flag the missing contract. A separate intentional purchase gets a new identity even for identical items.
+- On rejection, restore the authoritative view while retaining editable input. On conflict, show the current version and the user's edit for resolution. After confirmation reconcile list, detail and counters, including another open tab. Verify [before and after persistence](quality-checklist.md#forcing-states).
 
 ## Rules for every state
 

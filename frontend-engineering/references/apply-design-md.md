@@ -39,7 +39,7 @@ If DESIGN.md changes during the task, read it again before finishing.
 
 Applies with or without DESIGN.md. Adapted from diego3g/design-skills (MIT).
 
-- **Reuse first:** an existing component plus a variant beats a one-off; a one-off is where drift starts.
+- **Reuse first:** share stable appearance and interaction when consumers change for the same reason. Keep finality, validation and authorization with the flow that owns each policy. Test a shared loading control against both immediate and delayed confirmation.
 - **States matrix** for every new or changed interactive component: rows are variants, columns are normal · hover · pressed · focus · disabled · loading · selected. Every cell is implemented or "n/a" with a reason. Make it reviewable as one story per variant with every state, or one fixture page; with neither, list the matrix in the report. Informational pieces (status pill, stat tile) have **data states** instead: success, warning, error, paused, empty.
 - **Component index:** when the project keeps one (in DESIGN.md › Components or the docs), update its row in the same change: piece · where its states are shown · code location · status (`built`, `loading state missing`).
 
@@ -47,9 +47,9 @@ Applies with or without DESIGN.md. Adapted from diego3g/design-skills (MIT).
 
 A shared piece is a token, a component, or a global style used in more than one place.
 
-1. Before editing, list every place that uses it (`grep`/`rg` for the component import, class, or token name) and which screens those are.
+1. Before editing, identify which consumers should change together. List every place that uses it (`grep`/`rg` for the component import, class, or token name) and which screens those are.
 2. Small change the user described exactly (one value, one size) → change it once where it is defined and name the affected screens in the report. No local overrides to "protect" other screens.
-3. Anything larger, or a change the user did not ask for (a fix found during a critique or redesign) → human reachable: show the change and the affected list, and wait before propagating; otherwise put it under **Decisions needed** and keep the change local to the requested scope.
+3. Propagate within the requested scope. If propagation would change other flows beyond that scope, show the affected screens and ask about that expansion. Keep independent work local while the choice is open.
 4. After propagating, verify the affected screens (at least a screenshot each at one width), not only the one you were working on.
 
 ## Verification checklist

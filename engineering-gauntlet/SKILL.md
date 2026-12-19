@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, and agent instructions. Também para corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), technical specs, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.10.0"
+  version: "2.11.0"
 ---
 
 # Engineering Gauntlet
@@ -43,6 +43,8 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Kotlin/JVM, Kotlin Multiplatform, coroutine cancellation, Flow or Gradle compatibility | [kotlin.md](references/kotlin.md) |
 | SwiftPM, Package.swift, Swift language mode or Apple platform conditions | [swift-packages.md](references/swift-packages.md) |
 | Dependency upgrade, config/CI change, one-off script | Exercise the changed behavior and affected checks ([verification-and-evidence.md](references/verification-and-evidence.md)) |
+| Architecture choices, deployment or data ownership, architectural fitness functions, ADRs | [Architecture decisions](references/architecture-decisions.md) |
+| Unconfirmed writes, duplicate delivery, distributed workflows | [Delivery and recovery](references/backend.md#delivery-and-recovery) |
 | Module design, interfaces, boundaries, complexity | [architecture.md](references/architecture.md) |
 | API, database, migration, queues, auth, integrations | [backend.md](references/backend.md) |
 | Many input combinations, transformations, edge cases, differential testing | [property-based-testing.md](references/property-based-testing.md) |
@@ -58,7 +60,9 @@ Start with the reference that resolves the next decision. Add another only when 
 
 Question only: answer after reading the code. Review only: findings per [risk-and-review.md](references/risk-and-review.md); edit and commit nothing. Trivial edit: do it, run the relevant check, one-line report.
 
-If `frontend-engineering` is installed, it leads interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
+If `frontend-engineering` is installed, it leads web interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
+
+For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. When a reply disappears after a write, reconcile the same intent before retrying. Verify the persisted effect separately from client recovery. If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
 
 ## Default workflow
 
@@ -69,6 +73,8 @@ Scale depth to **risk** (not just size). Size, for deciding whether a plan is ne
 - **Large:** a feature spanning layers, a migration, or work for several sessions/agents. Full plan executed per [execution.md](references/execution.md).
 
 Inspect the execution path, define the observable result, implement the smallest complete change, and verify it. Use a short plan for multi-step work and a checkpoint for work that spans sessions ([execution.md](references/execution.md)).
+
+**Architecture.** When the change affects deployment, data ownership, shared contracts or failure isolation, name the driving qualities, compare viable options with their costs and specify a check and a reason to revisit the decision. Keep local edits on the short path.
 
 **Discovery.** A clear implementation request or complete spec is enough to begin authorized local work. Ask before the part that depends on a missing business rule, unresolved destination, or consequential scope choice. Continue independent work while the decision is pending. Authorization for local work does not authorize production changes. [Discovery](references/discovery.md)
 
@@ -84,7 +90,9 @@ Select complementary checks before implementation. L1 examples cover ordinary be
 
 Use [verification-and-evidence.md](references/verification-and-evidence.md) for test scope and [risk-and-review.md](references/risk-and-review.md) for review. Report required checks that could not run.
 
-**Delivery.** Leave changes in the working tree unless the user authorizes a commit. Use a feature branch by default. If the user specifies the default branch and repository/host rules permit it, use the specified branch and confirm the remote, upstream and outgoing scope before any authorized push. Stage only your intended changes and preserve unrelated work. Follow [delivery.md](references/delivery.md) for the action requested.
+## Delivery
+
+Leave local changes unstaged unless staging or committing is authorized. Preserve the user's index during verification and review. Use a feature branch by default. If the user specifies the default branch and repository/host rules permit it, use the specified branch and confirm the remote, upstream and outgoing scope before any authorized push. Stage only your intended changes and preserve unrelated work. Follow [delivery.md](references/delivery.md) for the action requested.
 
 ## Final report format
 
@@ -99,7 +107,7 @@ Risk: <low|medium|high> (factors). Root cause: <bug fixes>. Human approval: <quo
 | `pnpm test` | PASS: 142 passed, 0 failed |
 | `pnpm lint` | PASS: exit 0 |
 | `pnpm build` | FAIL: see below |
-| mutation check | NOT VERIFIED: no VCS |
+| mutation check | NOT VERIFIED: no isolated test environment |
 
 Regression evidence when applicable: observed before and checked again after the fix.
 Browser (web changes): `agent-browser` flow PASS, screenshots in `<abs project root>/.verification/`, no new `errors` versus baseline.
@@ -120,7 +128,7 @@ This format is for the final report of a change (results are the words PASS / FA
 
 - Several changes bundled before running tests.
 - A test that passed on the first run and you don't know why.
-- Third fix attempt failing → question the architecture with the human.
+- Third failed fix → revisit assumptions and boundaries with evidence before another edit.
 - Hard-coding values to satisfy specific test cases; if a test looks wrong, say so.
 - Trusting a subagent's success report without checking the diff.
 - Treating agreement on a proposal as authorization for a separate production action.

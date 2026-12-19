@@ -2,6 +2,7 @@
 
 ## Contents
 - Classify risk first
+- Architectural risk
 - Human review for high impact
 - Separate agent roles
 - Adversarial review
@@ -31,6 +32,12 @@ Gate weight scales with the size of the change (see the risk table in `SKILL.md`
 
 For critical calculations and policies, review whether the [proof](formal-verification.md) admits intended inputs and covers each required outcome. For concurrent effects, compare modeled atomic steps to actual transaction boundaries. Request a concrete [differential check](property-based-testing.md) when code and model are separate.
 
+## Architectural risk
+
+For a decision spanning owners, place each failure on the relevant [diagram](architecture-decisions.md#map-the-boundary). Assess one characteristic at a time. In a team risk storming session collect judgments independently, compare disagreements before agreeing on the exposure, then assign mitigations and costs. Label individual analysis as provisional.
+
+For prioritization, score impact first, then likelihood, each from 1 to 3. Treat unknown likelihood as provisionally 3 and name the measurement needed. Products 1–2 are low, 3–4 medium, 6 or 9 high. Track owner, evidence, direction since the last observation and residual risk. This ranking never lowers required review or the risk floor above.
+
 ## Human review for high impact
 
 Require targeted human review for: security, authorization, payments, destructive migrations, privacy, concurrency, and irreversible behavior. The human inspects the contract, threat assumptions, rollback plan, and critical paths — not the whole diff generically.
@@ -51,7 +58,9 @@ When risk justifies it, use separate roles or isolated sessions: specification, 
 
 ## Adversarial review
 
-An independent reviewer (clean context) receives **contract + diff** and an attack checklist — not "review this code". The reviewer is **read-only**: say so in its prompt ("Do not create, modify, or delete files in the repository; run probes with `node -e`/a REPL or in the host scratch directory."). No commits: run `git add -N <new files>` before dispatch so the diff shows them. Record `git rev-parse HEAD` and `git status --porcelain` before dispatch; both must be identical afterwards. No reviewer can be spawned: run the checklist as a self-review and report "independent review: NOT VERIFIED". For high-risk release, disclose the missing review before release. Follow any repository review requirement and use human review or an explicit waiver where allowed. Continue authorized local work and verification. Checklist:
+When authorized, give a read-only independent reviewer the contract, scoped diff and checklist. With local changes capture HEAD, the index entries for affected paths (`git ls-files --stage -- <paths>`), unstaged content and new files before and after review. Compare against the pre-task baseline to separate prior edits. Supply new text files directly or use `git diff --no-index -- /dev/null <file>` on POSIX (exit 1 indicates differences). Keep the index untouched. If attribution is uncertain, report it. A matching status summary alone cannot establish unchanged content.
+
+If independent review is unavailable, run a self-review and report "independent review: NOT VERIFIED". For high-risk release, disclose the missing review and follow the project's review or waiver policy. Continue authorized local checks. Review for the following issues.
 
 - missing or partially met requirements
 - incorrect assumptions
@@ -67,7 +76,7 @@ Findings map to the contract or risks; unresolved ones are reported. Don't hand 
 
 ## Two-axis code review
 
-Review the diff against a fixed point (`git diff <base>...HEAD`; no commits: `git diff HEAD -- <changed paths>` after `git add -N` for new files) along two independent axes, without merging or re-ranking across them:
+Compare committed work with `git diff <base>...HEAD`. For local work use the scoped evidence above. Evaluate two independent axes and preserve their rankings.
 
 **Standards** — does the code follow documented conventions (`CONTRIBUTING.md`, `AGENTS.md`, style guides)? Documented violations are definite. Code smells are judgment calls, labeled as such ("possible Feature Envy"). Reference smells: Long Function, Long Parameter List, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Mysterious Name.
 

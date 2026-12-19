@@ -33,7 +33,7 @@ Record the detected combination in the final report. Use the established compone
 
 ## New projects
 
-Follow the stack rule in [SKILL.md](../SKILL.md#workflow) and use the framework guidance below. Set up Tailwind CSS, `shadcn/ui`, and `lucide-react` in the TypeScript project alongside the selected framework.
+For new React projects follow the stack rule in [SKILL.md](../SKILL.md#workflow) and use the framework guidance below. Set up Tailwind CSS, `shadcn/ui`, and `lucide-react` in the TypeScript project alongside the selected framework.
 
 ## Next.js (App Router)
 
@@ -105,7 +105,7 @@ Initialize `shadcn/ui` with its CLI for the chosen framework when creating a pro
 
 - Use the established data approach.
 - Skeletons shaped like the final content; no spinner for everything. A short show delay and minimum visible time to avoid flicker.
-- Optimistic updates when success is likely; rollback or undo on failure.
+- Use optimistic updates when reversible. Roll back a definite rejection without losing edits. For a missing reply, [reconcile the operation](screen-states.md#operation-outcomes) before retrying or undoing it. Check list, detail, counters and a second visit.
 - State that must survive refresh and sharing goes in the URL.
 
 ## Icons

@@ -16,6 +16,8 @@ Use the [Kotlin documentation](https://kotlinlang.org/docs/home.html) for the la
 - Use [collectLatest](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html) when a new emission should cancel the previous collector action, such as rendering a superseded result. It does not undo a committed write or automatically cancel work performed upstream. For writes that must all complete, preserve ordering and test retry behavior. Place [Flow catch](https://kotlinlang.org/docs/coroutines-flow.html) after the upstream operations whose recoverable failures it handles.
 - With [runTest](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/kotlinx.coroutines.test/run-test.html), use test dispatchers sharing the scheduler for virtual time. Check initial, success, failure, cancellation and stale responses as relevant. A delay on a real dispatcher can still consume wall time. Stop infinite collectors or launch them in the test's background scope.
 
+For an installed app, repeat the ordering check after leaving the screen. For a durable write, relaunch after a lost reply and correlate the same intent with its stored result. A coroutine test alone cannot establish process recovery.
+
 For a latest-result contract, adapt this test to call the production collector. A useful negative control replaces `collectLatest` with `collect` and exposes the extra result.
 
 ```kotlin

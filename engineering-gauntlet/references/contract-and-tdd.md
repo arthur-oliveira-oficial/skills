@@ -18,6 +18,7 @@ Write a short change contract before editing production code:
 - **Scope** and explicit **non-goals**.
 - **Observable outcomes** (external inputs/outputs, persisted effects, emitted events).
 - **Failure behavior** (validation, rejection, dependency error, timeout).
+- **Operational promises** when relevant. Name the affected journey, representative load or interruption, acceptable outcome and [how to measure it](verification-and-evidence.md#architecture-fitness-functions).
 - **Compatibility constraints** (public APIs, persisted formats, older clients).
 
 Review ambiguities, then implement **only** the behavior the contract covers.
@@ -74,7 +75,7 @@ Split work into independently testable behavior increments instead of one huge p
 2. If existing coverage misses a meaningful regression, add a focused test and confirm it fails for the reported reason. An existing failing test or a repeatable reproduction may already prove the defect.
 3. Fix the cause and repeat the same check. Keep a new regression test when it adds lasting coverage.
 
-The red run before the fix is the proof; keep its output. To re-prove later: `git diff -- <fix files> > <scratch>/fix.patch && git apply -R <scratch>/fix.patch`, run the test (must fail), `git apply <scratch>/fix.patch`. Never `git checkout`/`stash` an uncommitted fix.
+Keep the original red run. If a repeat is needed, reproduce the pre-fix behavior in a [disposable copy](verification-and-evidence.md#mutation-testing) containing the new test. Reverse only the known fix there. A diff against the index can include unrelated work or omit staged changes.
 
 ## Common rationalizations
 

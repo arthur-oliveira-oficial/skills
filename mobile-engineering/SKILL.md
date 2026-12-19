@@ -1,9 +1,9 @@
 ---
 name: mobile-engineering
-description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, Capacitor, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, platform behavior, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
+description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, Capacitor, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, platform behavior, offline sync, conflict recovery, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.10.0"
+  version: "1.11.0"
 ---
 
 # Mobile engineering
@@ -15,7 +15,11 @@ Start with the user's task and its entry and exit points. For example, a person 
 3. Plan the states that change the user's next action. On a search screen, for example, distinguish the first visit, an empty result, a refresh of visible data and a failed request. Specify what a dismissal, retry or Back does to entered data.
 4. Verify the affected journey through the app's normal entry point. Name the platform, configuration and result for each check. Distinguish a preview, a build, an automated interaction and an on-device observation in the report.
 
+For durable changes, track the same operation across retries and restarts. After a lost reply, reconcile status before a new attempt. Isolate accounts. When rules for money, permissions, conflicts or retention are missing, continue independent work and leave consequential choices pending. Preparation, remote builds, uploads, review submission and release have distinct effects. Act within the authorized target and scope.
+
 For changed calculations, payments, offline queues or concurrent sync, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Include retries, process restarts and duplicate delivery where relevant. Keep device checks. If unavailable, exercise boundary cases and replay failures directly and state any unverified guarantees.
+
+For installed PWAs and TWAs lead install, update, offline and system navigation checks. Coordinate the browser route with `frontend-engineering` and persistent effects with `engineering-gauntlet` when available. Without either, test the relevant boundary directly or state the gap. Deliver a single report separating client observations from server evidence.
 
 ## Choose the relevant guide
 
@@ -23,6 +27,8 @@ For branded mobile UI, a visual redesign, or a public-facing page delivered as a
 
 | When working on | Read |
 | --- | --- |
+| Offline writes, ambiguous replies, account changes or conflicting edits | [Durable operations](references/verification.md#durable-operations) |
+| API compatibility, schema upgrades or rollback across installed versions | [Release compatibility](references/verification.md#release-compatibility) |
 | Kotlin, Compose, Material 3, Views, foldables or Android Back | [Android implementation](references/android.md) |
 | Swift, SwiftUI, UIKit, iPhone or iPad navigation | [Apple implementation](references/apple.md) |
 | Xcode schemes, SDKs, simulator destinations, Swift Testing or XCTest | [Xcode builds and tests](references/xcode.md) |

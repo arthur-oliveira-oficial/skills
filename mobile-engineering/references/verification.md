@@ -17,3 +17,27 @@ For Kotlin, discover the app's variant tasks with `./gradlew :app:tasks --all` (
 For Swift, use the target's Swift Testing or XCTest suite and run the affected UI flow on an eligible destination. See [Xcode builds and tests](xcode.md).
 
 For [React Native testing](https://reactnative.dev/docs/testing-overview), use component tests for user-visible states and callbacks. For [Expo](expo.md), record the SDK, client type, build identity and update runtime when relevant. Report diagnostics, bundling, native compilation and device interaction separately. Use a native build on each affected OS for navigation, system Back, the keyboard, native modules and screen-reader behavior. Report unavailable targets and the checks actually completed.
+
+## Durable operations
+
+Apply only to flows with durable writes or a promise of recovery. Identify the owner and lifetime of a draft, queued intent, accepted work, unconfirmed outcome, confirmed effect, rejection and conflict. Derive transitions from the actual API and storage contract. A lost reply can follow a commit.
+
+- Persist the minimum permitted operation identity, account, base revision and recovery data before sending when resumption is promised. Bind callbacks to their originating session and intent. Resolve status through an authorized lookup or a verified replay-safe API. Never automatically resend an uncertain effect without a valid guarantee. Explain unresolved recovery to the user.
+- Reuse the same identity for one intent across restarts and retries. A separate intentional order gets a new identity even with identical items. Verify the first persisted effect and count effects again after recovery and after a second intentional order. Mark server effects unverified if only client evidence exists.
+- On logout, detach observers, invalidate stale callbacks, clear disposable account caches and stop that account's deliveries. Never display, merge or replay A's data under B. Follow established retention and deletion rules for pending work separately. When policy is missing, block the affected behavior, isolate existing pending work from other sessions and flag the decision before introducing retention or discarding data. Reconcile only after authenticating the correct account.
+
+| Interruption to reproduce in an isolated environment | Evidence to collect |
+|---|---|
+| Disconnect before sending, close the process and restart | An allowed draft survives. A queued write stays visibly pending. Reconnect and verify its identity and result. |
+| Drop the response after the server commits, terminate, then interrupt reconciliation itself | Relaunch twice. Confirm the same intent, one effect and durable terminal state. A definitive rejection preserves editable input and causes zero effects. |
+| While offline edit the same record on another device | Compare base and server versions. With no local edit refresh from the server. With divergent edits preserve both versions for resolution under the approved policy. Recheck the final value on both devices. |
+| Switch A to B and deliver A's late result last | Check B's screen, cache, queue and notifications. Confirm no cross-account effect, then verify A's recovery when permitted. |
+| Deliver a callback twice or an old version last | Correlate by account, operation and revision. Count persisted effects. A late result cannot regress the active view. |
+
+Distinguish background/resume, activity recreation, real process termination and version upgrade. Record exactly which interruption was tested. Use an approved fixture for side effects.
+
+## Release compatibility
+
+Select the combinations the product supports. Record binary, runtime or worker, API and local schema versions for each. Test supported older clients against the new service and the new client against existing local data, including a pending operation. Rehearse an interrupted migration, restart and recovery from an already migrated store in a disposable copy. Test a clean install separately.
+
+For rollback, verify what older code can still read and write. If incompatible, identify a compatible forward fix or approved recovery path before rollout. Stopping distribution leaves installed clients in service. Name the signal, observation window and owner for pausing expansion. Separate local validation, upload, review, approval, rollout and observed availability. A request to prepare a release ends before remote actions unless those are authorized.

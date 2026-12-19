@@ -27,7 +27,7 @@
 - A failing test first (no test infrastructure: Iron law 3 in `SKILL.md`).
 - One fix at the root cause, with no unrelated changes.
 - Verify: the test passes, nothing else broke, the original problem is gone.
-- Fix failed? Count attempts. Fewer than 3 → back to phase 1. **3 or more → stop and discuss the architecture with the human.** Repeated failures indicate a structural problem, not a wrong hypothesis.
+- After a failed fix, revisit the hypothesis. After three failed attempts, pause further edits, reconstruct the timeline, check boundaries and shared dependencies, and present the strongest competing explanations with a discriminating probe. The count alone cannot establish a structural cause. Involve the user when the next step depends on a decision.
 
 ## Red flags (back to phase 1)
 

@@ -68,3 +68,5 @@ export default defineHandler(() => ({ ok: true }))
 ```
 
 Check the development route and production build separately. For a standalone Node server preset, start the emitted entry such as `node .output/server/index.mjs` on a free loopback port. Confirm status, Content-Type and body. For an edge preset exercise the provider's matching preview and runtime bindings. A static Vite preview alone cannot exercise the server.
+
+For a changed HTML response, exercise the deployed adapter with its real status, headers and fragment contract. When available, use `frontend-engineering` for the consuming page, including late swaps, draft preservation and recovery. Otherwise exercise the page directly or record the unverified interaction.

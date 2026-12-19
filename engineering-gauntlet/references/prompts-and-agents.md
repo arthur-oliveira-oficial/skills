@@ -128,3 +128,5 @@ Compare wording variants against a no-guidance control with several runs each (â
 - Write the minimum that fixes the failures; compare against the baseline.
 - Observe real usage: files never read, ignored references, forgotten rules â†’ reorganize, make more visible, or remove.
 - Test on the models you'll use (smaller models may need more guidance).
+
+For a skill spanning packages, exercise each package alone, then the combined workflow and an unavailable companion. Include a cheap local change that should bypass architecture work, a consequential unknown business rule, an interrupted write and a partially staged user file. Compare observed decisions and effects against a separate rubric. Record contradictions, missing guidance and sound choices made by inference separately. Link and routing checks cannot establish behavior.

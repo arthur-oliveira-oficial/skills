@@ -37,7 +37,7 @@ Concrete, verifiable rules for interaction, forms, content, and accessibility. A
 - Visible labels; a placeholder is not a label. Placeholders are examples and end with `…`.
 - Correct `type`, `inputmode`, `autocomplete`, and `name`. Disable spellcheck for email, codes, and usernames.
 - Accept any typing and validate with feedback; do not block keystrokes. Trim surrounding whitespace.
-- Do not disable submit before submission. On submit: disable, show progress while keeping the label, and send an idempotency key when the API supports one (never invent a header the backend does not read).
+- Keep submit available for input validation. If a required policy, price or permission is unresolved, block the affected action and explain what is missing. During submission prevent duplicates, retain the accessible label and reuse the API-supported idempotency key for retries of the same intent.
 - No backend or endpoint yet: loading and error states, no fake success screen; the 2xx branch follows a redirect if present, else one neutral status line, listed as NOT VERIFIED (see quality-checklist.md).
 - Errors next to the field, associated via `aria-describedby`; on submit, focus the first error. Preserve what the user typed.
 - Enter submits when there is a single input; in a textarea, Cmd/Ctrl+Enter submits and Enter inserts a newline.
@@ -51,14 +51,14 @@ Concrete, verifiable rules for interaction, forms, content, and accessibility. A
 
 For every screen, make clear: what is clickable, editable, selected, loading, failed, disabled (and why), and what the next step is.
 
-- Loading buttons show an indicator while keeping the original label.
+- Preserve the accessible name and reserve the label width during loading. Expose progress separately.
 - Toasts and inline validation in `aria-live="polite"` regions.
 - Every screen has a next step or recovery path.
 - Design empty, sparse, dense, and error states.
 - Skeletons identical to the final layout.
 - Status pairs color with text/icon.
 - Full state catalogue (concurrency, expired, slow, partial, roles): [screen-states.md](screen-states.md).
-- Nothing changes size between states: a loading button keeps the label in the layout (`visibility: hidden` or transparent) with the spinner centred on top; a label that swaps ("Copy" → "Copied", "Follow" → "Following") is sized to its longest label; selecting never changes font weight (use a background, or a border that is always present and transparent at rest); content swaps (tabs, steps, a success message replacing a form) reserve their height.
+- Nothing changes size between states: a loading button can overlay a spinner on a transparent label that still names the button; a label that swaps ("Copy" → "Copied", "Follow" → "Following") is sized to its longest label; selecting never changes font weight (use a background, or a border that is always present and transparent at rest); content swaps (tabs, steps, a success message replacing a form) reserve their height.
 - A whole-app problem goes in a top banner; a problem with one item goes inline on that item.
 - Toasts are the system's one toast component, in its usual position, never a one-off.
 - Failure is worded as failure ("Couldn't save"), never as a pause ("Stopped"); a deliberate pause looks neutral and offers Resume.
@@ -104,8 +104,8 @@ Patterns shipped by current AI products (ChatGPT, Claude, Gemini, Perplexity, Cl
 - **Prompt box:** pill or rounded field that grows with the text; attach, voice, and model picker beside it; Enter sends, Shift+Enter adds a line; the send button is disabled while empty and turns into **Stop** while a response streams.
 - **Streaming:** text appears as it arrives in an `aria-live="polite"` region (announce completion, not every token); auto-scroll only while the user is at the bottom, with a "jump to latest" button otherwise.
 - **Sources:** citations next to the claim they support, opening the source; never invented links.
-- **Agent progress:** a step list (done ✓, current, next ○, "3 of 5") beside what the agent is working on; failures say which step failed and offer retry.
-- **Actions with effects** (sending, deleting, paying, changing data): show the plan in plain language and ask for confirmation first; offer undo afterwards.
+- **Agent progress:** a step list (done ✓, current, next ○, "3 of 5") beside what the agent is working on; identify the failed or unconfirmed step and offer only safe recovery actions.
+- **Actions with effects** (sending, deleting, paying, changing data): show the target and effect before confirmation. Stop streaming ends presentation. Offer cancellation only if the operation itself can still be cancelled. Offer Undo only for a supported, verified reversal. Describe a compensating action and its limits separately. For an irreversible send with a lost reply, [recover its status](screen-states.md#operation-outcomes) across tabs without sending again.
 - **In-product assistant:** a side panel docked to the current screen, keeping its context, rather than a separate page.
-- **Errors and limits:** "Couldn't answer — try again" with the prompt kept in the box; rate limits say when the user can try again.
+- **Errors and limits:** For a failed read-only response, "Couldn't answer — try again" with the prompt kept in the box; rate limits say when the user can try again.
 

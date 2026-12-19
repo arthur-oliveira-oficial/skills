@@ -11,7 +11,7 @@ Don't implement the feature unless the user also asks for implementation.
 
 ## Short plan (medium work)
 
-Sections 1, 3, 5, 8, 11, 13, 18 only, written in the conversation or the host's plan/task mechanism. Create a file only when the user asks for a document or the work is large (see Output location). Then skip to Engineering tasks and Handoff.
+Sections 1, 3, 5, 8, 11, 13, 18 only, written in the conversation or the host's plan/task mechanism. Create a file only when the user asks for a document or the work is large (see Output location). When a boundary changes, include the decision and its check in the short contract. Then skip to Engineering tasks and Handoff.
 
 ## Contents
 - Short plan (medium work)
@@ -76,13 +76,13 @@ Per story and contract, observable and verifiable: happy path, validation, permi
 Current and proposed execution path; responsibilities; data flow; API/contract changes; database/schema/models; migration/backfill; caching/state; events/queues/jobs; external integrations; auth; security/privacy; performance; flags/configuration; logs/metrics/tracing; rollout and rollback. New abstraction → explain why existing ones are insufficient. See [backend.md](backend.md).
 
 ### 7. Architecture boundaries
-Allowed dependency directions, modules that must not know each other, stable public interfaces, ownership, data access, external services, complexity limits, checks that enforce them. See [architecture.md](architecture.md).
+Allowed dependency directions, modules that must not know each other, stable public interfaces, ownership, data access, external services, complexity limits, checks that enforce them. See [architecture.md](architecture.md). For significant decisions include the [decision record](architecture-decisions.md#decision-record) inline or link the existing ADR and name the evidence that would change it.
 
 ### 8. File-level change map
 Files/modules to create or modify **based on evidence**: intended modification, requirement/story/backlog item served, architectural responsibility. Uncertain paths marked `TBD`.
 
 ### 9. Risks
-For each relevant risk: description, impact, likelihood (Low/Medium/High), mitigation, detection/monitoring. Prioritize security, authorization, money, data loss, migrations, compatibility, concurrency, operational failure, external dependencies, rollback difficulty.
+For each relevant risk: description, impact, likelihood (Low/Medium/High), mitigation, detection/monitoring. Use [architectural risk](risk-and-review.md#architectural-risk) for unknown likelihood, ownership, trend and residual exposure. Prioritize security, authorization, money, data loss, migrations, compatibility, concurrency, operational failure, external dependencies, rollback difficulty.
 
 ### 10. Sprint backlog
 Items `SB-01`, `SB-02`… with title, linked requirement/story, objective, dependencies, priority (`P0`/`P1`/`P2`), completion signal and verification signal. Foundations before dependents. No story points or hours unless requested.
@@ -101,7 +101,7 @@ Each task contains:
   - [ ] Run `pnpm test orders/cancel` → expect FAIL (missing guard)
   - [ ] Implement guard in `src/orders/cancel.ts` (`cancelOrder(id, actor): Result<Order, CancelError>`)
   - [ ] Run `pnpm test orders/cancel` → expect PASS
-  - [ ] Commit `feat(orders): reject cancel after shipping (TASK-02.1)` (commit rule: SKILL.md step 9; not approved → stage the changed files instead)
+  - [ ] Review the scoped diff and leave local edits unstaged unless authorized.
   ```
   Test steps name the test and its assertion; code steps give signature, location, and spec-pinned values — not full bodies, unless an exact algorithm or copy is required; verification steps give the command and expected result.
 
@@ -136,7 +136,7 @@ Lightweight, proportional to size: `REQ-*` requirements, `BC-*`/`INV-*` contract
 
 ## Output location
 
-Short plan (medium): in the conversation or the host's plan/task mechanism; create a file only when the user asks for a document or the work is large. Full plan: `<feature-slug>.md` (lowercase kebab-case) in the path the user names, else the repository's existing plans/specs/ADR folder; with neither, ask before creating `docs/plan-implementation/`. Plan and design files are never staged or committed unless the user asks. Write the plan in the repository's language.
+Short plan (medium): in the conversation or the host's plan/task mechanism; create a file only when the user asks for a document or the work is large. Full plan: `<feature-slug>.md` (lowercase kebab-case) in the path the user names, else the repository's existing plans/specs/ADR folder; with neither, ask before creating `docs/plan-implementation/`. Follow the [delivery rules](../SKILL.md#delivery). Plan and design files are never staged or committed unless the user asks. Write the plan in the repository's language.
 
 ## Final quality gate
 

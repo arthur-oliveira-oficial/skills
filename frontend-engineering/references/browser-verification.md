@@ -212,6 +212,8 @@ agent-browser vitals http://localhost:3000/route --json
 
 Run before and after the change on the same URL, preferably on a production build. Pass when `cls ≤ 0.1` and not worse than the baseline (no baseline: report the absolute value and say so); investigate LCP regressions. In `--json` output read `data.cls.score` (missing means NOT VERIFIED). `data.cls.entries` lists each shift with its time; match the largest one to the code that runs then.
 
+For a slow journey, choose a start and an observable finish, such as “open orders until the first item can be selected”. Compare repeated runs before and after on matching production builds with the same device, data, CPU and network profile. Separate cold and warm caches. Record sample count, range, route bytes when relevant and any approved budget. Inspect requests, server timings and main-thread traces to distinguish service latency, transfer and rendering. Change one factor and repeat. Report local measurements as local and flag missing targets or conditions.
+
 ## Errors, console, network
 
 Clear the buffers before loading the changed route, then check after loading and after each interaction in the changed flow:

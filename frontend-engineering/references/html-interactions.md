@@ -22,6 +22,8 @@ For [htmx](https://htmx.org/docs/) trace the trigger, verb, URL, target, swap an
 
 Increment, load twice and verify that the result changes without resetting the count or duplicating handlers. Swapping the ancestor can discard local state. Check focus, announcements, pending feedback, validation errors and late responses. Test the configured handling of non-2xx responses rather than assuming they swap.
 
+For an edit, deliver a stale fragment after a newer input and after navigation. Preserve the newer draft and focus. If a save response disappears, [reconcile its status](screen-states.md#operation-outcomes) before replacing the form or offering resubmission.
+
 If one URL serves a document and a fragment based on `HX-Request`, include that dimension in `Vary`. Serve a full document for history restoration and direct navigation. For htmx 2 check `historyRestoreAsHxRequest` when branching on that header. Treat request headers as client input. Enforce authorization and CSRF protection on the server, escape untrusted values and keep sensitive data out of history snapshots. Use text bindings for untrusted content.
 
 ## Vite and HTML delivery

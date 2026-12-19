@@ -1,9 +1,9 @@
 ---
 name: frontend-engineering
-description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
+description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, partial failures, optimistic updates, unconfirmed submissions, browser QA, and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
 license: MIT
 metadata:
-  version: "2.11.0"
+  version: "2.12.0"
 ---
 
 # Frontend Engineering
@@ -33,10 +33,12 @@ Identify the mode and read **only** the references it needs:
 |---|---|---|
 | Create, validate, export, or import a `DESIGN.md`; audit design-system drift | Design system | [design-md.md](references/design-md.md) |
 | Any frontend change when a DESIGN.md exists | Apply design system | [apply-design-md.md](references/apply-design-md.md) |
+| New or shared control, token or global style, with or without DESIGN.md | Shared components | [Changing a shared piece](references/apply-design-md.md#changing-a-shared-piece) |
 | Astro islands, htmx fragments, Alpine state, Hono HTML or standalone Vite | Stack | [HTML interactions](references/html-interactions.md) |
 | React state, Next.js boundaries, TypeScript checks or Tailwind integration | Stack | [React with Vite or Next.js](references/react.md) |
 | New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md). For React projects, including the default new stacks, read [react.md](references/react.md). |
 | Options, alternatives, variations, "I don't like it", "rethink this" | Proposals | [proposals.md](references/proposals.md), plus the Build or Redesign references |
+| Lost replies, uncertain writes, retries, stale or partial data | Recovery | [Operation outcomes](references/screen-states.md#operation-outcomes), [failure checks](references/quality-checklist.md#forcing-states) |
 | "Which states are missing?", "is this ready for dev?" | States | [screen-states.md](references/screen-states.md) |
 | Improve existing UI | Redesign | [visual-direction.md](references/visual-direction.md), [ux-laws.md](references/ux-laws.md), [responsive-layout.md](references/responsive-layout.md) |
 | UI bug | Debug | `engineering-gauntlet` debugging if installed, else reproduce → root cause → failing check → fix → re-run; [browser-verification.md](references/browser-verification.md) ([browser-quick.md](references/browser-quick.md) for one component) |
@@ -51,15 +53,15 @@ Identify the mode and read **only** the references it needs:
 | Web-generated PDF, print stylesheet, or printable preview | Print verification | [print-verification.md](references/print-verification.md) |
 | Browser check of a small change | Quick check | [browser-quick.md](references/browser-quick.md) |
 | Full browser pass or exploratory QA | Browser verification | [browser-verification.md](references/browser-verification.md) |
-| Before declaring any implementation work done | QA | [quality-checklist.md](references/quality-checklist.md) |
+| Before completing substantial implementation work | QA | [quality-checklist.md](references/quality-checklist.md) |
 
 Choose the primary route and read supporting references only for behavior the task touches. Reuse prior findings on follow-ups and deliver one report.
 
-**For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For a localized change, use the quick pass and check the affected state or breakpoint.
+**For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For localized copy and styling, use the quick pass and check the affected state or breakpoint. Report just the change, checks, screenshot counts and verification gaps. Skip the full checklist, new-screen matrix and architecture review.
 
 1. For a public-facing site with no existing theme, derive the palette and type roles from its subject and content using the [design practices](references/design-sources.md). For other work with no DESIGN.md or theme, use the [visual direction defaults](references/visual-direction.md#defaults-when-the-project-has-none).
 2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
-3. Stable controls: a loading button keeps its width (invisible label, spinner on top); selected items keep the same font weight.
+3. Stable controls: a loading button keeps its width and accessible name; selected items keep the same font weight.
 4. For a flow that deletes data, offer undo when the project can safely restore it. Confirm irreversible deletion.
 5. Run the relevant automated checks. Cover changed logic or API behavior where existing tests leave a meaningful gap.
 6. Use the full browser matrix for new screens and substantial flow changes. Check supported themes, keyboard, accessibility, overflow and layout stability as applicable. Verify the named role and state for authenticated flows.
@@ -86,6 +88,8 @@ Copy and track for substantial work:
 
 **Default stack for new web projects when the user has not selected a stack**
 
+Check the target host, transfer budget, client JavaScript constraints and interaction requirements first. When a constraint rules out the default, state the trade-off and use the simplest compatible option. For a static page requiring zero client JavaScript, consider HTML and CSS or [prerendered HTML](references/html-interactions.md). Verify the emitted files, network requests and primary journey with scripts disabled. Apply the React setup only when selected.
+
 - **SPA or internal dashboard** — React with Vite, TypeScript, Tailwind CSS, `lucide-react` for icons, and `shadcn/ui` for components.
 - **All other web projects** — React with Next.js (App Router), TypeScript, Tailwind CSS, `lucide-react` for icons, and `shadcn/ui` for components. This includes standalone pages and prototypes outside the first category.
 
@@ -99,7 +103,7 @@ Set up the selected stack as part of creating the project. For work inside an ex
 
 **7. Validate.** Run the relevant repository checks. For authenticated flows, confirm the actual route, environment, user role, test data and UI state before recording evidence. Then verify in a real browser with `agent-browser`: small change → [browser-quick.md](references/browser-quick.md); otherwise the full pass in [browser-verification.md](references/browser-verification.md) (for either CLI pass, load `agent-browser skills get core` once before driving the browser), with screenshots as evidence (absolute paths). Close the session and stop any server you started by its own PID (keep `$!` when you start it, or `lsof -ti tcp:<your port>`); never `pkill`, `killall`, or a name pattern, which also kills other projects' servers. If the `agent-browser` CLI is missing, use the host's browser tools (agent-browser MCP, built-in browser) and name them; with no browser tool or an app that cannot run, list the checks as **NOT VERIFIED**; never claim a pass you did not run.
 
-**8. Report.** Keep these parts even when the host prefers short final messages: the checks with results, the **States** section for new screens, "screenshots: N taken, N looked at", and **Not verified**. With `engineering-gauntlet` active, use its report, browser checks as Evidence rows. Otherwise: files changed, design decisions and why (also appended to DESIGN.md › Decisions log when that section exists), shared pieces changed and the screens they affect, what the quality checklist made you fix before showing, UX laws that drove a change, checks run with `PASS`/`FAIL` and the command, open items and risks, then **Not verified**. Either way, new screens or flows get a **States** section (one line per catalogue group: applies / doesn't apply with reason / open / checked; format in [screen-states.md](references/screen-states.md)), and label each check `input` (real keyboard/click), `dom` (DOM/computed-style read), or `stub` (intercepted/scripted); a branch only stubbed or untested (4xx, 2xx with no backend) goes under **Not verified**, not into a pass total. Rerun invalid measurements in the changed area.
+**8. Report.** For substantial work, keep these parts even when the host prefers short final messages: the checks with results, the **States** section for new screens, "screenshots: N taken, N looked at", and **Not verified**. With `engineering-gauntlet` active, use its report, browser checks as Evidence rows. Otherwise: files changed, design decisions and why (also appended to DESIGN.md › Decisions log when that section exists), shared pieces changed and the screens they affect, what the quality checklist made you fix before showing, UX laws that drove a change, checks run with `PASS`/`FAIL` and the command, open items and risks, then **Not verified**. Either way, new screens or flows get a **States** section (one line per catalogue group: applies / doesn't apply with reason / open / checked; format in [screen-states.md](references/screen-states.md)), and label each check `input` (real keyboard/click), `dom` (DOM/computed-style read), or `stub` (intercepted/scripted); a branch only stubbed or untested (4xx, 2xx with no backend) goes under **Not verified**, not into a pass total. Rerun invalid measurements in the changed area.
 
 ## Non-negotiable rules
 
@@ -110,7 +114,7 @@ Set up the selected stack as part of creating the project. For work inside an ex
 - **Real states:** loading, empty, error, and success are part of the design, not an afterthought.
 - **Honesty:** do not invent logos, testimonials, metrics, awards, "most popular" badges, or conversion lifts. No dark patterns (false urgency, fabricated scarcity, fake progress, hidden cancellation, pre-checked opt-ins). Prices: when showing a per-month equivalent of an annual plan, also show the total actually billed.
 - **Missing content, links, and data:** do not invent URLs, routes, facts, or content. Use neutral copy and visibly marked placeholders for facts; link to destinations that don't exist yet only as a recorded assumption; list all of them in the report as open items.
-- **Ask or assume:** a business rule or destination the repo cannot answer → human reachable: ask before building (up to 3 questions at once); otherwise build with the assumption visible and listed as open. Meanwhile build the unblocked parts; after "go", assume visibly, no second round of questions. A requested claim you cannot verify ("Mais popular", "N customers") → ask whether it is true first; offer a neutral alternative ("Recomendado").
+- **Open decisions.** Check existing rules first. Use visible, reversible assumptions for presentation. Ask a focused question when a missing rule affects money, eligibility, permissions, retention, the public contract or an external destination. Continue independent work and keep the dependent behavior pending even after a general “go ahead”. For example, build the checkout form while leaving unresolved totals and charging unavailable. Verify claims with the user or use neutral copy.
 - **Tokens, not literals:** use theme variables and semantic tokens; never replace tokens with hard-coded approximations.
 - **Sensitive data:** never in `localStorage`.
 
@@ -124,8 +128,10 @@ Set up the selected stack as part of creating the project. For work inside an ex
 
 **UX / a11y audit.** Findings with file/screen, evidence, law/heuristic or WCAG criterion, recommendation, and effort, labeled P0 (blocks the task, exposes data, or compliance), P1 (WCAG A/AA failure or major friction), or P2 (polish), ordered by label. No code edits, no files written into the project. When the app can run, verify findings in the browser; `agent-browser skills get dogfood` only for multi-page apps or flows. End with the checks run, what was **not verified**, and an offer to implement the P0/P1 fixes.
 
-## Relationship with the `engineering-gauntlet` skill
+## Working with engineering and mobile skills
+
+For consequential writes, distinguish a rejected request from a lost confirmation. Keep the same intent during recovery and require evidence of the stored result before declaring success. If `mobile-engineering` is available, coordinate installed app behavior with it, including native clients, PWAs and TWAs. Verify the web route, installed journey and backend effect separately in one report. If a companion is absent, perform applicable checks directly or state the gap.
 
 For changed input transformations, pricing or permission logic, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Check the enforcing backend separately where in scope. A hidden button alone cannot establish authorization.
 
-For interface work this skill leads. For medium/high-risk changes (auth, payments, data, critical flows), also load `engineering-gauntlet` if installed and apply its gates; without it, these suffice: behavioral contract, focused regression checks, reproducible evidence. State which gates you applied. Static pages with no test infrastructure: scripted browser checks run red-then-green count as the tests.
+This skill leads web interface work. For medium/high-risk changes (auth, payments, data, critical flows), also load `engineering-gauntlet` if installed and apply its gates; without it, these suffice: behavioral contract, focused regression checks, reproducible evidence. State which gates you applied. Static pages with no test infrastructure: scripted browser checks run red-then-green count as the tests.

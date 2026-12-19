@@ -18,6 +18,8 @@ Inspect package.json, lockfile, native build configuration or Expo app config, r
 
 For adjacent icon actions, size the pressable container first. If using `hitSlop`, check the parent bounds and any sibling drawn above it. Taps outside the parent cannot reach the pressable, and an overlapping sibling can receive the tap. Exercise the facing edges of both controls on each target OS. [React Native Pressable](https://reactnative.dev/docs/pressable)
 
+For [durable writes](verification.md#durable-operations), preserve the identity and outcome of every intent across navigation and process death. Latest-only results apply to replaceable reads.
+
 For async search, use the app's query cache or associate each request with a generation. Only the active generation can update results, errors or loading state. Clearing the field invalidates the outstanding request. In a controlled test, resolve the newer query first, then let the older one succeed or fail. Also clear the field before a response arrives.
 
 ## Pick the smallest component that fits

@@ -2,6 +2,8 @@
 
 Use this workflow for an Android package, including React Native and TWA. Identify whether this is a first publication or an update, the account type, target devices and countries, and the permissions, payments, data flows and SDKs in the shipped variant. For an audit, report each applicable requirement with its evidence or the exact missing item.
 
+For preparation only, produce the requested local artifact and checks. Keep upload, tester distribution, review submission and rollout within the authorized package, track and scope. Verify [installed client compatibility](verification.md#release-compatibility), including recovery of clients that remain installed after a rollout pause.
+
 ## Build, test and submit
 
 1. In Play Console, confirm the developer account is verified, the app record and application ID match, and the publisher has access to the intended track. Check any developer verification or package registration notices for the distribution region. [Android developer verification](https://developer.android.com/developer-verification)

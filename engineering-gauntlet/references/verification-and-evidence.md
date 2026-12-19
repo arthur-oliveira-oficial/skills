@@ -3,6 +3,7 @@
 ## Contents
 - Verification before completion
 - Overlapping test layers
+- Architecture fitness functions
 - Mutation testing
 - Never weaken gates
 - Evidence report
@@ -26,7 +27,7 @@ Run focused checks per slice. Widen to affected packages for shared behavior and
 | Lint ok | 0 linter errors |
 | Build ok | exit code 0 |
 | Bug fixed | The same test or repeatable reproduction confirms the original symptom is gone |
-| Regression test is valid | the kept red run before the fix, then green with it (re-prove by reverse-applying a saved patch; see contract-and-tdd.md) |
+| Regression test is valid | the kept red run before the fix, then green with it (repeat only in a [disposable copy](contract-and-tdd.md#regression-first-bugs)) |
 | Subagent work | the VCS diff shows the changes |
 | Requirements met | line-by-line checklist against the plan/contract |
 | UI/web behavior works | `agent-browser` run against the running app: snapshot/screenshot of the expected state, `errors` with no new entries versus baseline (see below) |
@@ -51,6 +52,14 @@ Criteria: behavior covered at the right boundary; important invariants have prop
 
 For [generated checks](property-based-testing.md), retain a replay case. For [formal checks](formal-verification.md), separate evidence for production code, a symbolic model and a finite state exploration. Record tool version, assumptions, bounds, obligation, result and artifact path. An inconclusive required check stays NOT VERIFIED and blocks a clean pass.
 
+## Architecture fitness functions
+
+For each quality that drives a structural choice, select an objective check using existing tools. Record scope, stimulus, environment, measure, target or baseline, frequency, owner and response to a breach. Without an accepted target, report the observation and uncertainty. Exercise a known violation in isolation to confirm the check discriminates.
+
+- **Structure** — verify permitted module imports in CI. Add a forbidden dependency in a disposable copy and require the specific violation.
+- **Operation** — delay a nonessential provider in a fixture, measure the primary journey under representative load, restore service and observe queue age and missing effects. Check both responsiveness and recovery.
+- **Process** — when independent releases drive a split, track coordinated releases and recovery times before and after it. Review the boundary if coordination persists.
+
 ## Mutation testing
 
 High line coverage doesn't prove tests are effective. On critical or changed logic, inject plausible defects and check whether tests fail.
@@ -59,11 +68,11 @@ Common tools: Stryker (JS/TS, C#), PIT (Java), mutmut / cosmic-ray (Python), car
 
 **No tool installed?** Don't add one unasked for a small change; mutate by hand:
 
-1. Checkpoint the real change: commit it, or if commits are not allowed, stage it (`git add <changed files>`). Never stash: that removes the change under test. Confirm `git diff --quiet -- <files under mutation>` before mutating.
-2. Apply one plausible defect at a time (drop the rounding, `<` → `<=`, `floor`/`ceil`/`trunc` instead of `round`, remove a guard, swap operands) and run the tests. Send output to the host scratch/temp directory, never `/tmp` or the repo.
-3. Restore with `git checkout -- <file>` (restores from the index) and confirm `git diff --quiet -- <files under mutation>` again.
+1. Preserve the checkout. Capture scoped staged entries (`git ls-files --stage -- <paths>`), staged and unstaged diffs, and the contents of affected files including new tests. In a fresh temporary directory reproduce the current working files with their relative paths and required configuration. Exclude Git metadata, secrets and links back to live files. A clean copy of HEAD alone misses local edits. Point tests at isolated resources and confirm the unchanged copy passes.
+2. Change one condition in the copy, such as dropping a commit guard or changing a rounding rule. Require the expected assertion failure. A broken setup or unrelated error is inconclusive.
+3. Restore the disposable copy from its captured inputs and verify green again. Compare the original index entries, diffs and file contents against the snapshot. Never stage, stash or restore user files to facilitate a test. Stop on concurrent changes and preserve them.
 
-Record each mutant and whether it was killed. No VCS: report mutation as **NOT VERIFIED**. A survivor that is another correct implementation of the same rule is recorded as equivalent, with the domain it was checked on.
+Record each mutation, the assertion that detected it and any equivalent behavior with its domain. If isolation or the baseline cannot be verified, report the mutation as **NOT VERIFIED**.
 
 - Define the scope (changed or critical modules).
 - Review surviving mutants.

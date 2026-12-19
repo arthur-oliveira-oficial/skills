@@ -24,6 +24,8 @@ For retries, synchronization and ordering, adapt [Retry.tla](../scripts/formal/R
 
 The example explores two workers sharing one key. They may abandon an attempt and retry. A conditional atomic commit must keep the effect count at most one. [check_retry.py](../scripts/formal/check_retry.py) requires a completed search, a reachable first effect and a specific violation when the commit guard is removed in a temporary copy. This does not establish eventual delivery, arbitrary worker counts or database atomicity.
 
+Map the [delivery drill](backend.md#delivery-and-recovery) to the real states before adapting the example. A local commit, external send and acknowledgement can fail independently. Model lost replies and two distinct intents with identical input when relevant. A safety invariant can hold while work stays pending forever. Check progress under the stated recovery assumptions separately.
+
 Run TLC on the target module and configuration. Keep deadlock checking on, inspect warnings, state counts, bounds and completion. Reject unexpected deadlocks, empty exploration and truncated searches. Save any failing trace and reproduce the schedule with controlled barriers in an integration test. Confirm each atomic step against the implementation. For an at-most-once rule also verify a successful first effect independently.
 
 ## Run and report
