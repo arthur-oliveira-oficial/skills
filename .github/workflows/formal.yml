@@ -1,0 +1,53 @@
+name: Skill verification
+on:
+  pull_request:
+  push:
+    branches: [main, codex/formal-verification]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FORMAL: engineering-gauntlet/scripts/formal
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/check-skills.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install example dependencies
+        run: |
+          python -m pip install -r "$FORMAL/requirements.txt"
+          curl -fsSL --retry 3 https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$RUNNER_TEMP/tla2tools.jar"
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+      - name: Verify examples and negative controls
+        shell: bash
+        run: |
+          set -eo pipefail
+          export TLA2TOOLS_JAR="$RUNNER_TEMP/tla2tools.jar"
+          python "$FORMAL/transfer.py" 2>&1 | tee "$RUNNER_TEMP/proof.log"
+          python "$FORMAL/test_transfer.py" -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          python "$FORMAL/check_retry.py" 2>&1 | tee "$RUNNER_TEMP/retry.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-logs
+          path: |
+            ${{ runner.temp }}/proof.log
+            ${{ runner.temp }}/tests.log
+            ${{ runner.temp }}/retry.log

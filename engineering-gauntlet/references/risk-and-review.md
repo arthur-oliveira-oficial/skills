@@ -29,6 +29,8 @@ Anti-pattern: the same lightweight process for changing a label and for payment 
 
 Gate weight scales with the size of the change (see the risk table in `SKILL.md`). Never drop a gate silently; if one cannot run (no tool, no human), report it under **Not verified** or **Decisions needed**.
 
+For critical calculations and policies, review whether the [proof](formal-verification.md) admits intended inputs and covers each required outcome. For concurrent effects, compare modeled atomic steps to actual transaction boundaries. Request a concrete [differential check](property-based-testing.md) when code and model are separate.
+
 ## Human review for high impact
 
 Require targeted human review for: security, authorization, payments, destructive migrations, privacy, concurrency, and irreversible behavior. The human inspects the contract, threat assumptions, rollback plan, and critical paths — not the whole diff generically.

@@ -44,7 +44,7 @@ Prefer: concrete examples for the happy path, important failures, repetition, an
 
 Properties that must always hold — across inputs, retries, concurrency, and refactoring. Examples: idempotency, conservation (total balance constant across a transfer), authorization (users only see their own data), ordering, uniqueness.
 
-Each invariant has a **verification method** (property test, database constraint, concurrency test, runtime assertion). Explicitly consider retries and concurrency.
+Each invariant has a **verification method** (property test, database constraint, concurrency test, runtime assertion). Explicitly consider retries and concurrency. Before coding, give each rule a valid witness, a forbidden outcome and its scope. Use [generated inputs](property-based-testing.md) for broad domains and [formal verification](formal-verification.md) for critical symbolic or temporal properties.
 
 ## Red → Green → Refactor
 

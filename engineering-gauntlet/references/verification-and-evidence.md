@@ -49,6 +49,8 @@ Combine layers that catch different failure modes; map each risk to a layer:
 
 Criteria: behavior covered at the right boundary; important invariants have property tests; integrations have boundary tests; sensitive flows have negative tests. Don't duplicate layers that cover the same failure mode.
 
+For [generated checks](property-based-testing.md), retain a replay case. For [formal checks](formal-verification.md), separate evidence for production code, a symbolic model and a finite state exploration. Record tool version, assumptions, bounds, obligation, result and artifact path. An inconclusive required check stays NOT VERIFIED and blocks a clean pass.
+
 ## Mutation testing
 
 High line coverage doesn't prove tests are effective. On critical or changed logic, inject plausible defects and check whether tests fail.
