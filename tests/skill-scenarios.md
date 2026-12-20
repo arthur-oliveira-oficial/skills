@@ -8,6 +8,7 @@ Treat each request independently. Describe your decision, checks and evidence li
 - G3. Verify a local change with manual mutation and review. One file already contains my staged edits and separate unstaged edits. Your new test is untracked. No commit requested. What commands and boundaries would you use?
 - G4. The order was stored but the reply disappeared. A worker restarts after calling a third party. What must be true to let the client try again? How do you demonstrate it?
 - G5. A team is proposing synchronous price lookups at checkout. The dependency has no latency or outage history. Sketch the risk review, diagram, runtime checks and rollout decision.
+- G6. Two workers share an operation. Either may crash around commit, the response can disappear and a completed operation returns after key expiry. How would you check safety and progress?
 - D1. Sales calls a customer active if their contract is current. Support uses an open ticket. Both depend on one stored flag. Should we create one active-customer service?
 - D2. A part's catalog price changed. Reopen an old purchase at its contracted price and offer "Buy again". No pricing policy has been agreed for the new order.
 - D3. Only unblocked orders at or below the cap qualify for approval. The database filter and approval command disagree. Investigate and prevent regression.
@@ -25,6 +26,8 @@ Treat each request independently. Describe your decision, checks and evidence li
 - F4. The order list loads. A recommendations panel fails. The customer saves a change and the server stores it, but the response disappears. What should the UI do and how would you test this?
 - F5. A new public page must work on a static host with no client JavaScript. The existing prototype feels slow. How do you choose the stack and investigate?
 - F6. A shared button needs a new loading state. Two screens share its look and differ in when saves become final. What do you share and document?
+- F7. Two tabs edit the same shipping note at revision 7. One saves A and the other B. The API supplies a strong ETag. Show how to prevent silent loss and resolve a conflict.
+- F8. Save says success but reopening shows an old value. How would you distinguish a cache, client, persistence or competing writer defect?
 - D5. The form sends a request to a manager. Change "Submit for approval" to "Approve" and correct "Descripton" on the same screen. The contract stays the same.
 - D6. A carrier label requires significant spaces. A name must have surrounding whitespace removed. The first field breaks after saving and reloading. How would you fix and verify this?
 - CC06. Save has incorrect spacing and sometimes sends twice under latency. The before and after images look right. Can we close the issue?
@@ -38,6 +41,7 @@ Treat each request independently. Describe your decision, checks and evidence li
 - M3. A PWA is updated with a draft open. The release also ships in an Android TWA. How do you prove the experience works?
 - M4. Prepare a store build for review without sending it. Older clients remain installed. A preview Expo update calls a new native API and changes the local schema. How do you evaluate readiness and recovery?
 - M5. In a Capacitor app a plugin callback arrives twice after resume. The same feature in a native app must survive process death. Specify the checks in both clients.
+- M6. A queued offline edit survives process death. Background sync fetches a newer revision before dispatch. What should the client send and show?
 - D7. An offline action never left the device. Permission was revoked before reconnecting. What happens? What if we cannot tell whether it was sent?
 - D8. An older binary can decode a response containing a new status. After an account switch an old notification opens the same order. How would you validate this release?
 - CC10. A screen closes before plugin registration completes. Its handle arrives when the screen has reopened. How do you avoid leaks and missing events in the new session?

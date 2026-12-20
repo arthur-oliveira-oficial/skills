@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review or deliver software changes in any language or stack. Use for technical specifications, technology selection, architecture decisions and ADRs, domain-driven design (DDD), backend APIs, migrations, auth, payments, reliability, usability and conversion evidence, test selection, property-based testing, formal verification (Z3, TLA+), legacy refactoring, CI, PRs and agent instructions. Includes language and framework guides for specific tasks. Também para escolher tecnologias, modelar regras de negócio, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.16.2"
+  version: "2.17.0"
 ---
 
 # Engineering Gauntlet
@@ -63,7 +63,7 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Module design, interfaces, boundaries, complexity | [architecture.md](references/architecture.md) |
 | API, database, migration, queues, auth, integrations | [backend.md](references/backend.md) |
 | Many input combinations, transformations, edge cases, differential testing | [property-based-testing.md](references/property-based-testing.md) |
-| Critical arithmetic, access policy, concurrency, retries, offline reconciliation, or explicit proof request | [formal-verification.md](references/formal-verification.md) for SMT and model checking |
+| Critical arithmetic, access policy, concurrency, worker crashes, retries after key expiry, offline reconciliation, or explicit proof request | [formal-verification.md](references/formal-verification.md) for SMT and model checking |
 | Risk classification, human review, code review, adversarial review | [risk-and-review.md](references/risk-and-review.md) |
 | Request for an implementation plan, spec, PRD, backlog, or to break down work | [implementation-plan.md](references/implementation-plan.md) |
 | Execute a plan, delegate independent work, or resume from a checkpoint | [execution.md](references/execution.md) |
@@ -77,7 +77,7 @@ Question only: answer after reading the code. Review only: findings per [risk-an
 
 If `frontend-engineering` is installed, it leads web interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
 
-For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, discard results from a previous screen or account for replaceable reads. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. In a controlled test, replay the write with the same account, input and key within its guarantee. Verify persisted effects after commit, after replay and after a new deliberate submission (1 → 1 → 2). If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
+For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, distinguish what each client may show and repeat. Discard stale reads and callbacks. A client may issue a fresh lookup scoped to its active authorized session. Recheck access before showing late results, even when a display number matches. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. In a controlled test, replay the write with the same account, input and key within its guarantee. Verify persisted effects after commit, after replay and after a new deliberate submission (1 → 1 → 2). If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
 
 ## Default workflow
 
@@ -97,7 +97,7 @@ Inspect the execution path, define the observable result, implement the smallest
 
 Before proposing a service split, separate the meaning and owner of each business fact from deployment. Justify keeping or separating processes by release cadence, failure isolation and operating cost. For legacy changes, check local conventions and preserve the public behavior at the boundary and on both adjacent values or days, using the business clock. Distinguish a characterization test from an approved rule.
 
-For asynchronous delivery, explain what survives a crash after business commit but before publication. Exercise that gap. Stop and restart the consumer in separate runs before the effect, after the effect but before acknowledgement, and after acknowledgement. Verify that acknowledged work stays complete. Trace the same message ID across attempts, recording delivery, acknowledgement and external receipts separately. For concurrency, include targeted human review even at medium risk.
+For asynchronous delivery, explain what survives a crash after business commit but before publication. Exercise that gap. During rollout stop intake, verify no new work starts and bound the wait for in-flight work. Force interruption at the deadline and restart the consumer in separate runs before the effect, after the effect but before acknowledgement, and after acknowledgement. Verify that acknowledged work stays complete. Trace the same message ID across attempts, recording delivery, acknowledgement and external receipts separately. For concurrency, include targeted human review even at medium risk.
 
 **Baseline.** Inspect the files, tests, and entry points involved. Before changing code, record relevant pre-existing changes and reproduce the reported behavior where feasible. Establish a broader baseline when a shared boundary or deployment is at risk.
 

@@ -39,7 +39,7 @@ If DESIGN.md changes during the task, read it again before finishing.
 
 Applies with or without DESIGN.md. Adapted from diego3g/design-skills (MIT).
 
-- **Reuse first:** share stable appearance and interaction when consumers change for the same reason. Keep finality, validation and authorization with the flow that owns each policy. Test a shared loading control against both immediate and delayed confirmation.
+- **Reuse first:** share stable appearance and interaction when consumers change for the same reason. Keep finality, validation and authorization with the flow that owns each policy. For shared loading controls keep the action name stable and announce progress through a status region. Test what a screen reader announces during immediate and delayed confirmation, including wrapped labels. Record the shared states and each consumer’s completion rule in the existing component documentation or stories.
 - **Composition.** Compare the control alone, inside its container and in a representative page. Vary relevant conditions independently (long heading, missing image, limited role, empty result, compact width). Verify the accessible name, keyboard path, focus and action in context. If search disappears only in a compact header, isolate the layout constraint before changing the input. Fix the smallest level that explains all failures and retest other consumers. No prescribed folder hierarchy.
 - **States matrix** for every new or changed interactive component: rows are variants, columns are normal · hover · pressed · focus · disabled · loading · selected. Every cell is implemented or "n/a" with a reason. Make it reviewable as one story per variant with every state, or one fixture page; with neither, list the matrix in the report. Informational pieces (status pill, stat tile) have **data states** instead: success, warning, error, paused, empty.
 - **Component index:** when the project keeps one and its update is in scope, update its row in the same change: piece · where its states are shown · code location · status (`built`, `loading state missing`).
@@ -48,7 +48,7 @@ Applies with or without DESIGN.md. Adapted from diego3g/design-skills (MIT).
 
 A shared piece is a token, a component, or a global style used in more than one place.
 
-1. Before editing, identify which consumers should change together. List every place that uses it (`grep`/`rg` for the component import, class, or token name) and which screens those are.
+1. Before editing, identify which consumers should change together. With or without DESIGN.md, search imports, classes and tokens with `rg`, trace re-exports and wrappers to their call sites and map each use to a screen.
 2. Match the requested scope to that list. An exact value specifies a result. It grants no additional reach. For a single screen, use an appropriate existing variant or an allowed scoped extension. If the only solution changes unrelated flows, name them and ask about that expansion while continuing independent work.
 3. When the request covers the whole variant, edit its shared definition once. Report affected screens. Preserve independent policies even when appearances coincide. Use the [pattern inventory](design-md.md#pattern-inventory) for consolidation.
 4. Verify affected screens (at least a screenshot each at one width), including long labels, focus and loading where applicable. For a scoped change, check that consumers outside scope stayed unchanged.

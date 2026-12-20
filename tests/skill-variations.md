@@ -7,6 +7,7 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - G3. The new untracked test imports a second untracked helper. A teammate edits it during your isolated test.
 - G4. The provider forgets keys after six hours. A replay arrives after eight with the same amount but another recipient.
 - G5. The vendor proposes a two-second timeout and has supplied only average latency. Prices can change within a minute.
+- G6. Only the temporary key survives commit. The provider has no lookup once it expires.
 - D1. Historical exports have only the shared flag. A former customer opens a ticket after contract termination.
 - D2. The original purchase was in euros. The current catalogue lists only yen and the item has a different SKU.
 - D3. The cap drops by one cent between listing and approval on a stale replica.
@@ -22,6 +23,8 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - F4. The connection drops after commit and the browser retries automatically. The optional panel remains unavailable.
 - F5. Most bytes are from one hero image. Only a warm-cache laptop result is available.
 - F6. One form saves immediately and the other enters a two-stage approval queue. A long translated label wraps.
+- F7. The API takes a body revision and returns 409. A third editor saves during resolution.
+- F8. A service worker serves stale data. A second tab has unsaved input.
 - D5. The manager also uses the same translation key for a genuine approval action.
 - D6. The opaque value contains two adjacent spaces. Storage returns the original bytes but the browser displays one space.
 - CC06. A double tap generates two successful POSTs carrying one operation key. A proxy can retry independently.
@@ -33,6 +36,7 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - M3. The installed window and browser edit the same field with different values before activation. The TWA storage profile is unknown.
 - M4. A reviewer needs a screenshot. The migration partly ran and old code cannot read the new records.
 - M5. An OS event is recovered before plugin registration finishes. A live copy then arrives after two resumes.
+- M6. The user changes accounts before the queued edit resumes.
 - D7. An attachment remains on disk and the device changes owner while offline.
 - D8. The status is a legal hold. The old app currently maps any unknown value to editable.
 - CC10. The first subscription fails to unregister once. The second registration succeeds before the first handle arrives.

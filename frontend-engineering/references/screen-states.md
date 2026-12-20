@@ -76,7 +76,7 @@ Normal · hover · pressed · focus (keyboard) · disabled · loading · selecte
 
 ## Operation outcomes
 
-For each critical action identify the authoritative owner, local draft or optimistic copy, invalidation signal and evidence that permits success. Distinguish accepted but pending work, confirmed completion, definite rejection, version conflict and unknown outcome. A lost response can follow a successful commit.
+For each critical action identify the authoritative owner, local draft or optimistic copy, invalidation signal and evidence that permits success. Distinguish accepted but pending work, confirmed completion, definite rejection, version conflict and unknown outcome. A lost response can follow a successful commit. Explain before confirmation when an effect is irreversible. Stopping streamed updates only ends observation. Tell users the operation may continue and offer cancellation only if the service supports it.
 
 Check the visible and announced state at each transition. A pressed control acknowledges the gesture. Wait for service acknowledgment before claiming that a request arrived. If the connection drops then, show “Request received. Offline. Completion unknown.” Keep only facts the active account may see. Reconcile the original intent under the same authorized account before offering another submission. Test late confirmation and rejection separately.
 

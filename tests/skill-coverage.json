@@ -1,12 +1,12 @@
 {
   "Engineering": {
-    "engineering-gauntlet": "G1 G2 G3 G4 G5 D1 D2 D3 D4 CC01 CC02 CC03 CC04 CC05"
+    "engineering-gauntlet": "G1 G2 G3 G4 G5 G6 D1 D2 D3 D4 CC01 CC02 CC03 CC04 CC05"
   },
   "Frontend": {
-    "frontend-engineering": "F1 F2 F3 F4 F5 F6 D5 D6 CC06 CC07 CC08 CC09"
+    "frontend-engineering": "F1 F2 F3 F4 F5 F6 F7 F8 D5 D6 CC06 CC07 CC08 CC09"
   },
   "Mobile": {
-    "mobile-engineering": "M1 M2 M3 M4 M5 D7 D8 CC10 CC11"
+    "mobile-engineering": "M1 M2 M3 M4 M5 M6 D7 D8 CC10 CC11"
   },
   "Combined": {
     "each": "X1 D9 D10 CC12"

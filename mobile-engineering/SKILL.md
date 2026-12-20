@@ -3,7 +3,7 @@ name: mobile-engineering
 description: "Build, review and test native, cross-platform and installed web apps across mobile toolchains. Use for Android and iOS journeys, mobile technology selection, accessibility, lifecycle, offline sync, conflict recovery, native integrations, PWA and TWA updates, installed client compatibility, device checks, signing and release readiness. Includes Kotlin, SwiftUI, React Native, Expo, Capacitor, Xcode and adb guidance. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.16.2"
+  version: "1.17.0"
 ---
 
 # Mobile engineering
@@ -27,7 +27,7 @@ For installed PWAs and TWAs lead install, update, offline and system navigation 
 
 For plugin lifecycle checks, verify which plugin and version the installed binary actually loads. Reproduce on that installed client, including registration, removal and late delivery. On return, verify the visible mode and the spoken mode separately, including changes in selection. For saved preferences, check ordinary close and reopen before testing process loss or reinstallation. Verify the stored value and the resulting behavior in each case.
 
-For an installed web upgrade, check whether surfaces share draft storage. Exercise distinct edits from one revision in both save orders across activation, restart and reconnection. Verify conflict handling without silent overwrites or account leakage.
+For an installed web upgrade, check whether surfaces share draft storage. Exercise distinct edits from one revision in both save orders across activation, restart and reconnection. Verify conflict handling without silent overwrites or account leakage. For queued edits, test a background refresh before dispatch using the [restart checks](references/verification.md#durable-operations).
 
 ## Identify the mobile stack
 

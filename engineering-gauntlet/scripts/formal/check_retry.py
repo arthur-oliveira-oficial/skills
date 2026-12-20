@@ -1,4 +1,4 @@
-"""Verify safety, reachability of success and a deliberate concurrency defect."""
+"""Check safety, progress, recovery, positive witnesses and three defective protocols."""
 import os
 from pathlib import Path
 import subprocess
@@ -19,7 +19,8 @@ def run_tlc(jar, config, expected_violation=None):
         )
     print(run.stdout)
     if expected_violation:
-        message = f"Invariant {expected_violation} is violated"
+        message = ("Temporal properties were violated" if expected_violation == "Recovery"
+                   else f"Invariant {expected_violation} is violated")
         return run.returncode != 0 and message in run.stdout
     completed = "Model checking completed. No error has been found"
     return run.returncode == 0 and completed in run.stdout
@@ -32,14 +33,19 @@ if __name__ == "__main__":
     if not run_tlc(jar, config):
         raise SystemExit("Atomic safety check failed. Inspect the output above.")
 
-    # A counterexample to 'nothing happened' witnesses a successful commit.
-    print("Expected first effect", flush=True)
-    witness = config.replace("AtMostOnce", "NoEffectYet")
-    if not run_tlc(jar, witness, "NoEffectYet"):
-        raise SystemExit("Missing first-effect witness.")
+    for invariant in ("NoEffectYet", "NoRecoveredReplay"):
+        print("Expected witness", invariant, flush=True)
+        if not run_tlc(jar, config + f"INVARIANT {invariant}\n", invariant):
+            raise SystemExit(f"Missing witness for {invariant}")
 
-    print("Expected race", flush=True)
-    mutant = config.replace("Atomic = TRUE", "Atomic = FALSE")
-    if not run_tlc(jar, mutant, "AtMostOnce"):
-        raise SystemExit("Missing duplicate-effect counterexample.")
-    print("PASS atomic model, first effect and expected race")
+    for flag in ("Atomic", "Durable", "Restart"):
+        print("Expected defect without", flag, flush=True)
+        mutant = config.replace(f"{flag} = TRUE", f"{flag} = FALSE")
+        expected = "AtMostOnce"
+        if flag == "Restart":
+            # Isolate recovery, allowing a stuck worker to stutter forever.
+            mutant = mutant.replace("PROPERTIES Progress Recovery", "PROPERTY Recovery\nCHECK_DEADLOCK FALSE")
+            expected = "Recovery"
+        if not run_tlc(jar, mutant, expected):
+            raise SystemExit(f"Missing {expected} counterexample for {flag}")
+    print("PASS safety, progress, recovery, witnesses and negative controls")

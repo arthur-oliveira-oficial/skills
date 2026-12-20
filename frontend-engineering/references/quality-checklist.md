@@ -30,6 +30,7 @@ Run for substantial implementations. For local styling or copy, use the [quick p
 
 ## Worst-case data
 
+- [ ] For pasted values distinguish interpretable input from opaque identifiers. Resolve ambiguity before submission. For every affected field compare expected and actual values at paste, serialization, committed storage, fresh reload and display. Test a trim-only field with internal spaces alongside two opaque codes differing by one space. Check DOM text separately from visual whitespace collapse.
 - [ ] Very long text, names without spaces, more verbose languages (German).
 - [ ] Lists with 0, 1, and 1000+ items.
 - [ ] Huge or negative numbers, currencies and dates in another locale.
@@ -48,9 +49,17 @@ Items above without a command are judgment items: say how you checked them (code
 - Empty/long/1000+ data: a fixture, mock, or the app's seed; never edit production data.
 - No backend or endpoint exists: implement loading and error, no success screen; the 2xx branch follows a redirect if present, else shows one neutral status line, and is listed as `NOT VERIFIED`.
 
+## Concurrent edits
+
+1. Seed an authorized disposable record at revision 7. Open two tabs on that same revision, type distinct values A and B, then save A before B. Reset and reverse. Repeat with overlapping requests held at a server barrier. Track each tab's base, visible input, serialized body, precondition, response, rendered state and an independent committed read after each write. Redact sensitive fields.
+2. For optimistic concurrency, atomically check permission and the original record or aggregate revision with the update and revision advance. For [If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1) send the original strong ETag verbatim. A weak tag cannot match and * only checks existence. Expect 412 for a failed precondition on a distinct edit. For a body version or domain conflict use the documented contract (often 409). Exercise missing preconditions too. A stale writer must leave revision 8 and the winner intact.
+3. Hold the losing draft separately from refreshed data, show base, current and proposed values, and announce the conflict. Let the user compare, explicitly merge or discard. Recheck permission, validate and condition the resolved save on the reviewed revision. Race it again and retain the proposal on another conflict. Confirm convergence after reload. Never retry automatically with a newer token. A lost confirmation follows the operation recovery path.
+4. Isolate one fault at a time. First establish a single-writer baseline. Hold other tabs and background writers idle without losing drafts, then verify no intervening write occurred before reading from the primary. Compare the rendered value with the origin response under normal caching and with HTTP cache and service worker bypassed separately. A stale cached response alone implicates caching. A fresh response with old UI, or input differing from the intended payload, points to client state or serialization. A successful write missing from a fresh primary read suggests persistence failure. A stale second write that commits only when the guard is removed exposes lost-update risk. Without authoritative access mark persistence NOT VERIFIED.
+
 ## Responsiveness
 
-- [ ] No horizontal page scrolling or clipped content at either viewport edge at 320px.
+- [ ] When an embedded control disappears, compare it alone and in its host at the same available width. Vary container width independently of viewport and try short, long and unbroken content. At each transition verify the action's computed accessible name, focus and keyboard activation. Isolate the smallest failing layer and recheck other consumers before changing shared behavior.
+- [ ] Require no horizontal page scrolling or clipped controls at 320px. For each breakpoint b, record viewport width, scrollWidth − clientWidth, and the left and right bounds of controls at b−1, b and b+1 CSS pixels. A positive difference identifies horizontal overflow even when a screenshot looks correct. For theme changes repeat on the affected surface under [light and dark preferences](browser-verification.md#color-scheme-and-reduced-motion). Check real pointer and keyboard activation during loading and after it settles.
 - [ ] Checked at every size in the Responsive sizes list of `browser-verification.md` (the single minimum; small changes: the sizes in `browser-quick.md`).
 - [ ] Each size class uses the right navigation and layout pattern (apps: bottom bar / rail / sidebar, sequential / two-pane; content sites: a top nav that wraps or collapses).
 - [ ] Rotation and live resize preserve state, scroll, and form input (check: fill a field, `set viewport` to the swapped width/height, confirm value and scroll).
@@ -83,6 +92,6 @@ Items above without a command are judgment items: say how you checked them (code
 ## Code
 
 - [ ] `"use client"` only where needed (Next.js).
-- [ ] Remove dead code, unused imports and debug output. Label and list provisional content in review drafts. No unresolved placeholders in release content.
+- [ ] Remove dead code, unused imports and debug output. Check draft content against project restrictions and list outstanding decisions. No unresolved placeholders in release content.
 - [ ] No unjustified new dependencies.
 - [ ] Report applicable lint, type, test and build checks with their exact commands. Separate checks that do not apply from checks that could not run. Verify static output directly when there is no build.

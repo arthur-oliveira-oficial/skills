@@ -34,7 +34,7 @@ Run focused checks per slice. Widen to affected packages for shared behavior and
 | Conversion changed | Comparable eligible cohorts, denominator, measured outcome, window and instrumentation checks. Separate measured association from attribution. |
 | UI/web behavior works | `agent-browser` run against the running app: snapshot/screenshot of the expected state, `errors` with no new entries versus baseline (see below) |
 
-For filtered runs, locate the case ID, outcome and target configuration in the detailed report. A runner can mark a file as passed even when the filter matched no tests. Distinguish discovered, executed, skipped and filtered cases where reported. Missing, skipped or ambiguous target cases are **NOT VERIFIED**. Correct the filter or rerun the relevant suite without it and locate the case before claiming success.
+For filtered runs, locate the exact invocation, inputs, outcome and actual worker runtime in the detailed report. Inspect its assertion. For calculations derive the expected amount independently from the agreed rule, including tie handling and units, and compare it with the assertion and observed value on the supported runtime. A runner can mark a file as passed even when the filter matched no tests. Distinguish discovered, executed, skipped and filtered cases where reported. Missing, skipped or ambiguous target cases are **NOT VERIFIED**. Correct the filter or rerun the relevant suite without it and locate the case before claiming success.
 
 Partial checks don't count: a passing linter doesn't prove the code compiles. Words like "should", "probably", "I think" in a completion report signal a violation.
 

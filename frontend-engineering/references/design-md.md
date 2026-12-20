@@ -186,7 +186,7 @@ Report each problem with its exact line/path.
 
 Before merging similar components, walk a representative journey in two passes.
 
-1. Group uses by what people do. Record goal, minimum and optional content, hierarchy, action, states, completion rule, consumers and variations. Sketch the content slots without styling. Compare a recommendation with an order confirmation. Can each policy change without changing the other?
+1. Group uses by what people do. Record goal, minimum and optional content, hierarchy, action, states, completion rule, consumers and variations. Name the actual required fields for each consumer before sketching generic slots. For example, a suggestion needs an identifiable item and destination, while a receipt needs the transaction identity and verified outcome. Can each policy change without changing the other?
 2. Compare how people recognize the pattern through type, spacing, color, imagery, voice and interaction cues. Similar colors can carry different roles. Different layouts can serve the same action. Share only stable parts, then change one policy in a fixture and check both journeys.
 
 Where a library exists, document purpose, examples in context, limits, supported variants, owner or contribution path and migration from a replaced pattern. Update only authorized documentation.

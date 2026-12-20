@@ -61,7 +61,7 @@ agent-browser snapshot -i                 # refresh after navigation or a change
 
 ## Direct entry
 
-For a navigation change or reports of lost visitors, open an internal URL in a fresh tab without visiting the home page. Use an [authorized session](#authenticated-routes) where needed. Compare arrival through the usual path. At desktop and compact widths identify the product, page title, object, section, active location, onward choices and route back without history. Include search only if applicable. Use only the keyboard to open the collapsed menu, reach and activate the next action and return without relying on browser history. Verify focus order and the announced current location. Record missing cues as observations. Discovery by a first-time visitor requires [separate evidence](ux-laws.md#evidence-for-usability).
+For a navigation change or reports of lost visitors, open an internal URL in a fresh tab without visiting the home page. Use an [authorized session](#authenticated-routes) where needed. Compare arrival through the usual path. Record a separate result per desktop and compact width. Can someone identify the product itself, the specific object, page and current section, even with navigation collapsed? Check the active location, onward choices and a route back without history. Include search only if applicable. Use only the keyboard to open the collapsed menu, reach and activate the next action and return without relying on browser history. Verify focus order and the announced current location. Record missing cues as observations. Discovery by a first-time visitor requires [separate evidence](ux-laws.md#evidence-for-usability).
 
 ## Standard verification pass
 
@@ -205,7 +205,7 @@ agent-browser a11y --tags best-practice             # advisory, report separatel
 Pass when the change introduces no new `serious`/`critical` violations versus the baseline (no baseline: see [Standard verification pass](#standard-verification-pass)). Report pre-existing violations separately. axe catches roughly a third to half of issues; keyboard, focus, and screen-reader semantics still need the manual checks above.
 
 Known axe blind spots that need a manual check:
-- **Field labels.** Inspect exposed controls in a fresh accessibility snapshot. Use this DOM inventory to locate candidates without logging field values. For each rendered field check the visible label, resolved references with meaningful text and computed accessible name. A placeholder alone can escape automated checks. A broken reference can coexist with a valid fallback. Confirm missing names in the tree before declaring a failure. Check hidden fields again when revealed and investigate visible fields missing from the tree.
+- **Field labels.** Inspect exposed controls in a fresh accessibility snapshot. Use this DOM inventory to locate candidates without logging field values. For each rendered field check the visible label, resolved references with meaningful text and computed accessible name. A placeholder alone can escape automated checks. A broken reference can coexist with a valid fallback. Confirm missing names in the tree before declaring a failure. Compare accessibility snapshots before and after reveal. Verify that truly hidden controls are absent from the tree and tab order. Once revealed, confirm expected exposure, keyboard access, visible label, resolved references and computed name again. Investigate visible fields missing from the tree.
 
   `agent-browser eval "[...document.querySelectorAll('input:not([type=hidden],[type=submit],[type=button],[type=reset],[type=image]),select,textarea')].map((el,index) => ({index, rendered: el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible', labels: el.labels?.length, missingIds: (el.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(id => id && !el.ownerDocument.getElementById(id))}))"`
 - **Clickable non-controls** (`<div onclick>`) are not flagged; they show as `generic` in `snapshot -i` and are skipped by `press Tab`.
@@ -293,7 +293,7 @@ agent-browser record start "$V/videos/checkout.webm"
 agent-browser record stop
 ```
 
-Report each check as a row with its method (`input` real keyboard/click, `dom` rendered DOM or computed style, `stub` intercepted or scripted), command and result. A branch exercised only by `stub` or not at all goes under **Not verified**, not in a pass count. Use `PASS`, `FAIL`, or `NOT VERIFIED` (text, no emoji). When `engineering-gauntlet` is also in use, put these rows in its report's Evidence table; otherwise use this table plus a **Not verified** list:
+Report each check as a row with its method (`input` real keyboard/click, `dom` rendered DOM or computed style, `stub` intercepted or scripted, `network` request trace, `console` runtime diagnostics), command and result. For reported findings distinguish the stated symptom from any method or command you could verify. A branch exercised only by `stub` or not at all goes under **Not verified**, not in a pass count. Use `PASS`, `FAIL`, or `NOT VERIFIED` (text, no emoji). When `engineering-gauntlet` is also in use, put these rows in its report's Evidence table; otherwise use this table plus a **Not verified** list:
 
 | Check | Method | Command | Result |
 |---|---|---|---|

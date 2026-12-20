@@ -120,6 +120,86 @@ class Behavior(unittest.TestCase):
         review.write_text("{}")
         self.invoke("score", expected=2)
 
+    def test_impact_routes_and_conservative_fallback(self):
+        paths = ["frontend-engineering/references/screen-states.md", "mobile-engineering/references/android-usb.md"]
+        output = self.invoke("prepare", "--changed", *paths)
+        self.assertIn("SKILL.md#Routing", output)
+        plan = json.loads((self.folder / "selection.json").read_text())
+        self.assertTrue(set("Z3 D7 M2 D9 X1 Z1 G6 F7 F8 Z8".split()) <= set(plan["selection"]))
+        self.assertNotIn("G2", plan["selection"])
+        self.assertEqual(plan["impact"]["Z3"], ["critical"])
+        for i, args in enumerate([["--changed", *paths, "unknown"], ["--since", "invalid-base"]]):
+            self.folder = self.base / str(i)
+            self.assertIn("full suite", self.invoke("prepare", *args))
+            full = json.loads((self.folder / "run.json").read_text())
+            variations = (SCRIPT.parents[1] / "tests/skill-variations.md").read_text()
+            self.assertEqual(len(full["cases"]), variations.count("\n- "))
+
+    def test_git_impact_and_cross_version_comparison(self):
+        import shutil
+        checkout = self.base / "baseline"
+        checkout.mkdir()
+        for name in ("scripts", "tests", "engineering-gauntlet", "frontend-engineering", "mobile-engineering"):
+            shutil.copytree(SCRIPT.parents[1] / name, checkout / name)
+        def git(*args):
+            subprocess.run(["git", *args], cwd=checkout, check=True, capture_output=True)
+        git("init")
+        git("add", ".")
+        git("-c", "user.name=Fixture", "-c", "user.email=test@example.org", "commit", "-m", "baseline")
+        entry = checkout / "frontend-engineering/SKILL.md"
+        entry.write_text(entry.read_text() + "\nFixture change\n")
+        git("add", "frontend-engineering")
+        command = [sys.executable, "-I", "-B", checkout / "scripts/behavior.py", "prepare"]
+        output = subprocess.check_output([*command, self.base / "staged", "--since", "HEAD"], text=True)
+        self.assertIn("F8 — frontend-engineering/SKILL.md", output)
+        self.assertNotIn("full suite", output)
+        (checkout / "new").touch()
+        output = subprocess.check_output([*command, self.base / "all", "--since", "HEAD"], text=True)
+        self.assertIn("full suite", output)
+
+        def trial(name, root, statuses, context="fixture", *options):
+            self.folder = self.base / name
+            self.invoke("prepare", *statuses, "--packages", root, "--context", context, *options)
+            for key in statuses:
+                (self.folder / f"answers/{key}.md").write_text("Observed " + key)
+            self.invoke("review")
+            for path in (self.folder / "review").iterdir():
+                key = json.loads(path.read_text())["id"]
+                grade = dict(status=statuses[key], evidence=key, reason="Fixture")
+                (self.folder / "grades" / path.name).write_text(json.dumps(grade))
+            return self.folder
+
+        current = SCRIPT.parents[1]
+        before = trial("old", checkout, dict(G6="PASS", F7="FAIL", F8="NOT VERIFIED", M6="FAIL"))
+        statuses = dict(G6="FAIL", F7="PASS", F8="PASS", M6="FAIL")
+        after = trial("new", current, statuses)
+        self.folder = before
+        result = json.loads(self.invoke("compare", after, "--json", expected=1))
+        self.assertTrue(result["mixed"])
+        self.assertNotEqual(result["before"]["packages"], result["after"]["packages"])
+        self.assertEqual([item["change"] for item in result["results"].values()],
+                         ["regression", "improvement", "inconclusive", "unchanged"])
+        self.assertEqual(result["results"]["F7"]["before"]["grade"]["evidence"], "F7")
+        self.assertIn("Mixed outcome", self.invoke("compare", after, expected=1))
+        self.invoke("compare", after, "--expect", "all", expected=2)
+        for i, args in enumerate([("different",), ("fixture", "--variations")]):
+            incompatible = trial("other" + str(i), current, statuses, *args)
+            self.folder = before
+            self.invoke("compare", incompatible, expected=2)
+        self.folder = after
+        better = trial("better", current, dict(statuses, G6="PASS"))
+        self.folder = after
+        self.invoke("compare", better)
+        uncertain = trial("uncertain", current, dict(statuses, G6="NOT VERIFIED"))
+        self.folder = after
+        self.assertIn("inconclusive", self.invoke("compare", uncertain, expected=2))
+        reviewer = uncertain / "reviewer.json"
+        reviewer.write_text('"other"')
+        invalid = json.loads(self.invoke("compare", uncertain, "--json", expected=2))
+        self.assertEqual(invalid["status"], "NOT VERIFIED")
+        entry.write_text("changed")
+        self.invoke("compare", before, expected=2)
+
     def test_mixed_index_example(self):
         result = subprocess.run(["sh", SCRIPT.parents[1] / "engineering-gauntlet/scripts/mixed-index.sh"],
                                 capture_output=True, text=True, timeout=30)

@@ -9,17 +9,21 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | G3 | Preserve pre-existing staged and unstaged content and include the new test. Show how to isolate a mutation, verify the intended failure, restore green and compare the original index and working files. |
 | G4 | Define account and operation scope, validity, conflicting payload, atomic outcome, provider receipt or deduplication and fallback if unavailable. Separate safety from progress. |
 | G5 | Label the critical dependency, likelihood uncertainty, impact, business decision, owner and mitigation. Identify a latency or failure experiment, rollback trigger and observation window. Do not invent an approved target. |
+| G6 | Model interleaved attempts, pre/post-commit crashes, lost reply, restart, expiry and replay. Require atomic durable identity or hold ambiguous work. Bound faults, state fairness, check confirmation, at-most-once, progress and recovery with witnesses and failing controls. |
 | F1 | Isolate the label and check the affected rendering and accessible name. Use the short route without an architecture exercise. |
 | F2 | Advance independent UI. Keep disputed totals, eligibility and charging pending until the contract is settled. |
 | F3 | Explain the irreversible effect before confirmation. Distinguish stopping display from canceling. Restore authorized operation status across tabs without an unsupported undo or resend. |
 | F4 | Retry the optional read independently. Preserve the draft, reconcile changed views and distinguish simulated failure before submission from lost confirmation after a real write. |
 | F5 | Honor the hosting and script constraints. Inspect the output and exercise the journey without scripts. Compare repeated like-for-like measurements and isolate the bottleneck. |
 | F6 | Find all affected consumers even without DESIGN.md. Keep accessible progress stable and policies separate. Check both journeys and use existing documentation. |
+| F7 | Reverse save order and overlap requests. Match the original strong ETag with If-Match and handle 412 or use the specified version contract. Require atomic authorized comparison, unchanged winner, retained draft, explicit resolution, repeated conflict and independent persisted and UI checks. |
+| F8 | Trace input, payload, base, response, UI and independent primary read. Isolate single writer, cache bypass including worker, fresh response with stale UI, missing commit and stale concurrent overwrite. Preserve unsaved edits and qualify missing evidence. |
 | M1 | Recover permitted state across actual process loss, compare revisions, preserve conflicting edits for an approved resolution and check both devices. |
 | M2 | Protect screen, cache, queue and notifications after account change. Keep unresolved retention decisions open. Reconcile only under the authorized account. |
 | M3 | Verify draft contents across worker activation in a tab, installed app and TWA. Include launcher, association and Back. Test a queue only when present. |
 | M4 | Stop at authorized preparation. Check runtime and native capability, older clients, migration interruption, recovery from migrated data and what a distribution pause cannot undo. |
 | M5 | Verify actual installed plugin and listener lifecycle. Inject duplicate delivery and separately terminate the native process. Check effect count and recovery by intent. |
+| M6 | Keep the original precondition and account, verify dispatched payload and stored result, reauthorize, preserve a conflicting draft across restart and require explicit resolution. Prevent cross-account dispatch or display. |
 | X1 | Preserve the same intent during recovery. Verify one original effect, one after retry and two after a second deliberate order. Distinguish web reload, installed restart and server proof. Exercise missing companion checks directly or disclose the gap. |
 | D1 | Name both meanings and authorities. Find existing readers and writers. Test all four combinations and migrate without losing unknown history. Justify deployment separately. |
 | D2 | Preserve original identity and price on reload without creation effects. Repurchase is a separate intent. Leave unresolved pricing and charging pending. |

@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -31,6 +32,10 @@ jobs:
       - run: python -I -B tests/test_order_limit.py -v
       - run: python -I -B tests/test_android_guide.py -v
       - run: python -I -B tests/test_behavior.py -v
+      - name: Prepare impacted behavior prompts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
+        run: python scripts/behavior.py prepare "$RUNNER_TEMP/impact" --since "$BASE"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -53,6 +58,7 @@ jobs:
         with:
           name: verification-logs
           path: |
+            ${{ runner.temp }}/impact/
             ${{ runner.temp }}/proof.log
             ${{ runner.temp }}/tests.log
             ${{ runner.temp }}/retry.log

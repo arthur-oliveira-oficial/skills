@@ -278,12 +278,13 @@ python3 -I -B tests/test_behavior.py -v
 | Check | What a passing run establishes |
 |---|---|
 | [Package validator](scripts/check-skills.mjs) and [regression tests](tests/check-skills.test.mjs) | Required metadata, package size limits, licenses, local links, specialist guide retention, standalone loading and installer behavior in a temporary home |
+| [Concurrent edits](tests/concurrent-edits.test.mjs) | A local HTTP fixture checks version conflicts, missing persistence, stale responses, rendering and a lost update. Optional Chrome checks preserve the losing draft in both save orders. See the [two-tab drill](frontend-engineering/references/quality-checklist.md#concurrent-edits). |
 | [Screen lifecycle](tests/screen-lifecycle.test.mjs) | A queued callback from an old screen cannot overwrite a new result or clear its loading indicator in the example. Listener cleanup is measured separately. |
 | [Order recovery](tests/test_order_recovery.py) | The SQLite fixture distinguishes a retry from a new purchase and demonstrates why a missing expired receipt is ambiguous. |
 | [Order limits](tests/test_order_limit.py) | Independent connections exercise concurrent edits, rollback and the combined order limit in SQLite. |
 | [Android guides](tests/test_android_guide.py) | The documented shell commands stop on failed builds or mismatched installs and select a wireless target using simulated tools. |
 
-The [README tests](tests/readme.test.mjs) check local links, anchors, versions, counts and the documented shell commands. The [browser regressions](tests/browser.test.mjs) cover duplicate requests and clipping. Run `BROWSER_TEST=1 node --test tests/browser.test.mjs` for the live browser checks after [browser setup](#optional-dependency-agent-browser).
+The [README tests](tests/readme.test.mjs) check local links, anchors, versions, counts and the documented shell commands. The [browser regressions](tests/browser.test.mjs) cover duplicate requests and clipping. Run `BROWSER_TEST=1 node --test tests/browser.test.mjs tests/concurrent-edits.test.mjs` for the live browser checks after [browser setup](#optional-dependency-agent-browser).
 
 Run `python3 -I -B tests/android_emulator.py` for the [optional Android integration test](tests/android_emulator.py). It builds a minimal APK whose launcher omits DEFAULT and verifies the installed version, explicit launch and visible text in a disposable emulator. The build uses Android SDK tools directly. The Gradle and apkanalyzer steps are covered by simulations in the core suite.
 
@@ -293,16 +294,32 @@ The [delivery and draft models](tests/delivery.test.mjs) exercise a crash after 
 
 ### How the skills were tested
 
-The [84 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. The [evaluation runner](scripts/behavior.py) collects answers separately from reviews. Its default six cases cover lost confirmations, expired receipts, account changes, a read-only audit, offline verification and migration assessment.
+The [88 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. The [evaluation runner](scripts/behavior.py) collects answers separately from reviews. Its default six cases cover lost confirmations, expired receipts, account changes, a read-only audit, offline verification and migration assessment.
 
 1. Set `run="$(mktemp -d)/trial"` and run `python3 scripts/behavior.py prepare "$run"`. Append `all` for every scenario or list case IDs such as `M2 Z11`. Give each respondent the applicable skill and its prompt JSON only. Save the answer in `$run/answers/<ID>.md`.
 2. Run `python3 scripts/behavior.py review "$run"`. Give each JSON request under `$run/review/` to an independent reviewer. Save its JSON verdict under the same filename in `$run/grades/`. Use separate sessions when possible. Record reused context and repeat the same task on previous and proposed versions in separate directories.
 3. Run `python3 scripts/behavior.py score "$run"`. Exit 0 requires every review to pass, 1 indicates a failed case and 2 flags missing, inconclusive or invalid evidence. The runner checks exact quotes and ties grades to the prompt, criterion and answer. A reviewer judges meaning.
 4. Exercise critical claims in a disposable project. For example, try a partially staged Git file, a payment calculation with a misleading test filter or a page with a blocked click. Confirm a deliberately broken version fails the check.
 
-Run the full battery twice in separate directories. Use `python3 scripts/behavior.py prepare "$run" all` for the original prompts and append `--variations` for the [84 changed conditions](tests/skill-variations.md). Follow the same review steps and run `python3 scripts/behavior.py score "$run" --expect all` for each. For a subset, pass its IDs after `--expect`. Use `--context` at preparation to record the respondent, reviewer and session reuse. Keep the code revision and package files unchanged through scoring. The runner checks the independent selection, catalog, package fingerprints and exact artifact sets. Keep the original run for comparison. Prepare a new run after changes.
+Run the full battery twice in separate directories. Use `python3 scripts/behavior.py prepare "$run" all` for the original prompts and append `--variations` for the [88 changed conditions](tests/skill-variations.md). Follow the same review steps and run `python3 scripts/behavior.py score "$run" --expect all` for each. For a subset, pass its IDs after `--expect`. Use `--context` at preparation to record the respondent, reviewer and session reuse. Keep the code revision and package files unchanged through scoring. The runner checks the independent selection, catalog, package fingerprints and exact artifact sets. Keep the original run for comparison. Prepare a new run after changes.
 
 For automated evaluation, add `--runner /absolute/path/to/adapter` to each of the first two commands. Use trusted, separate adapters for answering and judging. Each receives one JSON request on stdin per process and has 300 seconds. The first outputs plain answer text. The second outputs a JSON object with `status` (PASS, FAIL or NOT VERIFIED), `evidence` (a verbatim excerpt) and `reason`. Configure the responder with the relevant skill and a fresh session. The [runner tests](tests/test_behavior.py) exercise the protocol without external services. CI does not send prompts to a model.
+
+### Select by impact
+
+Run `python3 scripts/behavior.py prepare "$run" --since origin/main` in the proposed checkout. This compares the base commit with the working tree, including staged, unstaged and untracked non-ignored files. Alternatively pass the complete path list with `--changed frontend-engineering/references/screen-states.md`. Include both paths for renames. The [impact map](tests/skill-impact.json) groups reference filenames under the sections that route to them. An entry point change includes its entire package inventory. Each automatic run includes Z3, D7, M2, D9, X1, Z1, G6 and F7 for authorization, account isolation, integrity and recovery. Every reason appears on stdout and in selection.json.
+
+An empty diff, unknown path, invalid map or unavailable base triggers all scenarios. A broken catalog blocks evaluation. Update the map alongside the coverage inventory. CI archives the selected prompts and manifest without running an agent. The explicit smoke and manual modes retain their original scope.
+
+### Compare two versions
+
+Use one copy of the runner and catalog from the proposal. Put the old revision in a separate Git checkout. Keep both trees unchanged until comparison. For example, set `pair=$(mktemp -d)`, `baseline=/absolute/path/to/old-checkout` and `conditions='respondent and judge versions, tools, temperature, seed, package assignments and session policy'` with actual values.
+
+1. Run `python3 scripts/behavior.py prepare "$pair/old" all --packages "$baseline" --context "$conditions"` and `python3 scripts/behavior.py prepare "$pair/new" all --context "$conditions"`. For smaller runs use the same IDs or the same proposal-side impact options twice. Repeat separately with `--variations`.
+2. Collect and review both runs as above. The answer adapter receives the package checkout in `SKILL_ROOT`. Load only assigned skills from there. Isolate sessions and keep the judge blind to package identity. The runner checks executable hashes and declared conditions. It cannot verify hidden model settings, session isolation or what an adapter actually loaded.
+3. Run `python3 scripts/behavior.py compare "$pair/old" "$pair/new" --expect all`. Add `--json > "$pair/report.json"` for CI. Store reports privately alongside the runs. They include prompts, answers, criteria, versions, quoted evidence and reasons. Incompatible runs or unsupported evidence invalidate comparison.
+
+PASS to FAIL is a regression (exit 1), FAIL to PASS an improvement. Both can occur together (`mixed`). Any NOT VERIFIED pair is inconclusive (exit 2 unless a regression takes precedence). Other comparisons exit 0, including unchanged failures. Use `score` separately to require an all-green candidate.
 
 <details>
 <summary>Maintaining the package structure</summary>
@@ -335,16 +352,18 @@ python "$formal/check_retry.py"
 ```
 
 - [Transfer](engineering-gauntlet/scripts/formal/transfer.py) checks reachability, balance conservation, exact debit and credit, and available funds. [Tests](engineering-gauntlet/scripts/formal/test_transfer.py) challenge the rules with generated inputs and deliberately faulty implementations.
-- [Retry model](engineering-gauntlet/scripts/formal/Retry.tla) explores two workers sharing one operation key. The [runner](engineering-gauntlet/scripts/formal/check_retry.py) expects a reachable first effect, a completed safe search and a duplicate effect in the deliberately broken model. That final counterexample is an expected control.
+- [Retry model](engineering-gauntlet/scripts/formal/Retry.tla) explores two workers sharing one operation key. The [runner](engineering-gauntlet/scripts/formal/check_retry.py) checks safety, eventual completion and recovery under [bounded failures and weak fairness](engineering-gauntlet/references/formal-verification.md). It requires two reachability witnesses and counterexamples for missing commit protection, lost durable identity after expiry and disabled restart.
 
 CI runs on pull requests, pushes to `main` or `codex/formal-verification` and manual dispatch. The example results apply to the bundled code and model. For a real project, map the assumptions and transitions to its implementation and verify the actual persistence and external effects.
 
 ## Versions
 
-**engineering-gauntlet 2.16.2**, **frontend-engineering 2.17.2** and **mobile-engineering 1.16.2** strengthen delivery recovery, mixed Git edits, accessible names, dashboard interactions and concurrent draft checks. The evaluation runner verifies the selected inventory and supports a separate variation for every scenario.
+**engineering-gauntlet 2.17.0**, **frontend-engineering 2.18.0** and **mobile-engineering 1.17.0** add worker failure and replay checks, conditional edits across tabs and revision checks after offline restart. The runner selects by impact and compares evidence across checkouts. See the [changelog](CHANGELOG.md).
 
 <details>
 <summary>Earlier versions and testing history</summary>
+
+- **engineering-gauntlet 2.16.2**, **frontend-engineering 2.17.2** and **mobile-engineering 1.16.2** strengthen delivery recovery, mixed Git edits, accessible names, dashboard interactions and concurrent draft checks. The evaluation runner verifies the selected inventory and supports a separate variation for every scenario.
 
 - **engineering-gauntlet 2.16.1**, **frontend-engineering 2.17.1** and **mobile-engineering 1.16.1** tighten package validation, formal results, network and layout checks, Android launch verification and standalone reporting. The repository now tests README commands and supports repeatable evaluation of agent responses.
 
