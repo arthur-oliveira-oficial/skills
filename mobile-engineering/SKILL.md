@@ -1,9 +1,9 @@
 ---
 name: mobile-engineering
-description: "Build, review, and test Android (Kotlin), iOS, React Native, Expo, Capacitor, PWA, and TWA apps. Use for SwiftUI, Xcode builds and tests, Managed App Distribution, mobile UX, gesture discovery, selection modes, interrupted journeys, platform behavior, offline sync, listener cleanup, late callbacks, policy changes, conflict recovery, legacy client compatibility, release readiness, and physical-device checks including adb over USB or Wi-Fi. Também para telas, fluxos e depuração de aplicativos móveis."
+description: "Build, review and test native, cross-platform and installed web apps across mobile toolchains. Use for Android and iOS journeys, mobile technology selection, accessibility, lifecycle, offline sync, conflict recovery, native integrations, PWA and TWA updates, installed client compatibility, device checks, signing and release readiness. Includes Kotlin, SwiftUI, React Native, Expo, Capacitor, Xcode and adb guidance. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.15.0"
+  version: "1.16.0"
 ---
 
 # Mobile engineering
@@ -20,6 +20,14 @@ Bind replaceable reads to the current screen and request. Verify the current err
 For changed calculations, payments, offline queues or concurrent sync, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Include retries, process restarts and duplicate delivery where relevant. Keep device checks. If unavailable, exercise boundary cases and replay failures directly and state any unverified guarantees.
 
 For installed PWAs and TWAs lead install, update, offline and system navigation checks. Coordinate the browser route with `frontend-engineering` and persistent effects with `engineering-gauntlet` when available. Without either, test the relevant boundary directly or state the gap. Deliver a single report separating client observations from server evidence.
+
+## Identify the mobile stack
+
+Honor the requested technology and preserve the current stack for maintenance. A migration assessment compares the current solution with alternatives, including data compatibility, cost and rollback, without editing the app. For an open choice, compare platform coverage, native SDK access, offline needs, team experience, performance and maintenance. Recommend a fit and validate the riskiest integration on each target before relying on it.
+
+Trace the journey through shared code, plugins and the native host. Resolve the owning module's manifest, dependencies, toolchain and build variant against its CI job and installed binary. A native wrapper or a lockfile elsewhere in the workspace cannot identify the UI framework by itself. Resolve conflicts using the actual build and entry point.
+
+Read only the guide for the affected layer. With an unlisted framework, use its project scripts and test harness, keep domain rules independent of UI adapters and apply the same [journey checks](references/verification.md). Test relevant native boundaries. For hardware-dependent features, say what a mock or simulator established and what still requires the target device. For uncertain API or OS support, check official documentation for the resolved SDK and target versions, local bindings and a focused build or runtime probe. Offline, state which claims local evidence supports and what still needs verification.
 
 ## Choose the relevant guide
 
@@ -39,9 +47,9 @@ For branded mobile UI, a visual redesign, or a public-facing page delivered as a
 | Swift, SwiftUI, UIKit, iPhone or iPad navigation | [Apple implementation](references/apple.md) |
 | Xcode schemes, SDKs, simulator destinations, Swift Testing or XCTest | [Xcode builds and tests](references/xcode.md) |
 | ManagedAppDistribution, managed app catalogs or assignments | [Managed App Distribution](references/managed-app-distribution.md) |
-| React Native, platform-specific code, native modules, cross-platform navigation or component kits | [React Native implementation](references/react-native.md) |
+| React Native screens, navigation, component kits or native modules | [React Native implementation](references/react-native.md) |
 | Expo SDK, development builds, Expo Go, config plugins, Prebuild or EAS Update | [Expo workflow](references/expo.md) |
-| Capacitor web assets, native project synchronization, plugins or WebView behavior | [Capacitor](references/capacitor.md) |
+| Capacitor apps and their asset sync, plugins or WebView behavior | [Capacitor](references/capacitor.md) |
 | Installable web apps on Android or iOS, offline behavior and service worker updates | [PWA implementation](references/pwa.md) |
 | Android packaging of a web app, signing or unexpected browser chrome | [Trusted Web Activity](references/twa.md) |
 | Android Studio, running on a physical Android phone over USB or collecting Logcat evidence | [Android USB testing](references/android-usb.md) |
@@ -52,7 +60,5 @@ For branded mobile UI, a visual redesign, or a public-facing page delivered as a
 | Implementing a flow seen in a mobile app, such as a playback queue, offline map, quoted reply or order tracker | [Interaction patterns from 20 apps](references/app-interactions.md) |
 | A screen concept, branded visual hierarchy or component choice | [Patterns and research](references/patterns.md) |
 | A changed flow, accessibility audit or suspected device-specific regression | [Verification](references/verification.md) |
-
-For a shared React Native screen, use the native guide for the specific behavior that differs. In a new app, follow the requested stack. If the user leaves it open, base the choice on target platforms, native integrations, existing team code and the cost of maintaining separate UIs.
 
 Respond in the user's language, defaulting to Brazilian Portuguese when unclear. Follow repository language for persisted artifacts.

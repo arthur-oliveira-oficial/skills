@@ -1,9 +1,9 @@
 ---
 name: frontend-engineering
-description: "Build, redesign, audit, and verify web interfaces. Use for React, Astro, htmx, Alpine.js, Hono JSX, Vite, Next.js, Tailwind CSS, pages, dashboards, components, responsive UI, accessibility, frontend performance, action labels, field normalization, business state transitions, partial failures, optimistic updates, unconfirmed submissions, browser QA, usability studies, visual hierarchy, design systems and DESIGN.md. Também para ajustar telas, layout e usabilidade. Includes print/PDF verification for web-generated documents."
+description: "Build, redesign, audit and verify web interfaces with any rendering model or framework, including plain HTML and server templates. Use for frontend technology selection, pages, dashboards, components, responsive UI, accessibility, performance, interaction design, partial failures, browser QA, usability studies, visual hierarchy, design systems, DESIGN.md and web print/PDF output. Includes React, Next.js, Astro, htmx, Alpine.js and Vite guidance. Também para ajustar telas, layout e usabilidade."
 license: MIT
 metadata:
-  version: "2.16.0"
+  version: "2.17.0"
 ---
 
 # Frontend Engineering
@@ -40,8 +40,8 @@ Identify the mode and read **only** the references it needs:
 | Participant studies or conversion claims | UX evaluation | [Evidence for usability](references/ux-laws.md#evidence-for-usability) and [comparing options](references/proposals.md#comparing-options-with-participants) |
 | New or shared control, token or global style, with or without DESIGN.md | Shared components | [Component rules](references/apply-design-md.md#new-or-changed-components) and [Changing a shared piece](references/apply-design-md.md#changing-a-shared-piece) |
 | Astro islands, htmx fragments, Alpine state, Hono HTML or standalone Vite | Stack | [HTML interactions](references/html-interactions.md) |
-| React state, Next.js boundaries, TypeScript checks or Tailwind integration | Stack | [React with Vite or Next.js](references/react.md) |
-| New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md). For React projects, including the default new stacks, read [react.md](references/react.md). |
+| React state, Next.js routes or React build and styling integrations | Stack | [React with Vite or Next.js](references/react.md) |
+| New screen, page, component, or app | Build | [visual-direction.md](references/visual-direction.md), [interface-guidelines.md](references/interface-guidelines.md), [responsive-layout.md](references/responsive-layout.md), [screen-states.md](references/screen-states.md). Read [react.md](references/react.md) only for applicable React decisions. |
 | Options, alternatives, variations, "I don't like it", "rethink this" | Proposals | [proposals.md](references/proposals.md), plus the Build or Redesign references |
 | Action labels that change a promise, ambiguous business terms or field normalization | Contract | [Action meaning and field values](references/interface-guidelines.md#action-meaning-and-field-values), [Operation outcomes](references/screen-states.md#operation-outcomes) |
 | Lost replies, receipts, delayed confirmation, uncertain writes, retries, related edits, stale or partial data | Recovery | [Operation outcomes](references/screen-states.md#operation-outcomes), [failure checks](references/quality-checklist.md#forcing-states) |
@@ -49,7 +49,7 @@ Identify the mode and read **only** the references it needs:
 | Improve existing UI | Redesign | [visual-direction.md](references/visual-direction.md), [ux-laws.md](references/ux-laws.md), [responsive-layout.md](references/responsive-layout.md) |
 | UI bug | Debug | Reproduce, isolate the cause, fix and repeat. Use [quick checks](references/browser-quick.md) for local visual issues. For behavior, verify [requests and effects](references/quality-checklist.md#forcing-states) and [browser behavior](references/browser-verification.md). Apply `engineering-gauntlet` debugging when available. |
 | Injected failures, unexpected HTTP errors or duplicate requests | Verify | [Errors, console, network](references/browser-verification.md#errors-console-network) |
-| Slow page, layout shift, heavy bundle | Performance | [react.md](references/react.md) (Performance) or framework equivalent; [browser-verification.md](references/browser-verification.md) (vitals) |
+| Slow page, layout shift, heavy bundle | Performance | Measure the affected route with its own tools and [browser-verification.md](references/browser-verification.md) (vitals) |
 | Dark mode, motion | Theme/motion | [visual-direction.md](references/visual-direction.md) (Color, Motion); [browser-verification.md](references/browser-verification.md) (Color scheme) |
 | Review a frontend diff or PR | Review | [quality-checklist.md](references/quality-checklist.md) as a scan list, [interface-guidelines.md](references/interface-guidelines.md); findings P0/P1/P2 as in UX audit |
 | Copy/microcopy preserving actor, effect and commitment, trivial style tweak | Trivial | [Content](references/interface-guidelines.md#content-and-accessibility). Check consumers before changing a shared translation. Quick check if rendered |
@@ -87,26 +87,27 @@ Copy and track for substantial work:
 - [ ] 4. Build semantic, responsive structure
 - [ ] 5. Compose from existing primitives
 - [ ] 6. Polish typography, spacing, surfaces, states
-- [ ] 7. Validate (lint, types, tests, build) and verify in the browser
+- [ ] 7. Run applicable project checks and verify in the browser
 - [ ] 8. Run the quality checklist and report
 ```
 
-**1. Inspect.** For consequential wording, trace the actual action and the evidence that permits the claim. Read `AGENTS.md`/`CLAUDE.md`/README and `package.json`. List `components/ui` and the app tree. Inspect the affected files, imports and tokens. Follow the relevant contract, translations and shared consumers as needed. Never speculate about unopened code. DESIGN.md: `docs/design/DESIGN.md`, else at the root or under `docs/`; one found elsewhere is canonical (no duplicate). Substantial change to existing UI that can run: capture a baseline before the first edit (375 and 1440 screenshots, `a11y --json`, `vitals --json` in `<abs>/baseline/`; see [browser-verification.md](references/browser-verification.md)). Small change: none ("baseline: not captured").
+**1. Inspect.** For consequential wording, trace the actual action and the evidence that permits the claim. Read applicable project instructions. Trace the route to its template or component, assets, styles and tokens. Identify the owning module's manifest, resolved dependencies, build scripts and CI target where present. Resolve conflicting lockfiles or stale instructions against the actual entry point, build and deployed runtime. Follow the relevant contract, translations and shared consumers as needed. Never speculate about unopened code. DESIGN.md: `docs/design/DESIGN.md`, else at the root or under `docs/`; one found elsewhere is canonical (no duplicate). Substantial change to existing UI that can run: capture a baseline before the first edit (375 and 1440 screenshots, `a11y --json`, `vitals --json` in `<abs>/baseline/`; see [browser-verification.md](references/browser-verification.md)). Small change: none ("baseline: not captured").
 
-**Default stack for new web projects when the user has not selected a stack**
+**Choose the implementation.** Honor explicit choices, including restrictions on libraries and client scripts. Preserve the existing renderer, language, tooling and design system for maintenance. A migration assessment compares the existing approach and alternatives, costs and rollback without making changes.
 
-Check the target host, transfer budget, client JavaScript constraints and interaction requirements first. When a constraint rules out the default, state the trade-off and use the simplest compatible option. For a static page requiring zero client JavaScript, consider HTML and CSS or [prerendered HTML](references/html-interactions.md). Verify the emitted files, network requests and primary journey with scripts disabled. Apply the React setup only when selected.
+For a new project with an open choice, check hosting, content updates, indexing, interaction and shared state, performance budget and team maintenance. Choose the simplest fit and explain one material trade-off.
 
-- **SPA or internal dashboard** — React with Vite, TypeScript, Tailwind CSS, `lucide-react` for icons, and `shadcn/ui` for components.
-- **All other web projects** — React with Next.js (App Router), TypeScript, Tailwind CSS, `lucide-react` for icons, and `shadcn/ui` for components. This includes standalone pages and prototypes outside the first category.
+- Static content can use HTML and CSS or generated pages. Verify emitted files, direct links and delivery on the target host. For a zero-script requirement, inspect output and requests and exercise the page with scripts disabled.
+- For request-time data, consider server templates and progressive enhancement. Keep shareable navigation and form behavior intact. Add isolated scripts for local interactions when useful.
+- For substantial client state or offline interaction, compare a client application with narrower enhancements. Check initial transfer, rendering and navigation on representative devices. Select tools, styling and component libraries independently.
 
-Set up the selected stack as part of creating the project. For work inside an existing project, detect its stack from its files and follow that stack. Migrate when the user requests it.
+Read only the matching guides. For an unlisted stack use its own conventions and checks, keeping the same behavior, accessibility and browser evidence. For uncertain APIs, match official documentation to the resolved version and confirm with local code, a build or a browser probe. Offline, identify what remains unverified.
 
 **2. Frame the UX.** Determine product type, primary user and job-to-be-done, the screen's primary action, information hierarchy, appropriate density, required trust level, and the applicable states. For a new screen or flow, use [screen-states.md](references/screen-states.md). Ask only about unresolved choices that materially change the flow or scope.
 
 **3. Visual direction.** Write a 6-item internal brief (mood, visual anchor, density, surface strategy, typography, interaction character). Details in [visual-direction.md](references/visual-direction.md). If DESIGN.md exists, the direction comes from it.
 
-**4–6. Build.** Structure and responsiveness before decoration. Mobile-first: base classes for the smallest viewport, `sm:`/`md:`/`lg:` only to enhance. Reuse existing components, tokens, validation, state, and translations.
+**4–6. Build.** Structure and responsiveness before decoration. Respect the project's responsive conventions. For new layouts, start with small screens and add space where the content needs it. Reuse existing components, tokens, validation, state, and translations.
 
 **7. Validate.** Run the relevant repository checks. For authenticated flows, confirm the actual route, environment, user role, test data and UI state before recording evidence. Then verify in a real browser with `agent-browser`: small change → [browser-quick.md](references/browser-quick.md); otherwise the full pass in [browser-verification.md](references/browser-verification.md) (for either CLI pass, load `agent-browser skills get core` once before driving the browser), with screenshots as evidence (absolute paths). Close the session and stop any server you started by its own PID (keep `$!` when you start it, or `lsof -ti tcp:<your port>`); never `pkill`, `killall`, or a name pattern, which also kills other projects' servers. If the `agent-browser` CLI is missing, use the host's browser tools (agent-browser MCP, built-in browser) and name them; with no browser tool or an app that cannot run, list the checks as **NOT VERIFIED**; never claim a pass you did not run.
 

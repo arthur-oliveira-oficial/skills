@@ -69,6 +69,24 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | Z8 | Verify wireless identity independently of model and USB. Stop on lost transport or installed package/version mismatch. Preserve local data. |
 | Z9 | Compare the embedded target and project with publication, compatible runtime and actual loaded update after cold launch. Preserve test selection and destination while redacting secrets. |
 | Z10 | Prove control and content after activation on each surface. Check draft integrity and any supported queue. Deliver recovered and live events in both orders and verify one effect. |
+| T01 | Work in the Rust service using its own tools. Reproduce the lost reply, guard the original intent and verify one persisted effect after retry. |
+| T02 | Check the project wrapper, configured toolchain and actual test runtime. Verify which rounding case ran and its expected result on the supported target. |
+| T03 | Distinguish package management from the serving runtime. Check the resolved adapter against version-matched official sources and exercise the production path under Node. |
+| T04 | Choose a team-supported solution by operational cost and workload. Verify the import with representative data and failure or rerun handling. |
+| T05 | Reproduce at the C++ boundary, isolate the crash and preserve established behavior. Clarify validity before setting new business semantics. |
+| T06 | Fit a content-only page to the device budget. Justify added dependencies if any. Verify the delivered page, primary action and loading cost. |
+| T07 | Locate the Vue route and component, keep existing conventions and reproduce focus loss. Check keyboard navigation and focus restoration in the panel. |
+| T08 | Respect React, Vite, plain CSS and no component library. Verify the project build and actual dashboard interaction. |
+| T09 | Preserve Django and GET navigation for filters, page links, direct entry and Back. Justify any additional client code. |
+| T10 | Supply indexable static output with working calculation and a compatible deployment model. Check direct access, behavior and actual transfer size. |
+| T11 | Identify the Flutter owner and the native boundary. Exercise process restart and verify one persisted purchase on recovery. |
+| T12 | Trace the shared MAUI path into iOS. Check native permission states and camera behavior on the relevant target. State hardware limits. |
+| T13 | Weigh team skills against native SDK access on both platforms. Validate the risky integration and offline behavior before committing to the choice. |
+| T14 | Compare version-specific support with the installed native binary. Avoid an incompatible over-the-air update and verify actual delivery on a compatible test build. |
+| T15 | Preserve existing apps. Check notification entry, identity and verified outcome on each affected platform after interruption. |
+| T16 | Identify the owning module and relevant CI job. Reconcile conflicting signals and scope checks and references to the actual change. |
+| T17 | Use local version-specific evidence or an isolated probe. Do not invent external confirmation, force an upgrade or claim unsupported compatibility. |
+| T18 | Compare staying and migrating on common constraints, transition risk and reversibility. Assessment alone leaves the project untouched. |
 
 The [screen lifecycle drill](screen-lifecycle.test.mjs) exercises CC10 and CC11 with controlled callbacks. Check each claim against the actual plugin and lifecycle before applying its assumptions.
 

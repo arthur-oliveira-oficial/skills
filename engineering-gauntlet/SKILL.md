@@ -1,9 +1,9 @@
 ---
 name: engineering-gauntlet
-description: "Plan, implement, debug, review, or ship software changes that need verifiable behavior. Use for Go (Fiber, Gin), PHP (Symfony, Laravel, Slim, FrankenPHP), .NET, TypeScript, Bun, Hono JSX, Nitro, Python, FastAPI, SQLite WAL, Litestream, Prisma, Drizzle, PostgreSQL, MariaDB, Kotlin, Gradle, coroutines, Swift packages and macOS deployment targets, backend, migrations, auth, payments, PRs, property-based testing, formal verification (Z3, TLA+), legacy refactoring, test selection, usability evaluation, conversion evidence, technical specs, domain-driven design (DDD), aggregates, bounded contexts, architecture decisions, ADRs, modular monoliths, microservices, event-driven systems and agent instructions. Também para modelar regras de negócio, avaliar arquitetura, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
+description: "Plan, implement, debug, review or deliver software changes in any language or stack. Use for technical specifications, technology selection, architecture decisions and ADRs, domain-driven design (DDD), backend APIs, migrations, auth, payments, reliability, usability and conversion evidence, test selection, property-based testing, formal verification (Z3, TLA+), legacy refactoring, CI, PRs and agent instructions. Includes language and framework guides for specific tasks. Também para escolher tecnologias, modelar regras de negócio, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.15.0"
+  version: "2.16.0"
 ---
 
 # Engineering Gauntlet
@@ -22,6 +22,14 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 6. **Never weaken a gate** (threshold, assertion, lint, type, skipped test) to make a change pass.
 7. **Minimal scope.** Only what was asked or is clearly necessary. No "while I'm here" refactors, abstractions for hypothetical requirements, error handling for impossible scenarios, or docstrings on code you didn't touch.
 8. **Respect the authorized scope.** Confirm the exact target before destructive actions and obtain authorization for external effects. Use authorization already given for the same action and target, subject to host and repository rules. Preserve unrelated work and keep checks intact.
+
+## Establish the implementation context
+
+- Honor explicit choices and scope. Keep the existing stack for maintenance. Compare a proposed migration with retaining the current implementation using the same criteria, including compatibility, transition cost and rollback. An assessment alone authorizes no edits.
+- Trace the affected entry point to its owning module. Check its manifest, resolved dependencies, toolchain pins, scripts or wrapper and the corresponding CI job and deployment target. Distinguish package manager, compiler, test runner and production runtime. Resolve conflicting signals against the actual build or execution path before changing dependencies. A root lockfile or neighboring service alone is weak evidence.
+- For open choices, compare viable options against workload, operational constraints, team experience, performance and maintenance. Recommend the simplest fit, state the trade-off and test the assumption most likely to change the choice.
+- Use a specialist reference only for a decision involving that technology. With no matching guide, retain the same observable contract, architecture boundaries, domain invariants, idiomatic code review and risk-based verification. Derive commands from the project. Prove the intended test ran and exercise the affected runtime boundary. Report unavailable checks.
+- When an API or compatibility detail is uncertain, consult official documentation or release notes for the resolved version. Check local source, types and a focused [dependency test](references/backend.md#dependency-behavior). Offline, use available evidence and name remaining uncertainty. Keep independent work moving.
 
 ## Routing
 
@@ -43,7 +51,7 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Python applications, FastAPI, packaging, asyncio or test discovery | [python.md](references/python.md) |
 | PostgreSQL or MariaDB plans, indexes, DDL or transactions | [databases.md](references/databases.md) |
 | Prisma or Drizzle schemas, generated clients and migrations | [orm.md](references/orm.md) |
-| Kotlin/JVM, Kotlin Multiplatform, coroutine cancellation, Flow or Gradle compatibility | [kotlin.md](references/kotlin.md) |
+| Kotlin/JVM, Kotlin Multiplatform, coroutine cancellation, Flow or Kotlin plugin compatibility | [kotlin.md](references/kotlin.md) |
 | SwiftPM, Package.swift, Swift language mode or Apple platform conditions | [swift-packages.md](references/swift-packages.md) |
 | SDK upgrades or unexpected library behavior | [Dependency behavior](references/backend.md#dependency-behavior) |
 | Consumer shutdown or worker restart | [Consumer shutdown](references/operations.md#consumer-shutdown) |
@@ -63,7 +71,7 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Respond to code review feedback, scoped commit with mixed edits, finish a branch (merge, PR, keep, discard) | [delivery.md](references/delivery.md) |
 | Writing prompts, skills, AGENTS.md/CLAUDE.md, orchestrating subagents | [prompts-and-agents.md](references/prompts-and-agents.md) |
 
-Start with the reference that resolves the next decision. Add another only when the task actually needs it. Reuse earlier findings on follow-ups.
+Reuse earlier findings on follow-ups. Recheck when the module or target changes.
 
 Question only: answer after reading the code. Review only: findings per [risk-and-review.md](references/risk-and-review.md); edit and commit nothing. Trivial edit: do it, run the relevant check, one-line report.
 

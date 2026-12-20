@@ -27,13 +27,13 @@ Verify the combination from the route and build scripts. For Astro, htmx, Alpine
 | `components.json` and `components/ui/*` | shadcn/ui installed |
 | `@radix-ui/*`, `@base-ui/react`, `@base-ui-components/*`, `react-aria-components`, `@headlessui/react` | Headless primitives |
 | `@mui/*`, `antd`, `@chakra-ui/*`, `@mantine/*` | Existing component library |
-| `pnpm-lock.yaml` / `yarn.lock` / `bun.lock` / `bun.lockb` / `package-lock.json` | Package manager to use |
+| `pnpm-lock.yaml` / `yarn.lock` / `bun.lock` / `bun.lockb` / `package-lock.json` | Package manager candidates. Confirm the active workspace, manager pin and CI install command. |
 
 Record the detected combination in the final report. Use the established components and theming when maintaining an existing project.
 
 ## New projects
 
-For new React projects follow the stack rule in [SKILL.md](../SKILL.md#workflow) and use the framework guidance below. Set up Tailwind CSS, `shadcn/ui`, and `lucide-react` in the TypeScript project alongside the selected framework.
+After React is chosen in the [project workflow](../SKILL.md#workflow), select only the sections relevant to the actual router, rendering model, build tools and styling. React can use plain CSS and JavaScript. Adopt TypeScript, a CSS framework or a component or icon library only when requested or justified separately.
 
 ## Next.js (App Router)
 
@@ -42,7 +42,7 @@ Check [Next.js docs](https://nextjs.org/docs) for the installed version. Follow 
 - Components are Server Components by default. `"use client"` only where there is interactivity or browser APIs, on the smallest possible component. Never make a whole page client-side because of one control.
 - Start independent [server reads](https://nextjs.org/docs/app/getting-started/fetching-data) together after required access checks. Separate request deduplication from persistent caching. Specify freshness per resource and test a second visit after mutation. Keep private data scoped to its owner.
 - Across [server and client boundaries](https://nextjs.org/docs/app/getting-started/server-and-client-components), pass only serializable, necessary data. Keep credentials and database access on the server. Verify that initial server markup matches the first client render.
-- Use `loading.tsx`, `error.tsx`, and `not-found.tsx` for route states; `<Suspense>` for partial streaming.
+- Use route state files with the project's extension (e.g. `loading.tsx`, `error.tsx` and `not-found.tsx`); `<Suspense>` for partial streaming.
 - For [Server Actions](https://nextjs.org/docs/app/getting-started/mutating-data), authenticate, authorize the resource and validate input inside the action. A hidden control does not prevent direct requests. Exercise pending, rejected, duplicate and successful submissions. Refresh or invalidate the affected view using the project's cache strategy.
 - Run the project's lint, type checks and production build separately. Where supported, [next typegen](https://nextjs.org/docs/app/api-reference/cli/next) generates route types before a standalone check. Check a direct URL load, client navigation and browser hydration.
 - `next/image` for images, `next/font` for fonts, `next/link` for navigation, `metadata` for `<title>`.
@@ -53,16 +53,16 @@ Check [Next.js docs](https://nextjs.org/docs) for the installed version. Follow 
 - For a client-only SPA the browser renders the app. Confirm whether SSR or a framework plugin changes that assumption. Do not use Next APIs (`next/image`, `next/link`, `next/font`).
 - **Routing:** use the existing router (React Router, TanStack Router). Navigate with `<Link>`; filter/tab/pagination state in the URL (`useSearchParams` or typed search params).
 - **Code splitting:** `React.lazy` + `<Suspense>` per route; load heavy modules on demand.
-- **Data:** TanStack Query (or the project's pattern) for caching, loading, errors, retries, and optimistic updates. Avoid scattered manual `useEffect` + `fetch`.
+- **Data:** Follow the project's data pattern for caching, loading, errors, retries and optimistic updates. Use TanStack Query where selected. Avoid scattered manual `useEffect` + `fetch`.
 - **Route states:** error boundaries per route/area; `Suspense` fallbacks with skeletons.
 - **Images:** explicit `width`/`height`, `loading="lazy"` below the fold, `fetchPriority="high"` in React JSX/TSX for the critical hero (plain HTML uses `fetchpriority="high"`). Use modern formats (AVIF/WebP) and type-check against the installed React types.
 - **Fonts:** self-host (e.g. `@fontsource/*` or files in `public/`) with `font-display: swap` and `<link rel="preload">` for critical fonts in `index.html`.
 - **Title/meta:** update `document.title` per route (the router usually offers a mechanism).
 - **Alias:** confirm `@/` in `vite.config.*` (`resolve.alias`) and `tsconfig` (`paths`) before using it.
 - **Environment variables:** inspect the configured [Vite exposure prefix](https://vite.dev/guide/env-and-mode), which defaults to `VITE_`. Treat all values embedded into browser code as public.
-- Run the [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) check for each affected project. A root config may contain only references. Use the repository's build-mode script or target the browser config with `tsc -p tsconfig.app.json --noEmit` when appropriate. Check tooling separately. Run lint and `vite build`, then exercise the output with `vite preview`.
+- For typed projects, run the [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) check for each affected project. A root config may contain only references. Use the repository's build-mode script or target the browser config with `tsc -p tsconfig.app.json --noEmit` when appropriate. Check tooling separately. Run lint and `vite build`, then exercise the output with `vite preview`.
 
-For a regression check, include this minimal example in a disposable TSX file covered by the app's type check. Confirm the file is selected. With React types enforcing the prop name, lowercasing `fetchPriority` should fail and the original should pass.
+For a TypeScript regression check, include this minimal example in a disposable TSX file covered by the app's type check. Confirm the file is selected. With React types enforcing the prop name, lowercasing `fetchPriority` should fail and the original should pass.
 
 ```tsx
 export const hero = <img alt="Hero" src="hero.webp" width={480} height={240} fetchPriority="high" />
@@ -90,11 +90,11 @@ For a Next.js project using v4, follow its [PostCSS integration](https://tailwin
 
 ## shadcn/ui
 
-Initialize `shadcn/ui` with its CLI for the chosen framework when creating a project. Use TypeScript and the project's Tailwind theme. Customize the generated components to match the visual direction and preserve their accessible behavior.
+Only initialize `shadcn/ui` when selected. Match the project's language, styling and theme configuration. Customize the generated components to match the visual direction and preserve their accessible behavior.
 
 1. Read `components.json` (style, aliases, `rsc: true/false`, Radix or Base UI base).
 2. Inspect the existing `components/ui/*`.
-3. Add only what is needed with the CLI using the project's package manager (`pnpm dlx shadcn@latest add --yes …`, `npx shadcn@latest add --yes …`, `bunx …`); pass `--yes` so the CLI does not block on prompts.
+3. Use a compatible CLI version and the project’s package manager. Add only the needed components and review generated changes for unintended overwrites.
 4. In **Vite**, confirm `rsc: false` and the `@/` alias are configured; `"use client"` in components is irrelevant.
 5. Compose from existing primitives; customize to the visual direction while preserving accessible behavior.
 6. Do not hand-recreate a complex primitive (Dialog, Popover, Combobox, DropdownMenu, Tabs, Tooltip) that shadcn already provides.
@@ -117,7 +117,7 @@ Initialize `shadcn/ui` with its CLI for the chosen framework when creating a pro
 
 ## Icons
 
-Use `lucide-react` in new projects and follow the established icon strategy in existing ones. Import icons individually and use a consistent size per context. Provide an accessible name for icon-only controls and set `aria-hidden="true"` on decorative icons. Conventional Lucide icons include `Search`, `Settings`, `Plus`, `Trash2`, `Pencil`, `ExternalLink`, `Ellipsis`, `X`, and `Menu`.
+Follow the established icon strategy. Where icons are needed, consider existing assets or an appropriate library such as `lucide-react`. Import icons individually and use a consistent size per context. Provide an accessible name for icon-only controls and set `aria-hidden="true"` on decorative icons. Conventional Lucide icons include `Search`, `Settings`, `Plus`, `Trash2`, `Pencil`, `ExternalLink`, `Ellipsis`, `X`, and `Menu`.
 
 ## Performance
 
@@ -134,7 +134,7 @@ Use `lucide-react` in new projects and follow the established icon strategy in e
 
 Follow `responsive-layout.md` for size classes, per-device patterns, input modality, and the testing protocol. In code:
 
-- Mobile-first Tailwind: base classes for compact, then `sm:`/`md:`/`lg:`/`xl:`.
+- When using mobile-first Tailwind, use base classes for compact, then `sm:`/`md:`/`lg:`/`xl:`.
 - Reusable components use container queries (`@container`, `@md:`) instead of viewport breakpoints.
 - Layout switches that change the component tree (e.g. sidebar ↔ drawer) prefer CSS; when JS is needed, use a `matchMedia` hook that is SSR-safe in Next.js (render a CSS-hidden fallback first, avoid hydration mismatch).
 - Never branch on user agent.

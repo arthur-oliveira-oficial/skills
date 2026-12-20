@@ -11,9 +11,9 @@ Identify the workspace package, scripts, lockfile, actual production runtime, te
 
 ## Bun
 
-Use the [Bun docs](https://bun.com/docs) for the installed version. With a committed Bun lockfile, use [bun install --frozen-lockfile](https://bun.com/docs/pm/cli/install) for reproducible CI installs. Preserve the workspace root and lockfile format. Investigate a missing native binary or blocked install script before trusting a dependency.
+Use the [Bun docs](https://bun.com/docs) for the installed version. When Bun manages this workspace and its lockfile is committed, use [bun install --frozen-lockfile](https://bun.com/docs/pm/cli/install) for reproducible CI installs. Preserve the workspace root and lockfile format. Investigate a missing native binary or blocked install script before trusting a dependency.
 
-Run the declared scripts with `bun run <script>`. For the Bun test runner use `bun test` with a focused path first. Executing [TypeScript in Bun](https://bun.com/docs/runtime/typescript) or building a bundle does not establish type correctness. Run the compiler separately. For a runtime migration exercise process startup, environment loading, driver compatibility and shutdown on the actual target.
+When the project uses Bun as its script runner, run declared scripts with `bun run <script>`. Verify the production entry point under its configured runtime separately. For the Bun test runner use `bun test` with a focused path first. Executing [TypeScript in Bun](https://bun.com/docs/runtime/typescript) or building a bundle does not establish type correctness. Run the compiler separately. For a runtime migration exercise process startup, environment loading, driver compatibility and shutdown on the actual target.
 
 ## Hono HTTP contracts
 

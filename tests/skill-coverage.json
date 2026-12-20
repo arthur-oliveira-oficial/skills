@@ -21,5 +21,11 @@
     "engineering-gauntlet": "Z2 Z3 Z4",
     "frontend-engineering": "Z5 Z6 Z7",
     "mobile-engineering": "Z8 Z9 Z10"
+  },
+  "Technology choices": {
+    "engineering-gauntlet": "T01 T02 T03 T04 T05",
+    "frontend-engineering": "T06 T07 T08 T09 T10",
+    "mobile-engineering": "T11 T12 T13 T14 T15",
+    "each": "T16 T17 T18"
   }
 }

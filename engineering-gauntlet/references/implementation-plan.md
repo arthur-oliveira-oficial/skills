@@ -96,7 +96,7 @@ A task (`TASK-01.1`) is the **smallest unit with its own test cycle and a delive
 Each task contains:
 - **Files:** to create/modify, each with one clear responsibility.
 - **Interfaces:** what it consumes from earlier tasks and produces for later ones (types, functions, endpoints, events).
-- **Steps** as checkboxes in TDD order:
+- **Steps** as checkboxes in TDD order. Substitute the owning module's paths, APIs and test commands in this example.
   ```markdown
   - [ ] Write test `rejects_cancel_when_shipped` asserting 409 + `ORDER_ALREADY_SHIPPED`
   - [ ] Run `pnpm test orders/cancel` → expect FAIL (missing guard)

@@ -1,6 +1,6 @@
 # Verify the mobile journey
 
-Choose checks that exercise the changed behavior. Use the app's existing test harness, scheme, build variant and device targets. Record the OS, device or simulator, action and observed outcome. A simulator can exercise navigation and layout. Physical hardware is valuable when the claim concerns camera behavior, haptics, sustained frame rate or a particular fold posture.
+Choose checks that exercise the changed behavior. Use the app's existing test harness, scheme, build variant and device targets. Record the OS, device or simulator, action and observed outcome. A simulator can exercise navigation and layout. A permission simulation can verify the UI response. Confirm actual camera capture, haptics, sustained frame rate or a particular fold posture on representative hardware before claiming device behavior. If unavailable, identify the exact unverified operation.
 
 | Change | Exercise | Observable result |
 | --- | --- | --- |
@@ -15,7 +15,9 @@ Choose checks that exercise the changed behavior. Use the app's existing test ha
 
 For filtered tests, confirm the intended case ID actually ran on the expected build variant and destination. Report skips separately. If output shows only a successful build or file, inspect the detailed report or rerun without the filter. Leave the case unverified until identified.
 
-For Kotlin, discover the app's variant tasks with `./gradlew :app:tasks --all` (substitute the actual module). For a plain debug variant, use `./gradlew :app:testDebugUnitTest` for local tests and `./gradlew :app:connectedDebugAndroidTest` for instrumentation on intended connected targets. Check reports for executed cases and skips.
+For a shared framework, use its own runner to check shared logic, screen state and error handling. Test platform bindings separately on the affected installed builds, including permission changes, backgrounding and reentry when relevant. A host-only build cannot prove that the shared UI or a hardware integration works. Follow only applicable examples below.
+
+For Android projects using Gradle, discover the app's variant tasks with `./gradlew :app:tasks --all` (substitute the actual module). For a plain debug variant, use `./gradlew :app:testDebugUnitTest` for local tests and `./gradlew :app:connectedDebugAndroidTest` for instrumentation on intended connected targets. Check reports for executed cases and skips.
 
 For Swift, use the target's Swift Testing or XCTest suite and run the affected UI flow on an eligible destination. See [Xcode builds and tests](xcode.md).
 

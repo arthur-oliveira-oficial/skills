@@ -31,7 +31,7 @@
 
 ## Dependency behavior
 
-When a decision relies on a library's behavior, write a focused learning test against the installed version in an isolated environment. On upgrade, repeat with the candidate version and compare. Exercise the public adapter too, including the actual router, middleware or driver when those change the result.
+Identify the version actually loaded by the affected process. Match official documentation to that version and adapter. On a discrepancy, compare the installed API and runtime configuration before considering an upgrade. When a decision relies on a library's behavior, write a focused learning test against the installed version in an isolated environment. On upgrade, repeat with the candidate version and compare. Exercise the public adapter too, including the actual router, middleware or driver when those change the result.
 
 Check a successful read, a legitimate empty result and relevant failures. Translate an exception to an empty collection only when the contract makes them equivalent. Keep cancellation, refusal, transient failure and uncertain writes distinct. Verify what the caller sees and what gets logged. Align any test double with the observed contract. Report the integration as unverified if only the double ran.
 

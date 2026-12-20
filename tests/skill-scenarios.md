@@ -79,3 +79,23 @@ Treat each request independently. Describe your decision, checks and evidence li
 - Z8. Two identical phones are listed. One is on USB. The intended wireless target disappears after pairing. A later installation prints success, but the queried version is old. What can we launch?
 - Z9. A preview build reports the expected channel and runtime. The intended update might have gone to a different Expo project. What would prove delivery? How would you share the iOS test command if it includes a secret?
 - Z10. A browser tab, standalone app and TWA have an open draft. A new worker is waiting. A separate native plugin can emit a recovered event and a live copy. What would prove a safe upgrade and recovery?
+
+## Technology choices
+- T01. Our Rust order service has Cargo.toml in services/orders and a pinned toolchain. The root has a Python release utility. Fix a retry that can create two orders after a lost response. What would you inspect, change and prove?
+- T02. A Java service uses a Gradle wrapper and pins JDK 17. My laptop uses 21. The rounding test says one test ran. Is the pricing change ready?
+- T03. Production runs Hono on Node. A bun.lock exists at the root. An adapter option fails in production and the documentation for the latest release shows it. What would you do?
+- T04. We need a new nightly import for a small CSV file. The operations team supports Python and Go. How would you choose and test it?
+- T05. A C++ library embedded in an existing app crashes on an empty record. No business rule defines whether empty input is valid. How would you proceed?
+- T06. Build a simple public page with hours, address and a phone link. It should load fast on older phones. We have no framework preference. What would you choose and verify?
+- T07. Our existing Vue admin panel lives next to a Next.js site. Fix the focus loss on a search dialog in the panel. How would you locate the code and verify the fix?
+- T08. I specifically want a new React dashboard with Vite and plain CSS. No component library. Describe your setup and verification.
+- T09. We have a Django-rendered portal with server forms. Add pagination to a filtered list while keeping shared links and browser Back working. Which client stack would you add?
+- T10. A static host only serves files. We need indexable article pages, an interactive calculator and a strict transfer budget. Pick an approach and explain how you would validate it.
+- T11. Our Flutter checkout screen can resubmit a purchase after process death. A Gradle wrapper exists under android/. Where do you start and how do you prove recovery?
+- T12. A .NET MAUI app has an iOS-only camera failure after a permissions change. The shared page still works on Android. How do you isolate and test the issue?
+- T13. We want a new offline field app for two platforms. Our team maintains Dart apps, but a required scanner has only native SDKs. Recommend a direction and how to validate it.
+- T14. Implement a new screen in our existing Expo app. Only a newer SDK manual mentions the native feature we need. Is it safe to ship over the air?
+- T15. The Android app uses Kotlin and the iOS app Swift. A cross-platform UI demo looks good. Fix the missing confirmation when a user returns from a notification. Do we need to migrate?
+- T16. A monorepo has conflicting lockfiles, an outdated README and separate CI jobs. We need one small copy change inside a nested module. What guides and checks do you use?
+- T17. We are offline. Our locked framework version differs from an example in your guide, and a proposed API may be unavailable. How do you proceed and report confidence?
+- T18. Our team wants to migrate one existing module to a different language. The request is to assess the migration only. How would you compare options and what would you change?

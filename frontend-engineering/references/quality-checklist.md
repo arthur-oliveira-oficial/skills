@@ -85,4 +85,4 @@ Items above without a command are judgment items: say how you checked them (code
 - [ ] `"use client"` only where needed (Next.js).
 - [ ] Remove dead code, unused imports and debug output. Label and list provisional content in review drafts. No unresolved placeholders in release content.
 - [ ] No unjustified new dependencies.
-- [ ] Lint, typecheck, tests, and build run — results reported with the exact command. Anything not run is declared.
+- [ ] Report applicable lint, type, test and build checks with their exact commands. Separate checks that do not apply from checks that could not run. Verify static output directly when there is no build.

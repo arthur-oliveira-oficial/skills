@@ -36,6 +36,28 @@ for (const skill of ['engineering-gauntlet', 'frontend-engineering', 'mobile-eng
   test(skill + ' works as a standalone package', t => fixture(t, skill).check(0, /ok: 1 skill/));
 }
 
+// Link checks catch an orphan, but deleting both a guide and its link can
+// silently drop specialist coverage. Keep the minimum inventory explicit.
+const specialistGuides = {
+  'engineering-gauntlet': [
+    'dotnet', 'go-http', 'kotlin', 'php', 'python', 'swift-packages',
+    'typescript-bun-hono', 'databases', 'orm', 'sqlite'
+  ],
+  'frontend-engineering': ['html-interactions', 'react'],
+  'mobile-engineering': ['android', 'apple', 'capacitor', 'expo', 'pwa', 'react-native', 'twa', 'xcode']
+};
+
+for (const [skill, names] of Object.entries(specialistGuides)) {
+  test(skill + ' retains its specialist guides', () => {
+    for (const name of names) {
+      const file = join(repo, skill, 'references', name + '.md');
+      const lines = visibleLines(readFileSync(file, 'utf8').split(/\r?\n/));
+      assert.ok(Array.from(lines).some(({ heading, prose }) =>
+        !heading && prose.trim() && !/^(?:TODO|TBD|FIXME)\b/i.test(prose.trim())), 'Empty guide: ' + file);
+    }
+  });
+}
+
 const description = readFileSync(join(repo, 'frontend-engineering', 'SKILL.md'), 'utf8')
   .match(/^description: .*$/m)[0];
 
@@ -213,6 +235,7 @@ test('malformed escapes identify the source instead of crashing', t => {
 // Keep these separate from the general Markdown checker. An existing guide
 // may have valid headings and still answer the wrong question.
 const routes = [
+  ['frontend-engineering', 'Web-generated PDF', 'print-verification.md'],
   ['engineering-gauntlet', 'Usability', 'discovery.md#evaluate-a-user-task'],
   ['engineering-gauntlet', 'Usability', 'verification-and-evidence.md#verification-before-completion'],
   ['frontend-engineering', 'Ambiguous visual grouping', 'quality-checklist.md#design'],

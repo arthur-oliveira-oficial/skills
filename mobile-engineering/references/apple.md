@@ -1,6 +1,6 @@
 # iOS with Swift
 
-Read deployment targets, schemes, existing view controllers or SwiftUI scene roots, presentation styles and asset catalogs. Keep navigation in the owner already coordinating the feature. A UIKit navigation controller can push a hosting controller for a SwiftUI detail without introducing a second navigation bar.
+For a shared app, trace the iOS adapter, permissions and runtime first. Apply SwiftUI or UIKit patterns only where that framework owns the behavior. Read deployment targets, schemes, existing view controllers or SwiftUI scene roots, presentation styles and asset catalogs. Keep navigation in the owner already coordinating the feature. A UIKit navigation controller can push a hosting controller for a SwiftUI detail without introducing a second navigation bar.
 
 For a framework change, check the target SDK and minimum OS separately. Use [Xcode builds and tests](xcode.md) to verify availability and the affected destination. For managed app catalogs, use [Managed App Distribution](managed-app-distribution.md).
 

@@ -1,6 +1,6 @@
 # Property-based and differential testing
 
-Use when combinations outgrow a useful example table. Keep the named regression examples. Prefer the project's runner and language.
+Use when combinations outgrow a useful example table. Keep the named regression examples. Prefer the project's runner and language. The table gives examples. For other stacks, reuse the existing harness with deterministic boundary tables, a seeded generator or an independent reference implementation. Preserve failing inputs and state what the check covers.
 
 | Stack | Generated cases | For symbolic obligations where useful |
 |---|---|---|

@@ -135,7 +135,7 @@ Avoid: 5–6 sizes inside one card; tiny gray text for important information; al
 
 ## Color and surfaces
 
-- Semantic tokens (shadcn/Tailwind theme variables) instead of arbitrary colors.
+- Use the theme’s semantic color tokens.
 - Color communicates brand, hierarchy, status, selection, and feedback — never the only indicator of state (pair with text/icon).
 - Dominant colors with sharp accents beat timid, evenly distributed palettes.
 - Few, coherent grays. Many near-identical grays look accidental.

@@ -31,7 +31,7 @@ Normative rules for adapting interfaces across screen sizes and input types. Mob
 
 ## Size classes and breakpoints
 
-If the project or `DESIGN.md` defines breakpoints, use them. Otherwise use the Tailwind defaults, grouped into size classes (aligned with Material 3 window size classes):
+If the project or `DESIGN.md` defines breakpoints, use them. Otherwise place breakpoints where real content or interactions stop fitting. Use the following size classes as starting points for testing.
 
 | Size class | Width | Tailwind | Typical context | Columns | Outer margin | Navigation |
 |---|---|---|---|---|---|---|
@@ -43,7 +43,7 @@ If the project or `DESIGN.md` defines breakpoints, use them. Otherwise use the T
 
 Gutters between columns: 16px compact, 24px medium+.
 
-The Tailwind column is only a mapping: in plain CSS or other frameworks use the same widths as `min-width` media queries (640, 1024, 1280, 1536px, or their rem equivalents).
+The Tailwind column illustrates a possible mapping. Translate the chosen thresholds into the project’s own layout system and verify both sides of each transition.
 
 The Navigation column is for **apps** (dashboards, SaaS, tools) with several top-level destinations. Content and marketing sites with a handful of links keep a simple top nav that wraps or collapses into a menu on compact; do not add a bottom bar or rail to them.
 

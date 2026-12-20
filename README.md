@@ -4,11 +4,17 @@ Agent skills for Claude Code, Codex, Google Antigravity, and OpenCode. All four 
 
 | Skill | Use it for |
 |---|---|
-| [`frontend-engineering`](frontend-engineering/SKILL.md) | Designing, building, auditing, and polishing web UIs, including Astro, htmx and Alpine.js, with visual direction, accessibility (WCAG 2.2 AA), responsive layout, `DESIGN.md` design systems, and browser verification. When project constraints allow it, new projects default to React with Vite for SPAs and internal dashboards or Next.js App Router for other web projects. Both stacks use TypeScript, Tailwind CSS, Lucide React, and shadcn/ui. |
-| [`engineering-gauntlet`](engineering-gauntlet/SKILL.md) | Evidence-driven engineering with AI agents, end to end: discovery and design gate, risk-scaled gates, TypeScript, Bun, Hono JSX, Nitro, Go, PHP, .NET, Python, FastAPI, SQLite, Litestream, PostgreSQL, MariaDB, Prisma, Drizzle, Kotlin and Swift package compatibility, property-based testing, formal verification, behavioral contracts, implementation plans, inline or subagent-driven execution, TDD, systematic debugging, [domain modeling](engineering-gauntlet/references/domain-modeling.md), [architecture decisions](engineering-gauntlet/references/architecture-decisions.md), backend practices (including adding auth to an existing API), risk and review, receiving review and finishing branches, prompt and skill authoring. |
-| [`mobile-engineering`](mobile-engineering/SKILL.md) | Building and reviewing Android and iOS app features with Kotlin, Swift, React Native, Expo and Capacitor, designing installable and offline PWAs for Android and iOS, and packaging web apps for Android using Trusted Web Activities (TWA). Includes [interaction patterns from 20 apps](mobile-engineering/references/app-interactions.md), [2026 mobile UI/UX patterns](mobile-engineering/references/mobile-design-2026.md), accessibility, Android Studio and USB/adb testing, Xcode builds, Swift Testing, Managed App Distribution and TestFlight, [offline recovery and release compatibility](mobile-engineering/references/verification.md#durable-operations), and release preparation for Google Play and the App Store. |
+| [`frontend-engineering`](frontend-engineering/SKILL.md) | Web design, implementation and audits from plain HTML and server templates to client applications. Covers interaction, accessibility, responsive layout, performance, `DESIGN.md` and browser verification. |
+| [`engineering-gauntlet`](engineering-gauntlet/SKILL.md) | Planning, implementing, debugging, reviewing and delivering software across languages. Covers [domain modeling](engineering-gauntlet/references/domain-modeling.md), [architecture decisions](engineering-gauntlet/references/architecture-decisions.md), data, APIs, testing, formal verification and delivery. |
+| [`mobile-engineering`](mobile-engineering/SKILL.md) | Native, cross-platform and installed web apps. Covers [interaction patterns](mobile-engineering/references/app-interactions.md), accessibility, device checks, [offline recovery and release compatibility](mobile-engineering/references/verification.md#durable-operations), signing and distribution. |
 
 The skills are written in English and respond in the language of the user's messages (Brazilian Portuguese when it cannot be determined), including report headings; persisted artifacts (commits, PR text, docs, comments) follow the repository's language. Each has a short `SKILL.md` that routes to `references/` files loaded on demand.
+
+## Choosing technologies
+
+An explicit choice takes precedence. For maintenance, trace the affected code to its module, dependency versions, build and runtime. For a new project with an open choice, weigh the product requirements, deployment constraints, performance budget and maintenance cost. Frameworks, languages, styling tools and libraries can be chosen independently.
+
+The references are optional, task-specific guidance. For example, a Gradle wrapper alone does not identify the framework of a mobile screen. A React project can use plain CSS. A Rust or C++ service uses its own toolchain and the same behavioral and risk checks. For version-sensitive decisions consult the relevant official documentation and verify the installed behavior where possible.
 
 ## Install
 
@@ -119,6 +125,8 @@ The [SQLite exercise](tests/test_order_recovery.py) uses only the Python standar
 The [order limit drill](tests/test_order_limit.py) covers distinct edits against one cap. Independent SQLite connections exercise both commit orders, concurrent submissions, rollback and a review at the exact limit. Its negative control shows why checking each line separately can admit an invalid sum.
 
 ## Versions
+
+- **engineering-gauntlet 2.16.0**, **frontend-engineering 2.17.0** and **mobile-engineering 1.16.0** select technology by task and project evidence. The specialist guides remain available on demand. The [technology scenarios](tests/skill-scenarios.md#technology-choices) cover existing and new projects, mixed repositories, unfamiliar stacks and offline verification.
 
 - **engineering-gauntlet 2.15.0** clarifies review scope, planning for small high-risk fixes, mixed Git changes and recovery after receipt expiry. **frontend-engineering 2.16.0** strengthens modal focus, labels, breakpoint interaction, theme checks and cache variants. **mobile-engineering 1.15.0** verifies Android build identity and covers installed updates, late delivery and recovery. The regression suite checks Markdown examples, behavior coverage, delayed callbacks and database rollback.
 

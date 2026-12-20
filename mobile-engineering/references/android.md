@@ -1,6 +1,6 @@
 # Android with Kotlin
 
-Identify the app module, Gradle wrapper, variant, minSdk and targetSdk, Compose BOM or Views theme, and navigation library. Check the resolved artifact before using adaptive or expressive APIs. In a Fragment or XML screen, follow its view lifecycle and extend its existing Material components. Use an interop boundary for an isolated Compose feature when it fits the project.
+Identify the app module, build system, variant, minSdk, targetSdk and navigation owner. Use only the sections matching the actual UI and language. For a shared app, isolate Android host behavior before applying Kotlin or Compose guidance. Check the resolved artifact before using adaptive or expressive APIs. In a Fragment or XML screen, follow its view lifecycle and extend its existing Material components. Use an interop boundary for an isolated Compose feature when it fits the project.
 
 ## Kotlin and build checks
 
