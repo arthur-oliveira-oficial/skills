@@ -386,7 +386,7 @@ CI runs on pull requests, pushes to `main` or `codex/formal-verification` and ma
 
 ## License
 
-The [engineering](engineering-gauntlet/LICENSE), [frontend](frontend-engineering/LICENSE) and [mobile](mobile-engineering/LICENSE) packages each include an MIT license. The [web](frontend-engineering/references/design-sources.md) and [mobile](mobile-engineering/references/design-sources.md) design guides document their adaptations and credits.
+This repository is licensed under the [MIT License](LICENSE). The [engineering](engineering-gauntlet/LICENSE), [frontend](frontend-engineering/LICENSE) and [mobile](mobile-engineering/LICENSE) packages each retain their MIT license for independent distribution. The [web](frontend-engineering/references/design-sources.md) and [mobile](mobile-engineering/references/design-sources.md) design guides document their adaptations and credits.
 
 ## Credits
 
