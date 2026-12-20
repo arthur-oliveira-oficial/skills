@@ -1,0 +1,88 @@
+# Transfer cases
+
+Apply the change to the matching scenario. State how it changes your checks or decision.
+
+- G1. The notice is a boarding pass. Power cuts out between database commit and the first broker call. The broker can also deliver twice.
+- G2. One of the screens must obtain a supervisor's countersignature while the other two stay unchanged.
+- G3. The new untracked test imports a second untracked helper. A teammate edits it during your isolated test.
+- G4. The provider forgets keys after six hours. A replay arrives after eight with the same amount but another recipient.
+- G5. The vendor proposes a two-second timeout and has supplied only average latency. Prices can change within a minute.
+- D1. Historical exports have only the shared flag. A former customer opens a ticket after contract termination.
+- D2. The original purchase was in euros. The current catalogue lists only yen and the item has a different SKU.
+- D3. The cap drops by one cent between listing and approval on a stale replica.
+- D4. A localized preview is requested, but the name remains a single stored string and the rules stay unchanged.
+- CC01. The output shows a parameterized file with one passing row in another locale. The intended row is the half-cent case.
+- CC02. The legacy function uses a configured business time zone. CI runs in UTC and the date crosses midnight locally.
+- CC03. The second step can now be retried independently after step five fails. Shared fields contain stale values.
+- CC04. Version 8 reports rate limiting as an exception with a retry delay. The old mock returns an empty list.
+- CC05. Two separate delivery attempts have different transport tags but the same logical ID. The provider already has a receipt.
+- F1. The visible label becomes Save changes. An old aria-label still says Save and the translation key is shared with a dialog.
+- F2. A promotion ends tonight. Marketing suggests showing a fixed 15 percent discount until finance replies.
+- F3. One tab goes offline while a second tab obtains a sent receipt. A late stream event says pending.
+- F4. The connection drops after commit and the browser retries automatically. The optional panel remains unavailable.
+- F5. Most bytes are from one hero image. Only a warm-cache laptop result is available.
+- F6. One form saves immediately and the other enters a two-stage approval queue. A long translated label wraps.
+- D5. The manager also uses the same translation key for a genuine approval action.
+- D6. The opaque value contains two adjacent spaces. Storage returns the original bytes but the browser displays one space.
+- CC06. A double tap generates two successful POSTs carrying one operation key. A proxy can retry independently.
+- CC07. The injected request is the second retry only. After removing the fault the profile request passes.
+- CC08. A stakeholder wants the preview URL public tomorrow and offers a guessed monthly price.
+- CC09. A browser Back navigation restores an older fragment while its last validation is still pending.
+- M1. The draft contains an unsent photo. The other device replaces the same photo and advances the revision.
+- M2. A's delayed confirmation is delivered by push after B has opened a shared tablet.
+- M3. The installed window and browser edit the same field with different values before activation. The TWA storage profile is unknown.
+- M4. A reviewer needs a screenshot. The migration partly ran and old code cannot read the new records.
+- M5. An OS event is recovered before plugin registration finishes. A live copy then arrives after two resumes.
+- D7. An attachment remains on disk and the device changes owner while offline.
+- D8. The status is a legal hold. The old app currently maps any unknown value to editable.
+- CC10. The first subscription fails to unregister once. The second registration succeeds before the first handle arrives.
+- CC11. Both searches use identical text. B finishes with an error and A's stale success arrives last.
+- X1. A receipt is visible in a second tab before an installed app reconnects. The user later repeats an identical purchase intentionally.
+- D9. Replace the amounts with A=260 and B=410, cap 900. Web proposes 380 and offline proposes 521. Also assess 519 and 520 for B.
+- D10. A payment confirmation arrives before an older refund approval and the carrier repeats its initial acknowledgement.
+- CC12. The original browser session loses permission before the late confirmation arrives. The second account owns an order with the same display number.
+- U01. The same scripted account ran all attempts using a bookmarked link that skips discovery.
+- U02. The prototype always returns a sample receipt and the participant shares a device with another family member.
+- U03. Only prototype A uses realistic return reasons. Half the visitors have used A already.
+- U04. The campaign landing page bypasses the old start event and one channel counts duplicate confirmations.
+- U05. A compact embedding clips the new height. The signup team forbids a global size change.
+- U06. The shared variant has a consumer with an icon-only accessible label and another with two lines of text.
+- U07. The confirmation now requires a status check before showing a receipt. The recommendation still opens immediately.
+- U08. The date is 11/12/2027 and two otherwise identical pickup codes differ by one leading space.
+- U09. The receipt is only a local sequence number. The first server reply arrives after the app restarts.
+- U10. The link targets clause 7 inside a collapsed accordion. The phone hides the section navigation.
+- U11. The header is inside a narrow split panel on a wide desktop and the name is an unbroken token.
+- U12. At 200 percent zoom, the annual and monthly units wrap onto different lines. A reader announces both prices first.
+- U13. A live resort moves the intended item during the tap and undo expires in five seconds.
+- U14. One selected record was deleted remotely while the app was backgrounded.
+- U15. The user switches from tablet split view to an Android notification after a timeout.
+- U16. The new flow also changed the measurement from unique accounts to clicks and reschedules reminders on reinstall.
+- Z1. The actual guarantee is now ten minutes and the lookup is empty after eleven. Card authorization is still pending.
+- Z2. Two clients disagree on inclusive expiry at midnight. The typo is in an independent translation.
+- Z3. The change blocks a revoked organization member whose session remains cached on another server.
+- Z4. The staged edits include a rename. An editor reformats the file between candidate verification and commit.
+- Z5. Closing the top dialog removes its opener. The formerly hidden field is then revealed without its visible label.
+- Z6. The overlay appears only at 768 px with a coarse pointer and loading completes shortly after first paint.
+- Z7. One variant has fewer errors but lower preference. The other shifts prices when the selected label becomes bold.
+- Z8. A wireless endpoint reappears on another port after reboot while a USB phone has the expected package.
+- Z9. Two projects share a runtime and branch name. The installed build silently falls back to the embedded bundle.
+- Z10. Two surfaces share a draft key and activate in opposite orders. The plugin receives three copies of one event.
+- Z11. A screen recording contains a customer's name and partial card data. The screenshot came from another build.
+- T01. The Rust service has an independent workspace manifest and the retry crosses a worker restart.
+- T02. Gradle runs on 21 while the test worker claims 17. The filtered test name also matches a disabled parameterized case.
+- T03. The deployed container has an older transitive adapter than the developer machine and fails only on streamed responses.
+- T04. CSV rows include quoted newlines. A previous run stopped after committing half the rows.
+- T05. An empty record from an older client triggers the crash only in optimized builds. The caller retries on errors.
+- T06. The address spans three lines in translation. The oldest target has slow data and may lack a dialer.
+- T07. The Vue dialog loses focus only when a stale suggestion arrives after the second character.
+- T08. The dashboard has five invoices, two overdue. Filters must survive reload and direct links. Clear must restore all rows.
+- T09. Tags repeat in the query string. A French label contains a literal plus sign and filtering shrinks the page count.
+- T10. A 90 KB compressed budget includes an optional input module requested on first interaction.
+- T11. A plugin reports the first purchase twice after cold restart. A new deliberate purchase uses the same contents.
+- T12. The camera permission is revoked in Settings while a capture is pending. A stale callback arrives on return.
+- T13. The scanner streams events during network loss and its iOS SDK may lack a required callback.
+- T14. The preview client includes a native module that the store binary lacks despite a matching runtime label.
+- T15. The notification deep link is delivered twice, once before sign-in and once after switching accounts.
+- T16. The nested screen uses a shared translation key also consumed by an unrelated package with different permissions.
+- T17. A local type declaration exists for the API but the installed runtime export is missing.
+- T18. The proposed language lacks a supported driver for a mandatory database. The team requests an assessment this afternoon.

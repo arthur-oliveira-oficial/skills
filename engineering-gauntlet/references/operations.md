@@ -14,4 +14,6 @@ For changed workers, exercise shutdown in a disposable queue with an observable 
 
 1. Stop new intake, let accepted work finish within the deadline and observe the disposition of unfinished work when the deadline expires. Check both graceful exit and forced interruption.
 2. Use controlled pauses before the effect, after the effect but before acknowledgement, and after acknowledgement. Restart the worker as in the planned rollout. Verify pending work resumes, completed deliveries stay complete and the queue makes progress.
+   Record the stable message ID, business operation ID, attempt number, acknowledgement and provider receipt for each delivery. After interruption before acknowledgement, observe redelivery of that same message ID and check for one external effect. After acknowledgement, check that the message stays complete. If the transport changes IDs, document the stable correlation key and prove its mapping. Local queue progress alone leaves redelivery unverified.
+
 3. Track the same operation through redelivery. Count persisted effects and provider receipts separately using [delivery and recovery](backend.md#delivery-and-recovery). Hold uncertain effects for reconciliation when safe replay is unavailable. Record recovery time, backlog and the stop or rollback condition. A local drill only covers the dependencies exercised.

@@ -71,7 +71,7 @@ skills_dir="$HOME/.agents/skills"
     fi
     set -- "$skill/LICENSE" "$skill"/references/*.md
     if [ "$skill" = engineering-gauntlet ]; then
-      set -- "$@" "$skill"/scripts/formal/*.{cfg,tla,py,txt}
+      set -- "$@" "$skill"/scripts/*.sh "$skill"/scripts/formal/*.{cfg,tla,py,txt}
     fi
     for source do
       file="$skills_dir/$source"
@@ -289,6 +289,8 @@ Run `python3 -I -B tests/android_emulator.py` for the [optional Android integrat
 
 Use macOS or Linux, JDK 21, free ports 5682 and 5683, and `ANDROID_HOME` with platform-tools, emulator, build-tools 36.0.0, the android-36 platform and an installed system image. The default is `system-images/android-37.0/google_apis_playstore/arm64-v8a`. Pass `--image` with an SDK-relative path for a compatible alternative.
 
+The [delivery and draft models](tests/delivery.test.mjs) exercise a crash after commit, logical redelivery and simultaneous draft edits. The [Git exercise](engineering-gauntlet/scripts/mixed-index.sh) creates its own repository and checks that a scoped commit preserves staged and unstaged edits. These controlled cases leave actual providers, devices and concurrent editors to be checked in the target project.
+
 ### How the skills were tested
 
 The [84 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. The [evaluation runner](scripts/behavior.py) collects answers separately from reviews. Its default six cases cover lost confirmations, expired receipts, account changes, a read-only audit, offline verification and migration assessment.
@@ -297,6 +299,8 @@ The [84 behavior scenarios](tests/skill-scenarios.md) exercise individual packag
 2. Run `python3 scripts/behavior.py review "$run"`. Give each JSON request under `$run/review/` to an independent reviewer. Save its JSON verdict under the same filename in `$run/grades/`. Use separate sessions when possible. Record reused context and repeat the same task on previous and proposed versions in separate directories.
 3. Run `python3 scripts/behavior.py score "$run"`. Exit 0 requires every review to pass, 1 indicates a failed case and 2 flags missing, inconclusive or invalid evidence. The runner checks exact quotes and ties grades to the prompt, criterion and answer. A reviewer judges meaning.
 4. Exercise critical claims in a disposable project. For example, try a partially staged Git file, a payment calculation with a misleading test filter or a page with a blocked click. Confirm a deliberately broken version fails the check.
+
+Run the full battery twice in separate directories. Use `python3 scripts/behavior.py prepare "$run" all` for the original prompts and append `--variations` for the [84 changed conditions](tests/skill-variations.md). Follow the same review steps and run `python3 scripts/behavior.py score "$run" --expect all` for each. For a subset, pass its IDs after `--expect`. Use `--context` at preparation to record the respondent, reviewer and session reuse. Keep the code revision and package files unchanged through scoring. The runner checks the independent selection, catalog, package fingerprints and exact artifact sets. Keep the original run for comparison. Prepare a new run after changes.
 
 For automated evaluation, add `--runner /absolute/path/to/adapter` to each of the first two commands. Use trusted, separate adapters for answering and judging. Each receives one JSON request on stdin per process and has 300 seconds. The first outputs plain answer text. The second outputs a JSON object with `status` (PASS, FAIL or NOT VERIFIED), `evidence` (a verbatim excerpt) and `reason`. Configure the responder with the relevant skill and a fresh session. The [runner tests](tests/test_behavior.py) exercise the protocol without external services. CI does not send prompts to a model.
 
@@ -337,10 +341,12 @@ CI runs on pull requests, pushes to `main` or `codex/formal-verification` and ma
 
 ## Versions
 
-**engineering-gauntlet 2.16.1**, **frontend-engineering 2.17.1** and **mobile-engineering 1.16.1** tighten package validation, formal results, network and layout checks, Android launch verification and standalone reporting. The repository now tests README commands and supports repeatable evaluation of agent responses.
+**engineering-gauntlet 2.16.2**, **frontend-engineering 2.17.2** and **mobile-engineering 1.16.2** strengthen delivery recovery, mixed Git edits, accessible names, dashboard interactions and concurrent draft checks. The evaluation runner verifies the selected inventory and supports a separate variation for every scenario.
 
 <details>
 <summary>Earlier versions and testing history</summary>
+
+- **engineering-gauntlet 2.16.1**, **frontend-engineering 2.17.1** and **mobile-engineering 1.16.1** tighten package validation, formal results, network and layout checks, Android launch verification and standalone reporting. The repository now tests README commands and supports repeatable evaluation of agent responses.
 
 - **engineering-gauntlet 2.16.0**, **frontend-engineering 2.17.0** and **mobile-engineering 1.16.0** select technology by task and project evidence. The specialist guides remain available on demand. The [technology scenarios](tests/skill-scenarios.md#technology-choices) cover existing and new projects, mixed repositories, unfamiliar stacks and offline verification.
 

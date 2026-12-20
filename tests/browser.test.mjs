@@ -48,6 +48,26 @@ if (process.env.BROWSER_TEST === '1') {
     const received = [];
     const stored = [];
     const server = createServer((req, res) => {
+      if (req.url.startsWith('/invoices')) {
+        res.setHeader('Content-Type', 'text/html');
+        return res.end(`<!doctype html><title>Invoices</title>
+          <button id="save" aria-label="Save">Save changes</button>
+          <button id="due">Overdue</button><button id="clear">Clear</button><output></output>
+          <script>
+            function render() {
+              const ids = location.search ? [2,4] : [1,2,3,4,5];
+              document.querySelector('output').textContent = ids.join(',');
+            }
+            function filter(search) {
+              history.pushState(null, '', location.pathname + search);
+              render();
+            }
+            document.querySelector('#due').onclick = () => filter('?overdue');
+            document.querySelector('#clear').onclick = () => filter('');
+            window.onpopstate = render;
+            render();
+          </script>`);
+      }
       if (req.method === 'POST') {
         received.push(req.url);
         if (req.url === '/reject') return res.writeHead(409).end();
@@ -105,5 +125,29 @@ if (process.env.BROWSER_TEST === '1') {
     assert.deepEqual(received.filter(path => path !== '/lost').sort(),
       ['/duplicate', '/duplicate', '/reject', '/retry', '/retry', '/single']);
     assert.deepEqual(stored.sort(), ['/duplicate', '/duplicate', '/lost', '/retry', '/single']);
+
+    // F1. A correct visible label can still expose a stale accessible name.
+    await browser('open', url + '/invoices');
+    assert.equal((await browser('get', 'text', '#save')).trim(), 'Save changes');
+    assert.match(await browser('snapshot', '-i'), /button "Save"/);
+    await browser('eval', "document.querySelector('#save').removeAttribute('aria-label')");
+    assert.match(await browser('snapshot', '-i'), /button "Save changes"/);
+
+    // T08. Assert row identity, including restored and directly entered views.
+    const rows = async expected => assert.equal((await browser('get', 'text', 'output')).trim(), expected);
+    await rows('1,2,3,4,5');
+    await browser('click', '#due');
+    const link = (await browser('get', 'url')).trim();
+    assert.equal(link, url + '/invoices?overdue');
+    await rows('2,4');
+    await browser('reload');
+    await rows('2,4');
+    await browser('click', '#clear');
+    await rows('1,2,3,4,5');
+    await browser('back');
+    await rows('2,4');
+    await browser('open', url + '/invoices');
+    await browser('open', link);
+    await rows('2,4');
   });
 }

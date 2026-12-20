@@ -24,6 +24,8 @@ Before implementing, set the level and the gates. Factors:
 
 Levels: **High** — any of auth/authorization, secrets or personal data, money, possible data loss, destructive or irreversible migration. **Medium** — none of those, but a public contract change, concurrency/retries, a reversible migration, or a failure reaching many users. **Low** — everything else.
 
+Concurrency with no high-risk factor remains medium. It still requires targeted human review of interleavings, redelivery and recovery. Record pending review explicitly. A successful automated run cannot satisfy this gate.
+
 Criteria: level stated; factors listed; gates derived from the level (table in `SKILL.md`).
 
 Anti-pattern: the same lightweight process for changing a label and for payment logic.

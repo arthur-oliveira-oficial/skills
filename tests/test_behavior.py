@@ -65,6 +65,67 @@ class Behavior(unittest.TestCase):
         answer.write_text("Hold nothing. Submit now.")
         self.invoke("score", expected=2)
 
+    def test_variants_cover_every_case_and_change_the_question(self):
+        self.invoke("prepare", "all", "--variations")
+        originals = self.folder
+        self.folder = self.base / "base"
+        self.invoke("prepare", "all")
+        ids = json.loads((self.folder / "run.json").read_text())["cases"]
+        for key in ids:
+            original = json.loads((self.folder / f"{key}.json").read_text())
+            variant = json.loads((originals / f"{key}.json").read_text())
+            self.assertTrue(variant["prompt"].startswith(original["prompt"] + "\nVariation: "))
+            self.assertEqual(set(variant), {"id", "prompt"})
+
+    def test_removed_failure_or_mismatched_inventory_never_passes(self):
+        self.invoke("prepare", "CC01", "D9")
+        for key in ("CC01", "D9"):
+            (self.folder / f"answers/{key}.md").write_text(f"Case {key}")
+        self.invoke("review")
+        for path in (self.folder / "review").iterdir():
+            key = json.loads(path.read_text())["id"]
+            verdict = dict(status="FAIL" if key == "D9" else "PASS", evidence=key, reason="Control")
+            (self.folder / "grades" / path.name).write_text(json.dumps(verdict))
+        self.invoke("score", "--expect", "CC01", "D9", expected=1)
+        self.invoke("score", "--expect", "all", expected=2)
+        manifest = self.folder / "run.json"
+        value = json.loads(manifest.read_text())
+        del value["cases"]["D9"]
+        manifest.write_text(json.dumps(value))
+        self.invoke("score", expected=2)
+
+    def test_changed_revision_duplicate_keys_and_extra_files(self):
+        self.invoke("prepare", "G1")
+        manifest = self.folder / "run.json"
+        saved = manifest.read_text()
+        (self.folder / "answers/G1.md").write_text("Valid answer")
+        for invalid in (saved.replace('"cases":', '"cases": {}, "cases":'),
+                        json.dumps(dict(json.loads(saved), base="other"))):
+            manifest.write_text(invalid)
+            self.invoke("review", expected=2)
+        manifest.write_text(saved)
+        extra = self.folder / "answers/G2.md"
+        extra.write_text("Unexpected")
+        self.invoke("review", expected=2)
+        extra.unlink()
+        self.invoke("review")
+        review = next((self.folder / "review").iterdir())
+        grade = self.folder / "grades" / review.name
+        grade.write_text(json.dumps(dict(status="PASS", evidence="Valid", reason="Fixture")))
+        self.invoke("score")
+        extra = grade.with_name("stale.json")
+        extra.write_text(grade.read_text())
+        self.invoke("score", expected=2)
+        extra.unlink()
+        review.write_text("{}")
+        self.invoke("score", expected=2)
+
+    def test_mixed_index_example(self):
+        result = subprocess.run(["sh", SCRIPT.parents[1] / "engineering-gauntlet/scripts/mixed-index.sh"],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PASS candidate", result.stdout)
+
     def test_runner_processes_receive_separate_inputs_and_propagate_failure(self):
         adapter = self.base / "test adapter"
         adapter.write_text("""#!/usr/bin/env python3

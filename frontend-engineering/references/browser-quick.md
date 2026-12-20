@@ -30,6 +30,8 @@ agent-browser --session <s> a11y --selector '<changed area selector>' --tags wca
 ls "$V/screenshots"
 ```
 
+For any label edit, even a text-only change, compare the rendered wording with the computed accessible name of the intended control in the accessibility tree before and after. Check the role, locale, surrounding context and hidden naming sources. A stale aria-label can override the visible text. Record both values and flag missing or contradictory wording even if axe passes.
+
 4. **Interactive change only:** `snapshot -i`, `press Tab` to the changed control, screenshot the focus ring, activate it with `Enter`/`Space`, then `errors` again.
 5. At **each captured width**, confirm the viewport and investigate both excess scroll width and [elements beyond either edge](browser-verification.md#responsive-sizes). A control can be cut off on the left even when the widths match. For CSS changes to hit areas, stacking or overlays, use a real pointer on a safe action at the affected widths and verify the result. A working Enter key cannot establish clickability. If blocked, inspect `document.elementFromPoint(x,y)` at the intended click coordinates and repeat after the fix.
 6. **Look** at every screenshot (layout, wrapping, clipping; sibling controls equal height, no uneven wrapping) before calling it PASS. Also capture the width the change targets, both sides of any breakpoint you touched, and each state of any affected toggle. Rerun an invalid or inconclusive measurement (eval error, wrong viewport, stale page) before reporting. If you fix something, rerun step 3 with the next `?v=N`; list older captures of the changed area as stale.

@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit and verify web interfaces with any rendering model or framework, including plain HTML and server templates. Use for frontend technology selection, pages, dashboards, components, responsive UI, accessibility, performance, interaction design, partial failures, browser QA, usability studies, visual hierarchy, design systems, DESIGN.md and web print/PDF output. Includes React, Next.js, Astro, htmx, Alpine.js and Vite guidance. Também para ajustar telas, layout e usabilidade."
 license: MIT
 metadata:
-  version: "2.17.1"
+  version: "2.17.2"
 ---
 
 # Frontend Engineering
@@ -131,6 +131,12 @@ Read only the matching guides. For an unlisted stack use its own conventions and
 **Redesign.** Do not rewrite everything. Fix the 3–5 highest-impact problems (unclear hierarchy, weak spacing rhythm, excessive cards, inconsistent radii, low contrast, mechanical responsiveness, weak empty/loading states, cluttered actions) in order of impact, preserving behavior. A fix that changes a shared piece follows "Changing a shared piece" in [apply-design-md.md](references/apply-design-md.md). The user rejects the direction ("I don't like it") → [proposals.md](references/proposals.md), not tweaks.
 
 **Landing page.** Establish audience, value proposition, proof, objections, and conversion action before layout. Avoid the generic hero → logo cloud → 3 cards → testimonials → pricing sequence unless the content calls for it. Choose an opening visual that demonstrates the promise. For asset selection and responsive crops, use [Visual direction](references/visual-direction.md#choosing-the-opening-visual).
+
+When evaluating design alternatives, agree on a decision rule before testing. For example, block a variant with severe task errors, compare unassisted completion among safe options and use preference only as a tie-breaker. Keep an inconclusive outcome available. For shared controls, consult and update existing design documentation and verify visible and accessible wording and allowed actions for each affected role.
+
+Explain irreversible consequences before confirmation. For uncertain writes, test a failure before dispatch separately from losing the reply after a committed write. At layout transitions measure clipping on both edges and scroll width on either side of the breakpoint and at it, including transient states.
+
+For even a small label edit, verify visible text and the computed accessible name against the intended action. For every dashboard flow, perform a concrete interaction with known data and verify its result. For example, select an open-items filter, check the expected row IDs and total, then verify URL, direct reload and Back when the filter is shareable. Record the input and outcome separately from build results.
 
 **Dashboard / SaaS.** Task completion and information scent over spectacle: clear active navigation, a useful title and action area, sensible defaults, search/filter when needed, contextual actions near the object they affect, responsive data representation. Do not wrap every metric in a floating card.
 

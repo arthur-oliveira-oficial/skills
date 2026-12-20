@@ -224,6 +224,8 @@ Run before and after the change on the same URL, preferably on a production buil
 
 For a slow journey, choose a start and an observable finish, such as “open orders until the first item can be selected”. Compare repeated runs before and after on matching production builds with the same device, data, CPU and network profile. Separate cold and warm caches. Record sample count, range, route bytes when relevant and any approved budget. Inspect requests, server timings and main-thread traces to distinguish service latency, transfer and rendering. Change one factor and repeat. Report local measurements as local and flag missing targets or conditions.
 
+For an interactive dashboard, record the initial data, operate a control using actual input and assert the resulting rows, totals and state. For a shareable view, verify the URL, reload, fresh entry and Back. Check that a delayed earlier response cannot replace the chosen view.
+
 ## Errors, console, network
 
 Start a fresh capture before loading the changed route. Inspect the complete request list after load and after each action reaches its expected outcome or timeout. Keep a redacted record of request IDs, methods, paths and outcomes for each phase before clearing buffers. Omit credentials, private data, query strings and bodies.

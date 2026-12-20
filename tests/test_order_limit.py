@@ -95,6 +95,27 @@ class OrderLimit(unittest.TestCase):
                 self.assertEqual(self.snapshot(reader, first), (1, 1, 550, 1000, 950))
                 self.assertEqual(self.snapshot(reader, second), (1, 0, 400, 1000, 950))
 
+    def test_asymmetric_limits_in_both_orders(self):
+        for first, second in (("A", "B"), ("B", "A")):
+            for amount in (519, 520, 521):
+                for broken in (False, True):
+                    proposals = {"A": 380, "B": amount}
+                    with self.subTest(first=first, amount=amount, broken=broken), self.connect() as a, self.connect() as b:
+                        with a:
+                            a.execute("UPDATE purchase SET cap=900, revision=0")
+                            a.execute("UPDATE item SET amount=CASE line WHEN 'A' THEN 260 ELSE 410 END, revision=0")
+                        one, two = self.snapshot(a, first), self.snapshot(b, second)
+                        self.assertEqual(self.save(a, first, proposals[first], one, line_only=broken), "saved")
+                        result = self.save(b, second, proposals[second], two, line_only=broken)
+                        if not broken:
+                            self.assertEqual(result, "conflict")
+                            result = self.save(b, second, proposals[second], self.snapshot(b, second))
+                        rejected = amount == 521 and not broken
+                        self.assertEqual(result, "over cap" if rejected else "saved")
+                        with self.connect() as check:
+                            expected = (790 if first == "A" else 781) if rejected else 380 + amount
+                            self.assertEqual(self.snapshot(check, first)[-1], expected)
+
     def test_excess_a_first(self):
         self.exercise("A", 550)
 

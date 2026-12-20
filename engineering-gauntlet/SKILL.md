@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review or deliver software changes in any language or stack. Use for technical specifications, technology selection, architecture decisions and ADRs, domain-driven design (DDD), backend APIs, migrations, auth, payments, reliability, usability and conversion evidence, test selection, property-based testing, formal verification (Z3, TLA+), legacy refactoring, CI, PRs and agent instructions. Includes language and framework guides for specific tasks. Também para escolher tecnologias, modelar regras de negócio, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.16.1"
+  version: "2.16.2"
 ---
 
 # Engineering Gauntlet
@@ -94,6 +94,10 @@ Inspect the execution path, define the observable result, implement the smallest
 **Discovery.** A clear implementation request or complete spec is enough to begin authorized local work. Ask before the part that depends on a missing business rule, unresolved destination, or consequential scope choice. Continue independent work while the decision is pending. Authorization for local work does not authorize production changes. [Discovery](references/discovery.md)
 
 **User outcomes.** Automated success shows execution under the tested conditions. Claims about what people discover or understand require observations of people. Keep untested assumptions explicit and continue independently verifiable work.
+
+Before proposing a service split, separate the meaning and owner of each business fact from deployment. Justify keeping or separating processes by release cadence, failure isolation and operating cost. For legacy changes, check local conventions and preserve the public behavior at the boundary and on both adjacent values or days, using the business clock. Distinguish a characterization test from an approved rule.
+
+For asynchronous delivery, explain what survives a crash after business commit but before publication. Exercise that gap. Stop and restart the consumer in separate runs before the effect, after the effect but before acknowledgement, and after acknowledgement. Verify that acknowledged work stays complete. Trace the same message ID across attempts, recording delivery, acknowledgement and external receipts separately. For concurrency, include targeted human review even at medium risk.
 
 **Baseline.** Inspect the files, tests, and entry points involved. Before changing code, record relevant pre-existing changes and reproduce the reported behavior where feasible. Establish a broader baseline when a shared boundary or deployment is at risk.
 

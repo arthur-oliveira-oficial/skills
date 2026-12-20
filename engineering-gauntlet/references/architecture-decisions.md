@@ -52,6 +52,8 @@ Use the project's ADR convention. For a material decision without one, give a co
 - **Compliance** — a [fitness function](verification-and-evidence.md#architecture-fitness-functions) that detects drift.
 - **Notes** — owner, evidence, review trigger and related decisions. Keep unknowns explicit.
 
+For each handoff in the decision record, describe the crash window, durable owner and observable recovery. If a process dies after committing but before publishing, a direct notification may disappear. Interrupt there and inspect both the business record and pending work after restart. Repeat after publication to test duplicate delivery.
+
 **Example proposal.** One team runs checkout and email in one deployment. Orders must survive mail outages and notices may arrive later. Keep domain modules together and persist an outbox entry with each order. A direct post-commit send leaves a crash window. Separate services would add release and network costs while leaving the need for durable delivery intact. The worker introduces lag and possible repeated sends. Test provider outage, worker restart after send and recovery against persisted orders. Track oldest pending notice. Propose a measurable review trigger, for example checkout p95 above its agreed target in two comparable peak windows with worker load implicated. Confirm the threshold with the owner. Independent release needs can also justify review. Verify [delivery guarantees](backend.md#delivery-and-recovery) before promising a single email.
 
 ## Review with the team
