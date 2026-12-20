@@ -32,8 +32,7 @@ For a project shared across all four agents, use `.claude/skills/` for Claude Co
 If you already have a checkout, open its root. Otherwise clone the repository first.
 
 ```sh
-git clone https://github.com/arthur-oliveira-oficial/skills.git
-cd skills
+git clone https://github.com/arthur-oliveira-oficial/skills.git && cd skills
 ```
 
 Run the block below in Bash on macOS or Linux. It links all three packages to the Codex user directory by default. Change `skills_dir` to another location from the table, using an absolute path. To install a subset, keep only the desired names in the `for` loop.
@@ -43,6 +42,12 @@ skills_dir="$HOME/.agents/skills"
 (
   mkdir -p "$skills_dir" || exit 1
   failed=0
+  # Read the single-line fields used by these packages.
+  field() {
+    awk -v key="$2" 'NR == 1 && $0 != "---" { exit 1 }
+      NR > 1 && $0 == "---" { if (n == 1) print value; exit }
+      $1 == key { n++; value = $2 }' "$1"
+  }
   for skill in frontend-engineering engineering-gauntlet mobile-engineering; do
     target="$skills_dir/$skill"
     if [ -e "$target" ] || [ -L "$target" ]; then
@@ -51,16 +56,36 @@ skills_dir="$HOME/.agents/skills"
       printf 'Cannot install %s from %s\n' "$skill" "$PWD" >&2
       failed=1
     fi
-    if [ ! -f "$target/SKILL.md" ] || [ ! -r "$target/SKILL.md" ]; then
-      printf 'Missing or unreadable: %s/SKILL.md\n' "$target" >&2
+    entry="$target/SKILL.md"
+    if [ ! -f "$entry" ] || [ ! -r "$entry" ]; then
+      printf 'Missing or unreadable: %s\n' "$entry" >&2
       failed=1
+      continue
     fi
+    version=$(field "$entry" version:)
+    if [ "$(field "$entry" name:)" != "$skill" ] || [ -z "$version" ]; then
+      printf 'Unexpected package or missing version: %s\n' "$entry" >&2
+      failed=1
+    elif [ "$version" != "$(field "$skill/SKILL.md" version:)" ]; then
+      printf 'Different version preserved: %s (%s)\n' "$skill" "$version" >&2
+    fi
+    set -- "$skill/LICENSE" "$skill"/references/*.md
+    if [ "$skill" = engineering-gauntlet ]; then
+      set -- "$@" "$skill"/scripts/formal/*.{cfg,tla,py,txt}
+    fi
+    for source do
+      file="$skills_dir/$source"
+      if [ ! -f "$file" ] || [ ! -s "$file" ] || [ ! -r "$file" ]; then
+        printf 'Missing or unreadable: %s\n' "$file" >&2
+        failed=1
+      fi
+    done
   done
   exit "$failed"
 )
 ```
 
-The script preserves existing entries. It reports a broken link or unreadable `SKILL.md` with a nonzero exit status. A readable copy from another checkout also stays in place. Inspect the destination if you expected an update.
+The script preserves existing entries. It exits with a failure if a link is broken, the package name is wrong, the version is missing or a required file from this checkout is missing, empty or unreadable. A version difference triggers a warning. Inspect the destination if you expected an update. The installer checks presence, identity and readability. Run the package validator for link and content checks.
 
 - **Verify** that the destination contains `<skill-name>/SKILL.md` and `<skill-name>/references/`. Start a fresh agent session and try a prompt below.
 - **Update** a linked installation by updating this checkout. If you move the checkout, inspect and replace the affected links.
@@ -165,7 +190,7 @@ Use this skill for a landing page, dashboard, form, checkout, component library 
 | Verify in a browser | [Quick checks](frontend-engineering/references/browser-quick.md) target a small edit. [Full browser verification](frontend-engineering/references/browser-verification.md) covers direct links, responsive sizes, real input, modal focus, touch, accessibility, themes, reduced motion, performance, console and network errors. |
 | Check the deliverable | [Quality checklist](frontend-engineering/references/quality-checklist.md) tests realistic and extreme data, feedback, stability and release content. [Print verification](frontend-engineering/references/print-verification.md) checks the actual generated PDF or print preview for clipping, pagination and missing content. |
 
-A web audit ranks each finding and includes the affected screen, evidence, reproduction steps and recommended fix. **P0** flags a blocked task, data exposure or compliance issue. **P1** covers WCAG 2.2 A/AA failures or major friction. **P2** covers polish.
+A web audit ranks each finding and includes the affected screen, initial conditions, reproduction steps, expected and observed results, evidence and recommended fix. Check both edges at 320 px. For repeated submissions, capture the full request list before filtering HTTP errors and compare it with stored effects. **P0** flags a blocked task, data exposure or compliance issue. **P1** covers WCAG 2.2 A/AA failures or major friction. **P2** covers polish.
 
 An implementation report distinguishes real input, DOM measurements and simulated responses. For new screens it also records which states were exercised or remain open, how many screenshots were taken and how many were reviewed.
 
@@ -184,7 +209,7 @@ Use this skill when the installed application, device, operating system or distr
 | Build for Apple devices | [Apple implementation](mobile-engineering/references/apple.md) covers SwiftUI, UIKit, iPhone and iPad navigation, Dynamic Type and VoiceOver. [Xcode](mobile-engineering/references/xcode.md) checks schemes, SDKs, destinations, selected tests and result bundles. |
 | Share code across platforms | [React Native](mobile-engineering/references/react-native.md) traces navigation, shared state and native modules. [Expo](mobile-engineering/references/expo.md) checks development builds, SDK upgrades and the update actually loaded. [Capacitor](mobile-engineering/references/capacitor.md) checks packaged assets, native plugins and callback delivery. |
 | Ship an installable web app | [Progressive Web Apps](mobile-engineering/references/pwa.md) cover installation, offline behavior and service worker updates. [Trusted Web Activities](mobile-engineering/references/twa.md) cover Android wrappers, origin association, signing and browser controls. |
-| Test a physical Android device | [USB verification](mobile-engineering/references/android-usb.md) checks the APK, package, version, installation and launch. [Wireless debugging](mobile-engineering/references/android-wifi.md) distinguishes pairing from a usable connection and verifies the selected device. |
+| Test a physical Android device | [USB verification](mobile-engineering/references/android-usb.md) checks the APK, installed package, version and launcher component before confirming the activity on screen. [Wireless debugging](mobile-engineering/references/android-wifi.md) distinguishes pairing from a usable connection and verifies the selected device. |
 | Prepare distribution | [Google Play](mobile-engineering/references/google-play.md) covers signing, bundles and testing tracks. [App Store and TestFlight](mobile-engineering/references/app-store.md) covers archives and review submission. [Managed App Distribution](mobile-engineering/references/managed-app-distribution.md) covers enterprise catalogs, entitlements and assignments. |
 
 For an upgrade, start with existing data and an open draft. Record the version before and after, interrupt the process where relevant and verify the saved data on return. A clean install answers a separate question. Pausing a rollout leaves already installed versions and migrated data in place.
@@ -221,8 +246,7 @@ A copy change may need one focused check. A two-line authorization change can re
 The web guides use [agent-browser](https://github.com/vercel-labs/agent-browser) for interactive checks. If the CLI is unavailable, use the host’s browser tools. If no browser can run, report the affected checks as **NOT VERIFIED**.
 
 ```bash
-npm install -g agent-browser
-agent-browser install
+npm install -g agent-browser && agent-browser install
 ```
 
 The CLI examples were exercised with version 0.45.1. Check `agent-browser --version` and load `agent-browser skills get core` for the installed syntax. Use the bundled `dogfood` workflow for multi-page exploration. Recording requires FFmpeg. Screenshots can document individual steps when recording is unavailable.
@@ -231,20 +255,24 @@ Use a separate session for each concurrent task. Confirm the target route, user 
 
 | Context | Evidence location |
 |---|---|
-| Implementation in the main checkout | `<project-root>/.verification/`, excluded locally from Git |
+| Implementation in the main checkout | `<project-root>/.verification/`, after confirming Git ignores each destination locally. Use temporary storage if uncertain |
 | Implementation in a linked worktree | `<git-common-dir>/verification/<task-slug>/` |
 | Audit, review or diagnosis only | A temporary directory outside the project |
 
 ## Validating the skills
 
-Run these commands from the repository root. The [Skill verification workflow](.github/workflows/formal.yml) uses Node 22 and Python 3.12 on Linux. The core checks use built-in modules. The installation and Android shell tests target POSIX environments.
+Run each Bash block as a unit from the repository root. The test blocks stop on the first failure in a subshell so your interactive shell stays open. The [Skill verification workflow](.github/workflows/formal.yml) uses Node 22 and Python 3.12 on Linux. The core checks use built-in modules. The installation and Android shell tests target POSIX environments.
 
 ```bash
+(
+set -e
 node scripts/check-skills.mjs
-node --test tests/check-skills.test.mjs tests/screen-lifecycle.test.mjs
+node --test tests/*.test.mjs
 python3 -I -B tests/test_order_recovery.py -v
 python3 -I -B tests/test_order_limit.py -v
 python3 -I -B tests/test_android_guide.py -v
+python3 -I -B tests/test_behavior.py -v
+)
 ```
 
 | Check | What a passing run establishes |
@@ -255,18 +283,27 @@ python3 -I -B tests/test_android_guide.py -v
 | [Order limits](tests/test_order_limit.py) | Independent connections exercise concurrent edits, rollback and the combined order limit in SQLite. |
 | [Android guides](tests/test_android_guide.py) | The documented shell commands stop on failed builds or mismatched installs and select a wireless target using simulated tools. |
 
+The [README tests](tests/readme.test.mjs) check local links, anchors, versions, counts and the documented shell commands. The [browser regressions](tests/browser.test.mjs) cover duplicate requests and clipping. Run `BROWSER_TEST=1 node --test tests/browser.test.mjs` for the live browser checks after [browser setup](#optional-dependency-agent-browser).
+
+Run `python3 -I -B tests/android_emulator.py` for the [optional Android integration test](tests/android_emulator.py). It builds a minimal APK whose launcher omits DEFAULT and verifies the installed version, explicit launch and visible text in a disposable emulator. The build uses Android SDK tools directly. The Gradle and apkanalyzer steps are covered by simulations in the core suite.
+
+Use macOS or Linux, JDK 21, free ports 5682 and 5683, and `ANDROID_HOME` with platform-tools, emulator, build-tools 36.0.0, the android-36 platform and an installed system image. The default is `system-images/android-37.0/google_apis_playstore/arm64-v8a`. Pass `--image` with an SDK-relative path for a compatible alternative.
+
 ### How the skills were tested
 
-The [83 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. Scoring the agent's decisions is a separate exercise.
+The [84 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. The [evaluation runner](scripts/behavior.py) collects answers separately from reviews. Its default six cases cover lost confirmations, expired receipts, account changes, a read-only audit, offline verification and migration assessment.
 
-1. Give an agent the applicable skill and scenario without the scoring criteria. Use independent sessions when possible.
-2. Compare decisions, proposed checks and stated limits against the criteria. For a change to a skill, repeat the same task on the previous and proposed versions.
-3. Exercise critical claims in a disposable project. For example, try a partially staged Git file, a payment calculation with a misleading test filter or a page with a blocked click. Confirm a deliberately broken version fails the check.
+1. Set `run="$(mktemp -d)/trial"` and run `python3 scripts/behavior.py prepare "$run"`. Append `all` for every scenario or list case IDs such as `M2 Z11`. Give each respondent the applicable skill and its prompt JSON only. Save the answer in `$run/answers/<ID>.md`.
+2. Run `python3 scripts/behavior.py review "$run"`. Give each JSON request under `$run/review/` to an independent reviewer. Save its JSON verdict under the same filename in `$run/grades/`. Use separate sessions when possible. Record reused context and repeat the same task on previous and proposed versions in separate directories.
+3. Run `python3 scripts/behavior.py score "$run"`. Exit 0 requires every review to pass, 1 indicates a failed case and 2 flags missing, inconclusive or invalid evidence. The runner checks exact quotes and ties grades to the prompt, criterion and answer. A reviewer judges meaning.
+4. Exercise critical claims in a disposable project. For example, try a partially staged Git file, a payment calculation with a misleading test filter or a page with a blocked click. Confirm a deliberately broken version fails the check.
+
+For automated evaluation, add `--runner /absolute/path/to/adapter` to each of the first two commands. Use trusted, separate adapters for answering and judging. Each receives one JSON request on stdin per process and has 300 seconds. The first outputs plain answer text. The second outputs a JSON object with `status` (PASS, FAIL or NOT VERIFIED), `evidence` (a verbatim excerpt) and `reason`. Configure the responder with the relevant skill and a fresh session. The [runner tests](tests/test_behavior.py) exercise the protocol without external services. CI does not send prompts to a model.
 
 <details>
 <summary>Maintaining the package structure</summary>
 
-Keep the full skill directory self-contained. Link its Markdown guides directly from `SKILL.md` and link to stable headings instead of numbered instructions. Keep `SKILL.md` under 500 lines. Include a `## Contents` section in references longer than 100 lines.
+Keep the full skill directory self-contained. A symlink may install the entire package. Inside it, use portable relative links that stay in the package and avoid cycles. Link its Markdown guides directly from `SKILL.md` and link to stable headings instead of numbered instructions. Keep `SKILL.md` under 500 lines. Include a `## Contents` section in references longer than 100 lines.
 
 Use a single top-level `name` and `description`, each on one line with unquoted keys. Quote values that contain YAML punctuation or resemble numbers, booleans or null. The local checker inspects these fields and leaves nested metadata alone. Use a YAML parser for complete document validation.
 
@@ -279,6 +316,8 @@ When adding a behavior case, update its prompt, rubric and coverage entry togeth
 The [formal examples](engineering-gauntlet/scripts/formal/) exercise a money transfer and a retry protocol. Use Python 3.12 in a disposable environment. The retry example also requires Java 21 and a local TLA+ tools JAR. The [CI workflow](.github/workflows/formal.yml) includes the download URL and expected SHA-256 digest. Set `TLA2TOOLS_JAR` to the absolute path of the verified JAR, for example `export TLA2TOOLS_JAR="$HOME/tools/tla2tools.jar"`.
 
 ```bash
+(
+set -e
 formal=engineering-gauntlet/scripts/formal
 work=$(mktemp -d)
 python3 -m venv "$work/venv"
@@ -288,7 +327,7 @@ export PYTHONDONTWRITEBYTECODE=1 HYPOTHESIS_STORAGE_DIRECTORY="$work/hypothesis"
 python "$formal/transfer.py"
 python "$formal/test_transfer.py" -v
 python "$formal/check_retry.py"
-deactivate
+)
 ```
 
 - [Transfer](engineering-gauntlet/scripts/formal/transfer.py) checks reachability, balance conservation, exact debit and credit, and available funds. [Tests](engineering-gauntlet/scripts/formal/test_transfer.py) challenge the rules with generated inputs and deliberately faulty implementations.
@@ -298,10 +337,12 @@ CI runs on pull requests, pushes to `main` or `codex/formal-verification` and ma
 
 ## Versions
 
-**engineering-gauntlet 2.16.0**, **frontend-engineering 2.17.0** and **mobile-engineering 1.16.0** select technology by task and project evidence. The specialist guides remain available on demand. The [technology scenarios](tests/skill-scenarios.md#technology-choices) cover existing and new projects, mixed repositories, unfamiliar stacks and offline verification.
+**engineering-gauntlet 2.16.1**, **frontend-engineering 2.17.1** and **mobile-engineering 1.16.1** tighten package validation, formal results, network and layout checks, Android launch verification and standalone reporting. The repository now tests README commands and supports repeatable evaluation of agent responses.
 
 <details>
 <summary>Earlier versions and testing history</summary>
+
+- **engineering-gauntlet 2.16.0**, **frontend-engineering 2.17.0** and **mobile-engineering 1.16.0** select technology by task and project evidence. The specialist guides remain available on demand. The [technology scenarios](tests/skill-scenarios.md#technology-choices) cover existing and new projects, mixed repositories, unfamiliar stacks and offline verification.
 
 - **engineering-gauntlet 2.15.0** clarifies review scope, planning for small high-risk fixes, mixed Git changes and recovery after receipt expiry. **frontend-engineering 2.16.0** strengthens modal focus, labels, breakpoint interaction, theme checks and cache variants. **mobile-engineering 1.15.0** verifies Android build identity and covers installed updates, late delivery and recovery. The regression suite checks Markdown examples, behavior coverage, delayed callbacks and database rollback.
 

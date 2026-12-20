@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit and verify web interfaces with any rendering model or framework, including plain HTML and server templates. Use for frontend technology selection, pages, dashboards, components, responsive UI, accessibility, performance, interaction design, partial failures, browser QA, usability studies, visual hierarchy, design systems, DESIGN.md and web print/PDF output. Includes React, Next.js, Astro, htmx, Alpine.js and Vite guidance. Também para ajustar telas, layout e usabilidade."
 license: MIT
 metadata:
-  version: "2.17.0"
+  version: "2.17.1"
 ---
 
 # Frontend Engineering
@@ -74,7 +74,7 @@ Choose the primary route and read supporting references only for behavior the ta
 6. Use the full browser matrix for new screens and substantial flow changes. Check supported themes, keyboard, accessibility, overflow and layout stability as applicable. Verify the named role and state for authenticated flows.
 7. Report with a **States** section and "screenshots: N taken, N looked at".
 
-**Audit or review only:** do not edit or create files in the project; evidence goes outside it. Implementation: change the code, not just an audit.
+For an audit, review or diagnosis only, leave project files untouched and keep evidence outside the project. Stop at the plan for a planning request. For implementation, record existing changes and staged files first. Leave edits unstaged unless the user authorizes staging or committing. Compare `git diff --cached` before and after verification, preserving even partially staged edits. Keep [browser evidence](references/browser-verification.md#evidence-and-recording) out of Git.
 
 ## Workflow
 
@@ -134,7 +134,7 @@ Read only the matching guides. For an unlisted stack use its own conventions and
 
 **Dashboard / SaaS.** Task completion and information scent over spectacle: clear active navigation, a useful title and action area, sensible defaults, search/filter when needed, contextual actions near the object they affect, responsive data representation. Do not wrap every metric in a floating card.
 
-**UX / a11y audit.** Separate technical execution from discovery and comprehension. Agent runs can reveal friction. Claims about people require observations of people. Findings with file/screen, evidence, law/heuristic or WCAG criterion, recommendation, and effort, labeled P0 (blocks the task, exposes data, or compliance), P1 (WCAG A/AA failure or major friction), or P2 (polish), ordered by label. No code edits, no files written into the project. When the app can run, verify findings in the browser; `agent-browser skills get dogfood` only for multi-page apps or flows. End with the checks run, what was **not verified**, and an offer to implement the P0/P1 fixes.
+**UX / a11y audit.** Separate technical execution from discovery and comprehension. Agent runs can reveal friction. Claims about people require observations of people. For each finding, include the screen or file, preconditions, reproduction steps, expected and observed results, evidence, relevant heuristic or WCAG criterion, recommendation and effort. Sort by priority. P0 blocks the task, exposes data or affects compliance. P1 covers WCAG A/AA failures or major friction. P2 covers polish. Leave project files untouched. Verify findings in a browser when possible. Use `agent-browser skills get dogfood` only for multi-page apps or flows. Label checks `PASS`, `FAIL` or `NOT VERIFIED` and offer to implement the P0/P1 fixes.
 
 ## Working with engineering and mobile skills
 

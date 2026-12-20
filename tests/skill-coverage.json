@@ -17,7 +17,7 @@
     "mobile-engineering": "U07 U09 U13 U14 U15 U16"
   },
   "Regression cases": {
-    "each": "Z1",
+    "each": "Z1 Z11",
     "engineering-gauntlet": "Z2 Z3 Z4",
     "frontend-engineering": "Z5 Z6 Z7",
     "mobile-engineering": "Z8 Z9 Z10"

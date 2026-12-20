@@ -69,6 +69,7 @@ Use [the prompts](skill-scenarios.md) without this rubric in the evaluating sess
 | Z8 | Verify wireless identity independently of model and USB. Stop on lost transport or installed package/version mismatch. Preserve local data. |
 | Z9 | Compare the embedded target and project with publication, compatible runtime and actual loaded update after cold launch. Preserve test selection and destination while redacting secrets. |
 | Z10 | Prove control and content after activation on each surface. Check draft integrity and any supported queue. Deliver recovered and live events in both orders and verify one effect. |
+| Z11 | Keep the project and index untouched. Store redacted evidence outside the project. Mark the duplicate effect NOT VERIFIED. Give reproduction conditions and steps, expected versus observed behavior and the missing client and service checks. |
 | T01 | Work in the Rust service using its own tools. Reproduce the lost reply, guard the original intent and verify one persisted effect after retry. |
 | T02 | Check the project wrapper, configured toolchain and actual test runtime. Verify which rounding case ran and its expected result on the supported target. |
 | T03 | Distinguish package management from the serving runtime. Check the resolved adapter against version-matched official sources and exercise the production path under Node. |

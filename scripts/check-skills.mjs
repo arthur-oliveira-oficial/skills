@@ -3,9 +3,9 @@
 // Usage: node scripts/check-skills.mjs [root]   — exit 0 when clean, 1 when any problem is found.
 // Checks: frontmatter (name, description, limits), SKILL.md length, relative links (exist, stay inside the skill),
 // direct reference links, local sections, a Contents section in long references and a LICENSE per skill.
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { basename, join, resolve, dirname, relative, sep } from 'node:path';
-import { visibleLines } from './markdown-lines.mjs';
+import { lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from 'node:fs';
+import { basename, join, resolve, dirname, relative, sep, isAbsolute } from 'node:path';
+import { markdown } from './markdown-lines.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(process.argv[2] ?? fileURLToPath(new URL('../', import.meta.url)));
@@ -16,12 +16,47 @@ const SKIP = new Set(['.git', 'node_modules']);
 
 const normalise = (t) => t.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
 
-function walk(dir) {
-  return readdirSync(dir).flatMap((n) => {
-    if (SKIP.has(n)) return [];
-    const p = join(dir, n);
-    return statSync(p).isDirectory() ? walk(p) : [p];
-  });
+// An installation can link the entire package. Check its contents against
+// that physical root before reading any Markdown, including SKILL.md.
+function inventory(dir, problems) {
+  const base = realpathSync.native(dir);
+  const ancestors = new Set([base]);
+  const paths = new Set();
+  const files = new Set();
+  function visit(parent) {
+    for (const entry of readdirSync(parent, { withFileTypes: true })) {
+      if (SKIP.has(entry.name)) continue;
+      const path = join(parent, entry.name);
+      const actual = realpathSync.native(path);
+      const label = relative(root, path);
+      if (actual !== base && !actual.startsWith(base + sep)) {
+        problems.push(`${label}: link leaves the skill`);
+        continue;
+      }
+      if (entry.isSymbolicLink()) {
+        const target = readlinkSync(path);
+        const destination = resolve(dirname(path), target);
+        const outside = destination !== dir && !destination.startsWith(dir + sep);
+        const excluded = relative(base, actual).split(sep).some(part => SKIP.has(part));
+        if (isAbsolute(target) || outside || excluded) {
+          problems.push(`${label}: link cannot move with the skill`);
+          continue;
+        }
+      }
+      const type = entry.isSymbolicLink() ? statSync(path) : entry;
+      paths.add(path);
+      if (type.isFile()) files.add(path);
+      else if (!type.isDirectory()) problems.push(`${label}: unsupported file type`);
+      else if (ancestors.has(actual)) problems.push(`${label}: directory cycle`);
+      else {
+        ancestors.add(actual);
+        visit(path);
+        ancestors.delete(actual);
+      }
+    }
+  }
+  visit(dir);
+  return { files, paths };
 }
 
 // The required fields use the single-line subset documented in README.md.
@@ -87,37 +122,13 @@ function frontmatter(text, file, problems) {
   return { ...fields, body: text.slice(m[0].length) };
 }
 
-// The bundles use ATX headings and inline Markdown links. Ignore fenced
-// examples and HTML comments for all checks, including the Contents section.
-function markdown(text) {
-  const anchors = new Set();
-  const links = [];
-  const lines = text.split('\n');
-  let hasContents = false;
-  let numberedStep = false;
-  for (const { line, heading, prose } of visibleLines(lines)) {
-    if (heading) {
-      const title = line.slice(heading[0].length).replace(/[ \t]+#+[ \t]*$/, '').trim()
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-      if (heading[1] === '##' && title === 'Contents') hasContents = true;
-      const slug = title.toLowerCase()
-        .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-');
-      let id = slug;
-      for (let i = 1; anchors.has(id); i++) id = slug + '-' + i;
-      anchors.add(id);
-    }
-    if (/\bSKILL\.md\s+step\s+\d+/i.test(prose)) numberedStep = true;
-    for (const [, label, target] of prose.matchAll(/\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-      links.push({ label, target });
-    }
-  }
-  return { anchors, links, numberedStep, hasContents, lineCount: lines.length };
-}
-
 function checkSkill(dir) {
   const problems = [];
   const folder = relative(root, dir) || '.';
   const skillMd = join(dir, 'SKILL.md');
+  const { files: entries, paths } = inventory(dir, problems);
+  if (!entries.has(join(dir, 'LICENSE'))) problems.push(`${folder}: missing LICENSE`);
+  if (!entries.has(skillMd)) return [...problems, `${folder}: missing SKILL.md file`];
   const text = normalise(readFileSync(skillMd, 'utf8'));
   const { name, description: desc = '', body } = frontmatter(text, folder + '/SKILL.md', problems);
   if (name?.trim()) {
@@ -130,9 +141,7 @@ function checkSkill(dir) {
   if (/[<>]/.test(desc)) problems.push(`${folder}/SKILL.md: description must not contain < or >`);
   const lines = text.replace(/\n$/, '').split('\n').length;
   if (lines >= SKILL_LINE_LIMIT) problems.push(`${folder}/SKILL.md: ${lines} lines (keep under ${SKILL_LINE_LIMIT})`);
-  if (!existsSync(join(dir, 'LICENSE'))) problems.push(`${folder}: missing LICENSE`);
-
-  const files = walk(dir).filter((f) => f.endsWith('.md'));
+  const files = [...entries].filter((f) => f.endsWith('.md'));
   const docs = new Map(files.map(file => {
     const content = file === skillMd ? body : normalise(readFileSync(file, 'utf8'));
     return [file, markdown(content)];
@@ -158,7 +167,7 @@ function checkSkill(dir) {
       }
       const abs = path ? resolve(dirname(file), path) : file;
       if (!abs.startsWith(resolve(dir) + sep)) problems.push(`${rel}: link leaves the skill: ${target}`);
-      else if (!existsSync(abs)) problems.push(`${rel}: broken link: ${target}`);
+      else if (!paths.has(abs)) problems.push(`${rel}: broken link: ${target}`);
       else if (docs.has(abs)) {
         if (file === skillMd) direct.add(abs);
         if (/^[\w.-]+\.md$/.test(label) && label !== basename(abs)) {
@@ -182,14 +191,24 @@ function checkSkill(dir) {
   return problems;
 }
 
-const skills = readdirSync(root)
-  .map((n) => join(root, n))
-  .filter((p) => !SKIP.has(p.split(sep).pop()) && statSync(p).isDirectory() && existsSync(join(p, 'SKILL.md')));
-if (skills.length === 0) {
+const problems = [];
+let count = 0;
+for (const name of readdirSync(root)) {
+  if (SKIP.has(name)) continue;
+  const dir = join(root, name);
+  try {
+    if (!statSync(dir).isDirectory() || !lstatSync(join(dir, 'SKILL.md'), { throwIfNoEntry: false })) continue;
+    count++;
+    problems.push(...checkSkill(dir));
+  } catch (error) {
+    if (!error.code || !error.path) throw error;
+    problems.push(`${relative(root, error.path)}: ${error.code} during ${error.syscall}`);
+  }
+}
+if (count === 0 && !problems.length) {
   console.log(`no skill folders found under ${root}`);
   process.exit(1);
 }
-const problems = skills.flatMap(checkSkill);
 for (const p of problems) console.log(p);
-console.log(problems.length ? `${problems.length} problem(s) in ${skills.length} skill(s)` : `ok: ${skills.length} skill(s)`);
+console.log(problems.length ? `${problems.length} problem(s) in ${count} skill(s)` : `ok: ${count} skill(s)`);
 process.exit(problems.length ? 1 : 0);

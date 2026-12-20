@@ -23,13 +23,14 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/check-skills.mjs
-      - run: node --test tests/check-skills.test.mjs tests/screen-lifecycle.test.mjs
+      - run: node --test tests/*.test.mjs
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -I -B tests/test_order_recovery.py -v
       - run: python -I -B tests/test_order_limit.py -v
       - run: python -I -B tests/test_android_guide.py -v
+      - run: python -I -B tests/test_behavior.py -v
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

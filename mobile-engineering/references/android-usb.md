@@ -33,11 +33,29 @@ printf '%s\n' "$result"
 printf '%s\n' "$result" | grep -Fxq Success || exit 1
 packages=$(adb -s "$device_serial" shell pm list packages --show-versioncode "$app_id") || exit 1
 printf '%s\n' "$packages" | grep -Fx "package:$app_id versionCode:$version_code" || exit 1
-adb -s "$device_serial" shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app_id"
+entries=$(adb -s "$device_serial" shell cmd package query-activities --components \
+    -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app_id") || exit 1
+component=$(printf '%s\n' "$entries" | awk -F/ -v app="$app_id" '
+    NR != 1 || NF != 2 || $1 != app || $2 !~ /^\.?[A-Za-z_$][A-Za-z0-9_$.]*$/ { exit 1 }
+    { print }
+') || {
+    printf 'Expected one launcher for %s, got %s\n' "$app_id" "$entries" >&2
+    exit 1
+}
+launch=$(adb -s "$device_serial" shell am start -W -a android.intent.action.MAIN \
+    -c android.intent.category.LAUNCHER -n "'$component'" 2>&1) || {
+    printf '%s\n' "$launch" >&2
+    exit 1
+}
+printf '%s\n' "$launch"
+printf '%s\n' "$launch" | grep -Fxq 'Status: ok' || exit 1
+printf '%s\n' "$launch" | grep -Fxq "Activity: $component" || exit 1
 )
 ```
 
-If package inspection is unavailable or the exact installed package and version cannot be verified, stop before launch. Check the launch result and intended activity on screen. Exercise a named journey, such as launch → sign in using test data → open detail → Android Back. For a crash, reproduce it and inspect `adb -s <serial> logcat -b crash -d` or the app's filtered Logcat in Studio. Record the model, Android version, variant, installed version code, steps and observed result. Remove personal data and tokens from shared logs.
+If package inspection is unavailable or the exact installed package and version cannot be verified, stop before launch. Query MAIN + LAUNCHER and explicitly start the matching component. This also works when the launcher filter omits DEFAULT. The inner quotes protect nested class names in the device shell. Stop on missing or ambiguous results. For multiple launchers, confirm the intended entry against the merged manifest and require an exact match among the returned components before starting it. If an alias or redirect changes the reported activity, verify the expected destination separately before recording a pass.
+
+Check the intended activity on screen. Exercise a named journey, such as launch → sign in using test data → open detail → Android Back. For a crash, reproduce it and inspect `adb -s <serial> logcat -b crash -d` or the app's filtered Logcat in Studio. Record the model, Android version, variant, installed version code, steps and observed result. Remove personal data and tokens from shared logs.
 
 For a [Google Play update](google-play.md), start with the published version, save a test draft and record the installed version code. Update in place through the authorized test track with compatible app signing. Check the package and new version code before opening, then verify the draft survived. Record a clean install separately. On failure, preserve local data and report the blocked update. Do not uninstall or clear storage to make an upgrade pass.
 

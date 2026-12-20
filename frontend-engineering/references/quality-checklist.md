@@ -50,7 +50,7 @@ Items above without a command are judgment items: say how you checked them (code
 
 ## Responsiveness
 
-- [ ] No horizontal scrolling at 320px.
+- [ ] No horizontal page scrolling or clipped content at either viewport edge at 320px.
 - [ ] Checked at every size in the Responsive sizes list of `browser-verification.md` (the single minimum; small changes: the sizes in `browser-quick.md`).
 - [ ] Each size class uses the right navigation and layout pattern (apps: bottom bar / rail / sidebar, sequential / two-pane; content sites: a top nav that wraps or collapses).
 - [ ] Rotation and live resize preserve state, scroll, and form input (check: fill a field, `set viewport` to the swapped width/height, confirm value and scroll).

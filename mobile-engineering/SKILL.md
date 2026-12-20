@@ -3,7 +3,7 @@ name: mobile-engineering
 description: "Build, review and test native, cross-platform and installed web apps across mobile toolchains. Use for Android and iOS journeys, mobile technology selection, accessibility, lifecycle, offline sync, conflict recovery, native integrations, PWA and TWA updates, installed client compatibility, device checks, signing and release readiness. Includes Kotlin, SwiftUI, React Native, Expo, Capacitor, Xcode and adb guidance. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.16.0"
+  version: "1.16.1"
 ---
 
 # Mobile engineering
@@ -14,6 +14,10 @@ Start with the user's task and its entry and exit points. For example, a person 
 2. For design or critique, tie each proposal to a user action, a platform convention and an observable outcome. For implementation, carry the chosen interaction through navigation, data ownership, accessibility and recovery. Match the deliverable to the request.
 3. Plan the states that change the user's next action. On a search screen, for example, distinguish the first visit, an empty result, a refresh of visible data and a failed request. Specify what a dismissal, retry or Back does to entered data.
 4. Verify the affected journey through the app's normal entry point. Name the platform, configuration and result for each check. Distinguish a preview, a build, an automated interaction and an on-device observation in the report. An automated path establishes what worked under test. Claims about discoverability or understanding need observations of people attempting the task.
+
+For a review, audit or diagnosis, leave the project untouched. Save redacted evidence outside the project in a temporary directory. For planning alone, stop at the plan. For implementation, preserve existing staged and unstaged edits, compare the index before and after and leave changes unstaged unless authorized. Get separate authorization for delivery. Never include credentials, user data or signing material in shared logs.
+
+Report each check as PASS, FAIL or NOT VERIFIED with target, method, observed result and remaining risk. For each finding include the build, initial conditions, steps to reproduce, expected and actual result, evidence and recommended fix. A missing device or unavailable service leaves the affected claim NOT VERIFIED.
 
 Bind replaceable reads to the current screen and request. Verify the current error appears and survives stale callbacks. Check read cancellation and listener removal separately. Closing a screen can end its observation while a purchase continues. For durable changes, track the same operation across retries and restarts. Compare counts at the service after the first commit, after recovery and after a distinct intended submission. Include web reload and installed process restart when both clients are affected. After a lost reply, reconcile status before a new attempt. Test same-key replay under a valid guarantee. A missing receipt after expiry leaves the outcome unresolved. Isolate accounts. A queued action that provably never left the device needs current permission and a check of the affected business rules before dispatch. When rules for money, permissions, conflicts or retention are missing, continue independent work and leave consequential choices pending. Preparation, remote builds, uploads, review submission and release have distinct effects. Act within the authorized target and scope.
 

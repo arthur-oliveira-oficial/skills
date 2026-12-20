@@ -20,8 +20,11 @@ APK = "app/build/outputs/apk/debug/app-debug.apk"
 EXPECTED = f"package:{PACKAGE} versionCode:42"
 INSTALL = f"adb -s USB-A install -r {APK}"
 QUERY = f"adb -s USB-A shell pm list packages --show-versioncode {PACKAGE}"
-LAUNCH = ("adb -s USB-A shell am start -W -a android.intent.action.MAIN "
-          f"-c android.intent.category.LAUNCHER -p {PACKAGE}")
+INTENT = "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER"
+RESOLVE = f"adb -s USB-A shell cmd package query-activities --components {INTENT} -p {PACKAGE}"
+COMPONENT = f"{PACKAGE}/.Main"
+LAUNCH = f"adb -s USB-A shell am start -W {INTENT} -n '{COMPONENT}'"
+STARTED = f"Status: ok\nLaunchState: COLD\nActivity: {COMPONENT}\nComplete"
 BUILD = [
     "gradlew :app:assembleDebug",
     f"apkanalyzer manifest application-id {APK}",
@@ -53,7 +56,10 @@ class AndroidGuide(unittest.TestCase):
                 *' install '*) printf '%s\n' "$RESULT"; exit "${INSTALL_STATUS:-0}" ;;
                 *' shell pm list packages '*)
                     printf '%s\n' "$PACKAGES"; exit "${QUERY_STATUS:-0}" ;;
-                *' shell am start '*) exit "${LAUNCH_STATUS:-0}" ;;
+                *' shell cmd package query-activities '*)
+                    printf '%s\n' "$COMPONENTS"; exit "${RESOLVE_STATUS:-0}" ;;
+                *' shell am start '*)
+                    printf '%s\n' "$STARTED"; exit "${LAUNCH_STATUS:-0}" ;;
                 *) exit 2 ;;
             esac
         """)
@@ -70,7 +76,7 @@ class AndroidGuide(unittest.TestCase):
                   .replace("REPLACE_WITH_WIRELESS_SERIAL", serial))
         env = dict(PATH=str(self.project), APK_ID=PACKAGE, APK_CODE="42",
                    PACKAGES=EXPECTED, RESULT="Performing Streamed Install\nSuccess",
-                   DEVICES=OTHER_TARGETS, STATE="device")
+                   DEVICES=OTHER_TARGETS, STATE="device", COMPONENTS=COMPONENT, STARTED=STARTED)
         env.update(settings)
         calls = self.project / "calls"
         calls.write_text("")
@@ -102,10 +108,28 @@ class AndroidGuide(unittest.TestCase):
                 self.check_guide("usb", BUILD + [INSTALL, QUERY], PACKAGES=packages)
         self.check_guide("usb", BUILD + [INSTALL, QUERY], QUERY_STATUS="1")
 
+    def test_missing_ambiguous_or_invalid_launcher_stops_before_start(self):
+        calls = BUILD + [INSTALL, QUERY, RESOLVE]
+        for components in ("", "No activities found", f"{COMPONENT}\n{PACKAGE}/.Other",
+                           f"{PACKAGE}.beta/.Main", f"{PACKAGE}/", f"{COMPONENT}; echo BAD",
+                           f"other.app/.Main\n{COMPONENT}", f"{COMPONENT}'"):
+            with self.subTest(components=components):
+                self.check_guide("usb", calls, COMPONENTS=components)
+        self.check_guide("usb", calls, RESOLVE_STATUS="1")
+
     def test_launch_only_after_confirmed_install(self):
-        calls = BUILD + [INSTALL, QUERY, LAUNCH]
+        calls = BUILD + [INSTALL, QUERY, RESOLVE, LAUNCH]
         self.check_guide("usb", calls, success=True, PACKAGES=EXPECTED + "0\n" + EXPECTED)
         self.check_guide("usb", calls, LAUNCH_STATUS="1")
+        for output in ("", "Error: unable to resolve Intent", "Status: ok",
+                       STARTED.replace("ok", "timeout"), STARTED.replace(".Main", ".Other")):
+            with self.subTest(output=output):
+                self.check_guide("usb", calls, STARTED=output)
+
+    def test_qualified_nested_launcher_survives_remote_shell(self):
+        component = f"{PACKAGE}/com.example.Outer$Launcher"
+        self.check_guide("usb", BUILD + [INSTALL, QUERY, RESOLVE, LAUNCH.replace(COMPONENT, component)],
+                         success=True, COMPONENTS=component, STARTED=STARTED.replace(COMPONENT, component))
 
     def test_wifi_requires_one_specific_wireless_device(self):
         for serial in ("USB-A", "emulator-5554"):

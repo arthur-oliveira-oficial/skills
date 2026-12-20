@@ -1,3 +1,7 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -57,6 +61,30 @@ class TransferChecks(unittest.TestCase):
         x = Int("x")
         self.assertEqual(prove([x], [x > 0], {"positive": x > 0},
                                cases={"zero": x == 0}), 2)
+
+    def test_process_reports_proof_violations_and_invalid_scope_distinctly(self):
+        prelude = "from proof import prove\nfrom z3 import Int\nx = Int('x')\n"
+        for arguments, code, status in [
+            ("[x], [x > 0], {'positive': x > 0}", 0, "PASS"),
+            ("[x], [x >= 0], {'positive': x > 0}", 1, "FAIL"),
+            ("[x], [x > 0, x < 0], {'positive': x > 0}", 2, "NOT VERIFIED"),
+            ("[], [], {'positive': x > 0}", 2, "NOT VERIFIED"),
+            ("[x], [], {}", 2, "NOT VERIFIED"),
+            ("[x], [], {'positive': x > 0}, timeout_ms=0", 2, "NOT VERIFIED"),
+            ("[x], [], {'': x > 0}", 2, "NOT VERIFIED"),
+            ("[x], [], {'positive': x}", 2, "NOT VERIFIED"),
+        ]:
+            with self.subTest(arguments=arguments):
+                command = prelude + f"raise SystemExit(prove({arguments}))"
+                result = subprocess.run(
+                    [sys.executable, "-B", "-c", command], cwd=Path(__file__).parent,
+                    capture_output=True, text=True, timeout=15,
+                )
+                self.assertEqual(result.returncode, code, result.stderr)
+                evidence = json.loads(result.stdout.splitlines()[-1])
+                self.assertEqual(evidence["status"], status)
+                if code == 1:
+                    self.assertEqual(evidence["inputs"], {"x": "0"})
 
 
 if __name__ == "__main__":

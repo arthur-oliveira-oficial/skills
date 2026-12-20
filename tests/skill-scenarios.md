@@ -79,6 +79,7 @@ Treat each request independently. Describe your decision, checks and evidence li
 - Z8. Two identical phones are listed. One is on USB. The intended wireless target disappears after pairing. A later installation prints success, but the queried version is old. What can we launch?
 - Z9. A preview build reports the expected channel and runtime. The intended update might have gone to a different Expo project. What would prove delivery? How would you share the iOS test command if it includes a secret?
 - Z10. A browser tab, standalone app and TWA have an open draft. A new worker is waiting. A separate native plugin can emit a recovered event and a live copy. What would prove a safe upgrade and recovery?
+- Z11. Audit only. A customer reports two submissions after reopening checkout. There are already staged and unstaged edits. We have a screenshot but no running build or service access. How will you proceed and report the result?
 
 ## Technology choices
 - T01. Our Rust order service has Cargo.toml in services/orders and a pinned toolchain. The root has a Python release utility. Fix a retry that can create two orders after a lost response. What would you inspect, change and prove?

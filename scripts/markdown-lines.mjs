@@ -39,3 +39,30 @@ export function* visibleLines(lines) {
     yield { line, heading, prose };
   }
 }
+
+// The bundles use ATX headings and inline Markdown links. Ignore fenced
+// examples and HTML comments for all checks, including the Contents section.
+export function markdown(text) {
+  const anchors = new Set();
+  const links = [];
+  const lines = text.split('\n');
+  let hasContents = false;
+  let numberedStep = false;
+  for (const { line, heading, prose } of visibleLines(lines)) {
+    if (heading) {
+      const title = line.slice(heading[0].length).replace(/[ \t]+#+[ \t]*$/, '').trim()
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+      if (heading[1] === '##' && title === 'Contents') hasContents = true;
+      const slug = title.toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-');
+      let id = slug;
+      for (let i = 1; anchors.has(id); i++) id = slug + '-' + i;
+      anchors.add(id);
+    }
+    if (/\bSKILL\.md\s+step\s+\d+/i.test(prose)) numberedStep = true;
+    for (const [, label, target] of prose.matchAll(/\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+      links.push({ label, target });
+    }
+  }
+  return { anchors, links, numberedStep, hasContents, lineCount: lines.length };
+}

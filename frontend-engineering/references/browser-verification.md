@@ -29,7 +29,7 @@ Turn "check it in a browser" into concrete commands and recorded evidence. Uses 
 4. **Confirm the server serves this project** before any check: `curl -s <url> | grep -c '<text unique to this page>'` must be ≥ 1 (or `wait --text`). Client-rendered SPA (content not in the HTML): grep the `<title>` or bundle name, then after `open` confirm with `wait --text '<page text>'`. Route behind login: see [Security](#security). Another agent's server on the same port gives "passing" checks on the wrong page. After editing a file, reload with a cache-busting query (`<url>?v=2`, then `?v=3`) and confirm the edit is live (`get text <sel>` or `eval "getComputedStyle(document.querySelector('<sel>')).<prop>"` on something you changed); if stale, `close` the session and reopen; do not re-edit.
 5. **Session.** Run `agent-browser session id --scope worktree --prefix task` once. The name is stable per worktree, so choose a different prefix for concurrent tasks. Every browser command needs `--session <name>` (letters, digits, `-`, `_`; dots and spaces are rejected). The default session is shared by every agent on the machine. Isolate device and media emulation from desktop checks.
 6. **Evidence directory, absolute and literal.** Shell variables, functions, and cwd do not persist between tool calls in most harnesses. Resolve the directory once, then `mkdir -p <abs>/screenshots <abs>/baseline <abs>/videos`, where `<abs>` is:
-   - main checkout: `<abs project root>/.verification`;
+   - main checkout: `<abs project root>/.verification` after checking [local exclusion](#evidence-and-recording).
    - git worktree: `<output of git rev-parse --path-format=absolute --git-common-dir>/verification/<task-slug>` (survives worktree removal);
    - **audit-, review- or diagnose-only work:** the host scratchpad or one `mktemp -d` outside the project (echo it once), never the project.
 
@@ -93,12 +93,12 @@ printf '%s\n' "320 568" "375 812" "768 1024" "1024 768" "1440 900" | while read 
   agent-browser --session "$S" wait --load load </dev/null
   printf '%s overflow: ' "$w"
   agent-browser --session "$S" eval "document.documentElement.scrollWidth > document.documentElement.clientWidth" </dev/null
-  agent-browser --session "$S" eval "[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1).slice(0, 10).map(el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + '.' + [...el.classList].join('.'))" </dev/null
+  agent-browser --session "$S" eval "[...document.querySelectorAll('body *')].flatMap(el => { const {left,right,width} = el.getBoundingClientRect(); return width && (left < -1 || right > document.documentElement.clientWidth + 1) ? [[el.tagName,el.id,left,right]] : [] })" </dev/null
   agent-browser --session "$S" screenshot --full "$V/screenshots/route-${w}x${h}.png" </dev/null
 done
 ```
 
-The second eval lists the offending elements (`[]` when clean). A non-empty list passes only if every entry is an intentional scroll region (`overflow-x: auto` container) or a closed off-canvas panel, named in the report; anything else is FAIL. `</dev/null` keeps the commands from consuming the loop's input. Add 844×390 and 1920×1080 for layout-heavy changes.
+The second eval lists candidates crossing either viewport edge by more than one CSS pixel, including left clipping that never increases scroll width. Inspect each entry by tag, ID and left/right coordinates. For intentional scroll regions, confirm all content can be reached. For closed panels, verify the open state. Document exceptions such as visually hidden labels. Unexpected clipping is FAIL. An empty list still requires visual review for clipping inside containers. `</dev/null` keeps the commands from consuming the loop's input. Add 844×390 and 1920×1080 for layout-heavy changes.
 
 Look at each screenshot: sibling controls (equal height, no uneven wrapping), navigation pattern, columns, content width cap, sticky elements, dialogs fitting the viewport.
 
@@ -226,17 +226,21 @@ For a slow journey, choose a start and an observable finish, such as “open ord
 
 ## Errors, console, network
 
-Clear the buffers before loading the changed route, then check after loading and after each interaction in the changed flow:
+Start a fresh capture before loading the changed route. Inspect the complete request list after load and after each action reaches its expected outcome or timeout. Keep a redacted record of request IDs, methods, paths and outcomes for each phase before clearing buffers. Omit credentials, private data, query strings and bodies.
 
 ```bash
 agent-browser errors --clear; agent-browser console --clear
+agent-browser network requests --clear
 # open / interact
 agent-browser errors           # uncaught exceptions — must be empty
 agent-browser console          # warnings: hydration, key, a11y, deprecations
+agent-browser network requests
 agent-browser network requests --status 400-599
 ```
 
-Report hydration warnings, uncaught exceptions, unexpected failed requests and unexplained duplicates. For a [forced state](quality-checklist.md#forcing-states) keep evidence for each phase before clearing buffers.
+The HTTP filter omits successful duplicates and transport failures. Compare distinct request IDs against the preceding capture to avoid recounting prior requests. Investigate missing status codes, pending calls and transport errors. Report hydration warnings, uncaught exceptions, unexpected failures and unexplained duplicates.
+
+For writes, compare a single action, rapid repeats and safe retries in a disposable environment. Count browser attempts, requests received and persisted effects separately. Two POSTs returning 200 may represent one or two orders. A single fetch can reach the service more than once during transport recovery. Confirm the count with the service or report persistence as `NOT VERIFIED`. A dropped response can follow a successful commit. Follow the [recovery checks](quality-checklist.md#forcing-states) before retrying.
 
 1. Record the normal flow with the same account, data and action. Identify the injection method, HTTP verb, route, exact failure and occurrence to force.
 2. Force only the planned failure in an isolated test. For example, fail the first `GET /recommendations` with 503. Verify the panel offers recovery and the main task still works. Record that response as induced. A 500 on the profile, a second unexpected failure or an uncaught exception remains a finding.
@@ -274,7 +278,7 @@ Unexpected changes outside the task's scope are findings.
 
 - **Always pass absolute paths** to `screenshot`, `record`, `diff --baseline`, and `-o`. Tested on agent-browser 0.45.1: `screenshot .verification/x.png` treats `.verification` as a CSS **selector** and silently saves to `~/.agent-browser/tmp/`, and other relative paths resolve against the browser daemon's working directory, not your shell's. Both print "✓ saved". Confirm with `ls` that the files exist before citing them.
 - **Where artifacts go:**
-  - Implementation work: `.verification/` in the project (or a path the user names). Keep it out of git without touching tracked files: ``echo .verification/ >> "$(git rev-parse --git-common-dir)/info/exclude"`` (works in worktrees; do not edit `.gitignore` unasked); do not commit artifacts unless asked. Worktree: see setup step 6.
+  - Implementation in a main checkout uses `.verification/` at the repository root. First confirm the directory is not a symlink and `git ls-files -- .verification/` succeeds with no tracked paths. Run `git check-ignore -q -- .verification/after.png` from the root with each intended filename. If the path is unignored, append `/.verification/` once to the local file from `git rev-parse --git-path info/exclude` and repeat the check. If tracked, still unignored or uncertain, use external scratch space. Preserve the index, existing exclusions and tracked ignore files. For linked worktrees follow setup step 6.
   - Audit-, review- or diagnose-only work: outside the project (setup step 6), unless the user names a path.
   - Report artifacts with their full absolute paths.
 - **Evidence must show the final state.** If you change code after taking screenshots (a bug found during verification), retake every screenshot that shows the changed area and rerun the checks it affects. Retake, don't just delete: a check without its evidence counts as **NOT VERIFIED**. Never deliver pre-fix screenshots as evidence. The small pass retakes only the sizes it requires and lists older captures of the changed area as stale.
@@ -291,7 +295,7 @@ Report each check as a row with its method (`input` real keyboard/click, `dom` r
 
 | Check | Method | Command | Result |
 |---|---|---|---|
-| Overflow 320–1440px | dom | `eval scrollWidth > clientWidth` | PASS false at all 5 widths |
+| Overflow 320–1440px | dom | scroll width and both viewport edges | PASS no page overflow or unexpected clipping at all 5 widths |
 | Keyboard path | input | `press Tab` ×8, `eval activeElement` | PASS logical order, ring visible |
 | axe (WCAG 2.2 AA) | dom | `a11y --tags …` | PASS 0 new serious/critical |
 | CLS `/products` | dom | `vitals --json` | PASS 0.02 (baseline 0.23) |

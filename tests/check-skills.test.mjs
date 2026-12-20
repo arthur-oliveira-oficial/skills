@@ -1,7 +1,7 @@
 import { visibleLines } from '../scripts/markdown-lines.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -13,16 +13,20 @@ const checker = join(repo, 'scripts/check-skills.mjs');
 function fixture(t, skill = 'frontend-engineering', ...others) {
   const dir = mkdtempSync(join(tmpdir(), 'skills-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const name of [skill, ...others]) cpSync(join(repo, name), join(dir, name), { recursive: true });
+  // Preserve relative targets. The default cpSync behavior can point the copy back into the checkout.
+  for (const name of [skill, ...others]) {
+    cpSync(join(repo, name), join(dir, name), { recursive: true, verbatimSymlinks: true });
+  }
   return {
+    dir,
     edit(path, from, to, name = skill) {
       const file = join(dir, name, path);
       const body = readFileSync(file, 'utf8');
       assert.ok(body.includes(from), 'Missing test input in ' + path);
       writeFileSync(file, body.replace(from, to));
     },
-    check(status, expected) {
-      const run = spawnSync(process.execPath, [checker, dir], { encoding: 'utf8', timeout: 15000 });
+    check(status, expected, root = dir) {
+      const run = spawnSync(process.execPath, [checker, root], { encoding: 'utf8', timeout: 15000 });
       assert.ifError(run.error);
       assert.equal(run.signal, null);
       assert.equal(run.status, status, run.stdout + run.stderr);
@@ -224,6 +228,65 @@ test('links must stay inside the package', t => {
   const f = fixture(t);
   f.edit('SKILL.md', '## Workflow', '## Workflow\n[escape](../other.md)');
   f.check(1, /link leaves the skill/);
+});
+
+const posixLinks = { skip: process.platform === 'win32' };
+
+test('an installation link and portable internal links work after copying the package', posixLinks, t => {
+  const skill = 'engineering-gauntlet';
+  const f = fixture(t, skill);
+  const source = join(f.dir, skill);
+  const install = join(f.dir, 'install');
+  mkdirSync(install);
+  symlinkSync(source, join(install, skill));
+  symlinkSync('LICENSE', join(source, 'license-copy'));
+  f.check(0, /ok: 1 skill/, install);
+  const detached = join(f.dir, 'detached');
+  cpSync(source, join(detached, skill), { recursive: true, verbatimSymlinks: true });
+  rmSync(source, { recursive: true });
+  f.check(0, /ok: 1 skill/, detached);
+});
+
+for (const item of ['SKILL.md', 'LICENSE', 'references/backend.md', 'references', 'scripts/formal/proof.py']) {
+  test('rejects external symlink at ' + item, posixLinks, t => {
+    const f = fixture(t, 'engineering-gauntlet');
+    const link = join(f.dir, 'engineering-gauntlet', item);
+    renameSync(link, join(f.dir, 'external'));
+    symlinkSync('../'.repeat(item.split('/').length) + 'external', link);
+    f.check(1, /leaves the skill/);
+  });
+}
+
+for (const [target, expected] of [['..', /cycle/], ['bad', /ELOOP/], ['absent', /ENOENT/]]) {
+  test('reports an unusable internal link to ' + target, posixLinks, t => {
+    const f = fixture(t);
+    symlinkSync(target, join(f.dir, 'frontend-engineering/references/bad'));
+    f.check(1, expected);
+  });
+}
+
+test('a dangling skill entry point cannot hide behind another package', posixLinks, t => {
+  const f = fixture(t, 'mobile-engineering', 'frontend-engineering');
+  const entry = join(f.dir, 'mobile-engineering/SKILL.md');
+  rmSync(entry);
+  symlinkSync('missing.md', entry);
+  f.check(1, /mobile-engineering\/SKILL\.md.*ENOENT/);
+});
+
+test('rejects an absolute symlink back to the original package', posixLinks, t => {
+  const f = fixture(t);
+  const dir = join(f.dir, 'frontend-engineering');
+  symlinkSync(join(dir, 'LICENSE'), join(dir, 'license-copy'));
+  f.check(1, /cannot move with the skill/);
+});
+
+test('rejects an alias to a file excluded from the package', posixLinks, t => {
+  const f = fixture(t);
+  const dir = join(f.dir, 'frontend-engineering');
+  mkdirSync(join(dir, 'node_modules'));
+  writeFileSync(join(dir, 'node_modules/extra.txt'), 'local file');
+  symlinkSync('node_modules/extra.txt', join(dir, 'extra.txt'));
+  f.check(1, /cannot move with the skill/);
 });
 
 test('malformed escapes identify the source instead of crashing', t => {

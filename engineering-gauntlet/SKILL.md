@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review or deliver software changes in any language or stack. Use for technical specifications, technology selection, architecture decisions and ADRs, domain-driven design (DDD), backend APIs, migrations, auth, payments, reliability, usability and conversion evidence, test selection, property-based testing, formal verification (Z3, TLA+), legacy refactoring, CI, PRs and agent instructions. Includes language and framework guides for specific tasks. Também para escolher tecnologias, modelar regras de negócio, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.16.0"
+  version: "2.16.1"
 ---
 
 # Engineering Gauntlet

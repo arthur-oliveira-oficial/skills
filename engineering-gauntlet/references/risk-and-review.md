@@ -92,4 +92,4 @@ Keeping them separate stops one axis from masking the other: code can follow eve
 
 Additional checklist (only what's relevant): business rules; invariants; types and input validation; authorization; data integrity/migrations; concurrency; error handling; performance; test quality; observability and sensitive-data leaks in logs; compatibility; rollout/rollback; cleanup of flags and temporary code; accidental weakening of gates.
 
-Format: findings with file:line, violated rule/requirement, concrete failure scenario, severity (blocking / important / minor).
+For each finding include file and line, violated requirement, severity (blocking / important / minor), preconditions, reproduction steps, expected and observed results, and a proposed fix. Mark inferred behavior explicitly. Label each check `PASS`, `FAIL` or `NOT VERIFIED` and explain any evidence gap.

@@ -15,7 +15,7 @@ For calculations, limits, permission predicates and other precise rules, adapt [
 
 1. Check assumptions and each guard for satisfiability. Require SAT with witnesses. A missing witness invalidates the intended scope.
 2. Query assumptions AND the negation of each property separately. UNSAT establishes that obligation under those assumptions. SAT provides a counterexample. Save concrete inputs, replay on the implementation, and keep a regression for confirmed defects. If replay disagrees, resolve model drift before claiming coverage.
-3. Treat unknown, timeout, missing tools and incomplete runs as NOT VERIFIED. The helper exits 0 for complete success, 1 for a violation and 2 for inconclusive or invalid scope. Inspect individual results even with a violation. Never convert a generic process error into a counterexample.
+3. Propagate the result with `raise SystemExit(prove(...))`. The helper returns 0 for complete success, 1 for a demonstrated violation and 2 for inconclusive or invalid scope. Missing inputs, empty obligations and invalid timeouts produce a scope diagnostic with `NOT VERIFIED`. Unknown, timeout, missing tools and incomplete runs also count as NOT VERIFIED. Inspect the evidence for each obligation. A generic process error without a counterexample cannot establish a violation.
 4. Challenge the specification in isolation. Mutate the implementation, then weaken an obligation and check which bad behavior escapes. Conservation alone admits a no-op. Restore exact debit and credit and verify that both a no-op and duplicate credit fail. Confirm source restoration per [mutation testing](verification-and-evidence.md).
 
 ## State exploration with TLA+ and TLC
@@ -33,10 +33,13 @@ Run TLC on the target module and configuration. Keep deadlock checking on, inspe
 From this skill's `scripts/formal` directory, use the relevant commands only. Use a temporary Python environment and set `TLA2TOOLS_JAR` to the absolute path of a trusted TLC jar for the state example.
 
 ```sh
+(
+set -e
 python -m pip install -r requirements.txt
 python transfer.py
 python test_transfer.py -v
 python check_retry.py
+)
 ```
 
 For target CI, run the adapted obligations and tests against the current revision with pinned tools, timeouts and nonzero failure propagation. Keep intentionally failing controls separate from production checks. Archive sanitized logs and replay inputs even on failure. Required inconclusive checks must block a clean result. Never count bundled examples as evidence for a target application.
