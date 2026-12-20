@@ -358,7 +358,7 @@ CI runs on pull requests, pushes to `main` or `codex/formal-verification` and ma
 
 ## Versions
 
-**engineering-gauntlet 2.20.0**, **frontend-engineering 2.21.0** and **mobile-engineering 1.20.0** extend shared-session, recovery and verification checks to nested history, independent views and abrupt termination. These releases retain critical-flow acceptance matrices, per-write replay and authorization coverage, deterministic conflict and account-transition checks, process-boundary recovery and explicit local-persistence guarantees. The impact runner includes the new critical scenarios. See the [changelog](CHANGELOG.md).
+**engineering-gauntlet 2.21.0**, **frontend-engineering 2.22.0** and **mobile-engineering 1.21.0** require late completions to preserve newer drafts across retries, navigation and restart. These releases retain critical-flow acceptance matrices, per-write replay and authorization coverage, deterministic conflict and account-transition checks, process-boundary recovery and explicit local-persistence guarantees. The impact runner includes the new critical scenarios. See the [changelog](CHANGELOG.md).
 
 <details>
 <summary>Earlier versions and testing history</summary>

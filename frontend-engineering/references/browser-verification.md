@@ -206,6 +206,10 @@ For draft recovery, reload immediately after the final input event (including pa
 
 Keep incomplete drafts recoverable even when submission is invalid, including an empty selection. Separate memory, local write completion and crash recovery. In a dedicated disposable profile, terminate the entire browser process immediately at the protection announcement and reopen the same profile, reauthenticating as the owner if needed. Repeat with a held write and quota rejection. Preserve a recoverable prior copy and surface unsaved changes. A reload or renderer exit cannot establish process survival. Narrow the promise if durability is unavailable.
 
+Guard local mutations even after the editor unmounts. A current-view check or a read followed by an independent delete can race a new edit. In IndexedDB read the current owner and conditionally replace or delete the draft in one readwrite transaction. Apply the rule to success, error and finalizer paths. Wait for transaction completion before announcing a save.
+
+Hold the first committed response, leave and reopen the same item, reconcile the same operation, then save a second draft. Deliver the original response last. Inspect stored text and base directly, reload and verify the restored editor. A saved message alone is insufficient. Run a control with unconditional deletion and require the restoration check to fail.
+
 ## Accessibility audit
 
 For the nested agent-browser JSON envelope, run the [strict gate](../scripts/check-a11y.mjs) with Node, the report path and original tool exit code as arguments. Exit 0 covers only the absence of reported serious or critical violations in this run. Exit 1 indicates a violation. Exit 2 requires investigation, including incomplete checks. Keep the raw result.

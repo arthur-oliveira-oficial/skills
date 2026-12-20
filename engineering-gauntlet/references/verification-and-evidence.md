@@ -19,6 +19,10 @@ Allowlist public fields on shared reads. Seed a private operation key and receip
 
 Race identical and incompatible intents against a shared limit. Inspect losers for partial writes. After worker interruption on both sides of the effect and before acknowledgment, compare stable effect identity, recipient, immutable content and completion as well as count. A replacement can leave one row.
 
+When reconciliation can modify local work, require an atomic ownership check on each update or delete. Scope the target to the principal and resource. Match the original operation and draft generation, or an equivalent unique owner token, inside the same transaction or conditional write. Rotate ownership on a new edit. An old result may settle its own receipt but must leave newer work untouched.
+
+Mandatory regression for this boundary: hold the original reply after commit, confirm the same intent through recovery, persist a distinct draft, then release the old reply. Inspect exact restored content and base revision, the original receipt and one durable effect. Repeat with late failure or cleanup when applicable. Prove matching cleanup succeeds. Remove the ownership predicate on a disposable copy and require the same assertion to catch loss or replacement.
+
 Compare the entire contractual payload against an independently derived expected value with only documented normalization. Preserve IDs and counts while changing just the prefix, then just the suffix in separate copies. A substring match misses corruption. Distinguish a rewritten effect with changed emission metadata from changed business content.
 
 Run the same independent assertion on clean and mutated copies. Establish reachability and the forbidden effect before classifying a green suite as a survivor. Require the intended failure reason for detection. Classify timeouts, build failures and unproven reachability separately.

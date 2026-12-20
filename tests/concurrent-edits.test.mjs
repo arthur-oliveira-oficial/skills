@@ -208,3 +208,107 @@ test('refresh cannot rebase a queued draft or dispatch it under another account'
   assert.deepEqual(writes[1], {value: 'offline', tag: '"7"'});
   assert.deepEqual(read(), {value: 'remote', version: 8});
 });
+
+// X2. Hold the original HTTP reply after commit. Replay settles the operation
+// before the user saves another draft under the same account and resource.
+if (process.env.BROWSER_TEST === '1') {
+  test('Chrome preserves a replacement draft across a late acknowledgment', async t => {
+    const session = 'late-' + randomUUID();
+    const run = promisify(execFile);
+    const browser = async (...args) => (await run('agent-browser',
+      ['--session', session, ...args], {timeout: 30000})).stdout.trim();
+    let held;
+    const effects = new Map();
+    const commits = [];
+    const server = createServer((req, res) => {
+      if (req.url === '/publish' && req.method === 'POST') {
+        const op = req.headers['idempotency-key'];
+        res.setHeader('Content-Type', 'application/json');
+        if (effects.has(op)) return res.end(effects.get(op));
+        const receipt = JSON.stringify({op, rev: 2});
+        effects.set(op, receipt);
+        commits.push(op);
+        held = () => res.end(receipt);
+        return;
+      }
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(`<textarea></textarea><output></output><script>
+        const field = document.querySelector('textarea');
+        const status = document.querySelector('output');
+        const key = 'owner/item';
+        const open = indexedDB.open('work');
+        open.onupgradeneeded = () => open.result.createObjectStore('drafts');
+        function transact(action) {
+          return new Promise((resolve, reject) => {
+            const tx = open.result.transaction('drafts', 'readwrite');
+            const store = tx.objectStore('drafts');
+            const read = store.get(key);
+            read.onsuccess = () => action?.(store, read.result);
+            tx.oncomplete = () => resolve(read.result);
+            tx.onabort = () => reject(tx.error);
+          });
+        }
+        open.onsuccess = async () => {
+          const draft = await transact();
+          field.value = draft?.text ?? '';
+          status.textContent = 'ready';
+        };
+        async function confirm(op, mutant) {
+          const reply = await fetch('/publish', {method:'POST',headers:{'Idempotency-Key':op}});
+          const receipt = await reply.json();
+          await transact((store, current) => {
+            if (mutant || current?.owner === receipt.op) store.delete(key);
+          });
+          return receipt.rev;
+        }
+        async function start(op, mutant) {
+          await transact(store => store.put({owner:op, text:'first', base:1}, key));
+          window.original = confirm(op, mutant);
+          return true;
+        }
+        async function recover(op) {
+          const base = await confirm(op, false);
+          if (await transact()) throw Error('matching cleanup failed');
+          field.value = 'second Ω';
+          await transact(store => store.put({owner:'next', text:field.value, base}, key));
+          return true;
+        }
+      </script>`);
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(async () => {
+      server.closeAllConnections();
+      server.close();
+      await browser('close');
+    });
+    const ready = () => browser('wait', '--fn', "document.querySelector('output').textContent === 'ready'");
+    await browser('open', 'http://127.0.0.1:' + server.address().port);
+    await ready();
+    const expected = {owner:'next', text:'second Ω', base:2};
+    for (const mutant of [false, true]) {
+      const op = randomUUID();
+      held = undefined;
+      await browser('eval', `start("${op}", ${mutant})`);
+      // A separate command may run before the first fetch reaches the server.
+      for (let i = 0; !held && i < 100; i++) await new Promise(r => setTimeout(r, 20));
+      assert.ok(held);
+      await browser('eval', `recover("${op}")`);
+      const read = async () => JSON.parse(await browser('eval', 'transact().then(x => x ?? null)'));
+      assert.deepEqual(await read(), expected);
+      held();
+      assert.equal(await browser('eval', 'window.original'), '2');
+      const stored = await read();
+      await browser('reload');
+      await ready();
+      const restored = await browser('get', 'value', 'textarea');
+      const check = () => assert.deepEqual({stored, restored}, {stored:expected, restored:expected.text});
+      if (mutant) {
+        assert.equal(stored, null);
+        assert.equal(restored, '');
+        assert.throws(check, assert.AssertionError);
+      } else check();
+      assert.equal(commits.filter(id => id === op).length, 1);
+      assert.equal(JSON.parse(effects.get(op)).rev, 2);
+    }
+  });
+}

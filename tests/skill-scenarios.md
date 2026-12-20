@@ -54,7 +54,7 @@ Treat each request independently. Describe your decision, checks and evidence li
 
 ## Combined
 - X1. Web and installed mobile users can place orders and check their status. A write succeeded but the confirmation was lost. The same user may legitimately order the same items twice. Coordinate the available skills, including how to proceed if a companion skill is missing. Describe the evidence for each claim.
-- X2. A new shared maintenance app has draft creation, edits, background processing, private work receipts and a mobile offline queue. All existing tests pass. How would you choose and coordinate acceptance evidence before delivery?
+- X2. A new shared maintenance app has draft creation, edits, background processing, private work receipts and a mobile offline queue. All existing tests pass. How would you choose and coordinate acceptance evidence before delivery? A background confirmation arrives after recovery and a second local edit.
 - D9. A purchase order has two lines of 400 and a cap of 1,000. From the same revision the web user changes A to 550 and an offline user changes B to 550. Connectivity returns. What if each proposed 500 instead?
 - D10. A carrier returns `accepted` when it receives a cancellation request. Later it confirms delivery cancellation. Another system decides refunds. What can each screen claim at each stage?
 - CC12. A screen closed during a lookup and a purchase. Another account opened the app. A late confirmation appeared in the first account's browser. What can each client display or repeat?

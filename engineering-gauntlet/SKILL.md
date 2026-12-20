@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review or deliver software changes in any language or stack. Use for technical specifications, technology selection, architecture decisions and ADRs, domain-driven design (DDD), backend APIs, migrations, auth, payments, reliability, usability and conversion evidence, test selection, property-based testing, formal verification (Z3, TLA+), legacy refactoring, CI, PRs and agent instructions. Includes language and framework guides for specific tasks. Também para escolher tecnologias, modelar regras de negócio, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.20.0"
+  version: "2.21.0"
 ---
 
 # Engineering Gauntlet
@@ -12,7 +12,7 @@ The human owns intent and acceptance. AI may generate and refactor code, but **c
 
 Respond in the language of the user's messages (Brazilian Portuguese only when it cannot be determined), including report headings; keep commands, code, and identifiers as they are. Persisted artifacts (commits, PR text, docs, code comments) follow the repository's language. Match reply length to the user's; the final report holds only what the reader must act on (Evidence ≤ 8 rows, related checks grouped; tests as counts + path; details in the evidence directory).
 
-Check nested history for private fields and compare entire effects on replay. Bind edits to the initiating account and verify the durable actor across shared credentials. [Verification checks](references/verification-and-evidence.md#verification-before-completion).
+Check nested history for private fields and compare entire effects on replay. Bind edits to the initiating account and verify the durable actor across shared credentials. A late completion may change only the operation it owns. [Verification checks](references/verification-and-evidence.md#verification-before-completion).
 
 ## Iron laws
 

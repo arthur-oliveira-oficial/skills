@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit and verify web interfaces with any rendering model or framework, including plain HTML and server templates. Use for frontend technology selection, pages, dashboards, components, responsive UI, accessibility, performance, interaction design, partial failures, browser QA, usability studies, visual hierarchy, design systems, DESIGN.md and web print/PDF output. Includes React, Next.js, Astro, htmx, Alpine.js and Vite guidance. Também para ajustar telas, layout e usabilidade."
 license: MIT
 metadata:
-  version: "2.21.0"
+  version: "2.22.0"
 ---
 
 # Frontend Engineering
@@ -12,7 +12,7 @@ Build interfaces that look designed for **this** product, not generated for any 
 
 Respond in the language of the user's messages (Brazilian Portuguese if undeterminable), including report headings; persisted artifacts (comments, commits, docs, identifiers) follow the repository's language. Preserve the product's language, terminology, and i18n. Match reply length to the user's, except the final report: only what the reader must act on (≤ 8 Evidence rows, related checks grouped; tests as counts with the path).
 
-Test list and detail independently, including reselection and process termination. Exercise shared sessions, immediate reload and out-of-order reads. Validate accessibility output before trusting a pass. [Verification checks](references/browser-verification.md#session-and-draft-checks).
+Test list and detail independently, including reselection and process termination. Exercise shared sessions, immediate reload and out-of-order reads. Validate accessibility output before trusting a pass. Guard stored drafts as well as the visible view against late replies. [Verification checks](references/browser-verification.md#session-and-draft-checks).
 
 ## Order of precedence
 

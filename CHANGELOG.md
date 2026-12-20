@@ -1,5 +1,9 @@
 # Changelog
 
+## Engineering Gauntlet 2.21.0 · Frontend Engineering 2.22.0 · Mobile Engineering 1.21.0
+
+- Require atomic ownership checks before delayed writes or cleanup. Extend X2 with replay followed by a new draft, SQLite controls and a live IndexedDB regression.
+
 ## Engineering Gauntlet 2.20.0 · Frontend Engineering 2.21.0 · Mobile Engineering 1.20.0
 
 - Check nested responses for private fields, full effect equality and independent evidence per trial.

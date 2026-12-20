@@ -228,5 +228,45 @@ class ExpiringReceipt(unittest.TestCase):
                 self.assertEqual(self.exercise(hour, force_retry=True), (None, 2))
 
 
+class DraftRecovery(unittest.TestCase):
+    """X2. Each connection sees only durable state from earlier sessions."""
+
+    def test_delayed_cleanup_and_failure_after_recovery(self):
+        for action in ("delete", "replace"):
+            for guarded in (True, False):
+                with self.subTest(action=action, guarded=guarded), tempfile.TemporaryDirectory() as folder:
+                    path = Path(folder) / "local.db"
+
+                    def finish():
+                        sql = ("DELETE FROM draft" if action == "delete" else
+                               "UPDATE draft SET body='retry old', base=1")
+                        sql += " WHERE account='A' AND item=5"
+                        if guarded:
+                            sql += " AND owner='first'"
+                        with closing(sqlite3.connect(path)) as db, db:
+                            return db.execute(sql).rowcount
+
+                    with closing(sqlite3.connect(path)) as db, db:
+                        db.execute("""CREATE TABLE draft(account, item, owner, body, base,
+                                      PRIMARY KEY(account, item))""")
+                        db.execute("INSERT INTO draft VALUES ('A',5,'first','old',1)")
+                        db.execute("INSERT INTO draft VALUES ('B',5,'first','private',1)")
+                    # A valid completion must still work. A no-op guard is insufficient.
+                    self.assertEqual(finish(), 1)
+                    with closing(sqlite3.connect(path)) as db, db:
+                        db.execute("INSERT OR REPLACE INTO draft VALUES ('A',5,'next','new Ω',2)")
+                    self.assertEqual(finish(), 0 if guarded else 1)
+                    with closing(sqlite3.connect(path)) as db:
+                        rows = db.execute("SELECT owner,body,base FROM draft ORDER BY account").fetchall()
+                    self.assertEqual(rows.pop(), ("first", "private", 1))
+                    expected = [("next", "new Ω", 2)]
+                    if guarded:
+                        self.assertEqual(rows, expected)
+                    else:
+                        self.assertEqual(rows, [] if action == "delete" else [("next", "retry old", 1)])
+                        with self.assertRaises(AssertionError):
+                            self.assertEqual(rows, expected)
+
+
 if __name__ == "__main__":
     unittest.main()

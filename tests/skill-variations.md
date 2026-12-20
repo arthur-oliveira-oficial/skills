@@ -47,7 +47,7 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - CC10. The first subscription fails to unregister once. The second registration succeeds before the first handle arrives.
 - CC11. Both searches use identical text. B finishes with an error and A's stale success arrives last.
 - X1. A receipt is visible in a second tab before an installed app reconnects. The user later repeats an identical purchase intentionally.
-- X2. The domain is reservations instead of repairs. Booking creation is immediate while cancellation is queued; an older client can reconnect with a saved draft and the current account fetch fails. A narrow confirmation contains a long identifier. Two runs write to the same report path.
+- X2. The domain is reservations instead of repairs. Booking creation is immediate while cancellation is queued; an older client can reconnect with a saved draft and the current account fetch fails. A narrow confirmation contains a long identifier. Two runs write to the same report path. The first confirmation is delayed until a replacement draft has been saved after restart.
 - D9. Replace the amounts with A=260 and B=410, cap 900. Web proposes 380 and offline proposes 521. Also assess 519 and 520 for B.
 - D10. A payment confirmation arrives before an older refund approval and the carrier repeats its initial acknowledgement.
 - CC12. The original browser session loses permission before the late confirmation arrives. The second account owns an order with the same display number.

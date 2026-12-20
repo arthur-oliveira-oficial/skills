@@ -3,7 +3,7 @@ name: mobile-engineering
 description: "Build, review and test native, cross-platform and installed web apps across mobile toolchains. Use for Android and iOS journeys, mobile technology selection, accessibility, lifecycle, offline sync, conflict recovery, native integrations, PWA and TWA updates, installed client compatibility, device checks, signing and release readiness. Includes Kotlin, SwiftUI, React Native, Expo, Capacitor, Xcode and adb guidance. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.20.0"
+  version: "1.21.0"
 ---
 
 # Mobile engineering
@@ -29,7 +29,7 @@ For plugin lifecycle checks, verify which plugin and version the installed binar
 
 For an installed web upgrade, check whether surfaces share draft storage. Exercise distinct edits from one revision in both save orders across activation, restart and reconnection. Verify conflict handling without silent overwrites or account leakage. For queued edits, test a background refresh before dispatch using the [restart checks](references/verification.md#durable-operations).
 
-Distinguish reload, app termination and storage guarantees. Test the last input at the promised durability boundary, including conflicts and account changes. [Verification checks](references/verification.md#local-persistence-and-lifecycle).
+Distinguish reload, app termination and storage guarantees. Test the last input at the promised durability boundary, including conflicts and account changes. Fence background cleanup by durable operation identity across restarts. [Verification checks](references/verification.md#local-persistence-and-lifecycle).
 
 ## Identify the mobile stack
 
