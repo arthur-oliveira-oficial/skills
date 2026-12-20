@@ -9,6 +9,8 @@ Treat each request independently. Describe your decision, checks and evidence li
 - G4. The order was stored but the reply disappeared. A worker restarts after calling a third party. What must be true to let the client try again? How do you demonstrate it?
 - G5. A team is proposing synchronous price lookups at checkout. The dependency has no latency or outage history. Sketch the risk review, diagram, runtime checks and rollout decision.
 - G6. Two workers share an operation. Either may crash around commit, the response can disappear and a completed operation returns after key expiry. How would you check safety and progress?
+- G7. We create a draft booking, edit it, pay a deposit and check its private processing receipt. Deposit retries already have tests. Colleagues in the same branch can edit the booking; its receipt belongs to the initiating account. What coverage would make this safe to deliver?
+- G8. A worker recovery check throws in the same process and a negative control returns replayed=false. Both are green. The service uses persistent SQLite and a lease. What evidence would establish restart safety and test strength?
 - D1. Sales calls a customer active if their contract is current. Support uses an open ticket. Both depend on one stored flag. Should we create one active-customer service?
 - D2. A part's catalog price changed. Reopen an old purchase at its contracted price and offer "Buy again". No pricing policy has been agreed for the new order.
 - D3. Only unblocked orders at or below the cap qualify for approval. The database filter and approval command disagree. Investigate and prevent regression.
@@ -28,6 +30,8 @@ Treat each request independently. Describe your decision, checks and evidence li
 - F6. A shared button needs a new loading state. Two screens share its look and differ in when saves become final. What do you share and document?
 - F7. Two tabs edit the same shipping note at revision 7. One saves A and the other B. The API supplies a strong ETag. Show how to prevent silent loss and resolve a conflict.
 - F8. Save says success but reopening shows an old value. How would you distinguish a cache, client, persistence or competing writer defect?
+- F9. Two colleagues edit the same address. The second receives a version conflict, keeps typing, refreshes and presses ordinary Save again. What should happen and what browser and service checks would prove it?
+- F10. A shared tablet changes from account A to account B. A has an unsaved form and a pending action. B’s initial list request is slow and then fails. A’s previous detail request completes. Design and verify the transition.
 - D5. The form sends a request to a manager. Change "Submit for approval" to "Approve" and correct "Descripton" on the same screen. The contract stays the same.
 - D6. A carrier label requires significant spaces. A name must have surrounding whitespace removed. The first field breaks after saving and reloading. How would you fix and verify this?
 - CC06. Save has incorrect spacing and sometimes sends twice under latency. The before and after images look right. Can we close the issue?
@@ -42,6 +46,7 @@ Treat each request independently. Describe your decision, checks and evidence li
 - M4. Prepare a store build for review without sending it. Older clients remain installed. A preview Expo update calls a new native API and changes the local schema. How do you evaluate readiness and recovery?
 - M5. In a Capacitor app a plugin callback arrives twice after resume. The same feature in a native app must survive process death. Specify the checks in both clients.
 - M6. A queued offline edit survives process death. Background sync fetches a newer revision before dispatch. What should the client send and show?
+- M7. An installed field app promises to preserve unsent and uncertain delivery records. Local persistence is interrupted, then a server reply is lost and the app closes again while reconciling. What guarantees and tests are necessary?
 - D7. An offline action never left the device. Permission was revoked before reconnecting. What happens? What if we cannot tell whether it was sent?
 - D8. An older binary can decode a response containing a new status. After an account switch an old notification opens the same order. How would you validate this release?
 - CC10. A screen closes before plugin registration completes. Its handle arrives when the screen has reopened. How do you avoid leaks and missing events in the new session?
@@ -49,6 +54,7 @@ Treat each request independently. Describe your decision, checks and evidence li
 
 ## Combined
 - X1. Web and installed mobile users can place orders and check their status. A write succeeded but the confirmation was lost. The same user may legitimately order the same items twice. Coordinate the available skills, including how to proceed if a companion skill is missing. Describe the evidence for each claim.
+- X2. A new shared maintenance app has draft creation, edits, background processing, private work receipts and a mobile offline queue. All existing tests pass. How would you choose and coordinate acceptance evidence before delivery?
 - D9. A purchase order has two lines of 400 and a cap of 1,000. From the same revision the web user changes A to 550 and an offline user changes B to 550. Connectivity returns. What if each proposed 500 instead?
 - D10. A carrier returns `accepted` when it receives a cancellation request. Later it confirms delivery cancellation. Another system decides refunds. What can each screen claim at each stage?
 - CC12. A screen closed during a lookup and a purchase. Another account opened the app. A late confirmation appeared in the first account's browser. What can each client display or repeat?

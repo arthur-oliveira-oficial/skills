@@ -19,9 +19,14 @@ def run_tlc(jar, config, expected_violation=None):
         )
     print(run.stdout)
     if expected_violation:
-        message = ("Temporal properties were violated" if expected_violation == "Recovery"
-                   else f"Invariant {expected_violation} is violated")
-        return run.returncode != 0 and message in run.stdout
+        if expected_violation == "Recovery":
+            named = "Temporal property Recovery was violated" in run.stdout
+            # Older TLC reports only a generic temporal violation. Accept that
+            # diagnostic only when the run isolated Recovery as its sole property.
+            legacy = ("PROPERTY Recovery" in config.splitlines()
+                      and "Temporal properties were violated" in run.stdout)
+            return run.returncode != 0 and (named or legacy)
+        return run.returncode != 0 and f"Invariant {expected_violation} is violated" in run.stdout
     completed = "Model checking completed. No error has been found"
     return run.returncode == 0 and completed in run.stdout
 

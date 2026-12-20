@@ -137,3 +137,86 @@ test('control without disposal leaks a listener despite correct output', async (
   assert.deepEqual(view.results, []);
   assert.equal(source.size(), 1);
 });
+
+// F10/M7: clearing data at a session boundary is a separate obligation from
+// rejecting callbacks. Resolve the service promises at explicit checkpoints.
+function accountFixture({ clear = true } = {}) {
+  const view = { account: 'A', record: 'A private draft', action: true, status: 'ready' };
+  let epoch = 0;
+  function load(account) {
+    const request = ++epoch;
+    const changed = view.account !== account;
+    view.account = account;
+    view.status = 'loading';
+    if (changed && clear) {
+      view.record = null;
+      view.action = false;
+    }
+    let resolve, reject;
+    const pending = new Promise((ok, fail) => { resolve = ok; reject = fail; });
+    const completed = pending.then(record => {
+      if (request !== epoch) return;
+      Object.assign(view, { record, action: true, status: 'ready' });
+    }, () => {
+      if (request !== epoch) return;
+      Object.assign(view, { action: false, status: 'error' });
+    });
+    return { resolve, reject, completed };
+  }
+  return { view, load };
+}
+
+async function checkAccountTransition(fixture, outcome, lateKind) {
+  const { view, load } = fixture;
+  const old = load('A');
+  const current = load('B');
+  const loading = { account: 'B', record: null, action: false, status: 'loading' };
+  assert.deepEqual(view, loading, 'Previous account visible while new account loads');
+  const deliverOld = () => lateKind === 'success'
+    ? old.resolve('late A private draft')
+    : old.reject(new Error('late A error'));
+  if (outcome === 'failure') {
+    deliverOld();
+    await old.completed;
+    assert.deepEqual(view, loading);
+    current.reject(new Error('B unavailable'));
+    await current.completed;
+    assert.deepEqual(view, { ...loading, status: 'error' });
+  } else {
+    current.resolve('B authorized record');
+    await current.completed;
+    deliverOld();
+    await old.completed;
+    assert.deepEqual(view, { account: 'B', record: 'B authorized record', action: true, status: 'ready' });
+  }
+}
+
+for (const outcome of ['success', 'failure']) {
+  for (const lateKind of ['success', 'failure']) {
+    test('account switch isolates old view: ' + outcome + ' and late ' + lateKind, async () => {
+      await checkAccountTransition(accountFixture(), outcome, lateKind);
+    });
+  }
+}
+
+test('control detects previous account still visible despite callback guard', async () => {
+  await assert.rejects(
+    checkAccountTransition(accountFixture({ clear: false }), 'failure', 'success'),
+    /Previous account visible while new account loads/
+  );
+});
+
+test('same-account reads and returning accounts reject obsolete results', async () => {
+  for (const middle of ['A','B']) for (const kind of ['resolve','reject']) {
+    const {load,view}=accountFixture();
+    const oldest=load('A'), older=load(middle), current=load('A');
+    older[kind]('obsolete');
+    await older.completed;
+    assert.equal(view.status,'loading');
+    current.resolve('revision 3');
+    await current.completed;
+    oldest[kind]('revision 2');
+    await oldest.completed;
+    assert.deepEqual(view,{account:'A',record:'revision 3',action:true,status:'ready'});
+  }
+});

@@ -192,7 +192,27 @@ agent-browser eval "getComputedStyle(document.querySelector('<animated selector>
 
 Confirm the active preference and the product's actual theme mechanism. For an explicit app toggle, switch through the UI and repeat the measurements after rendering settles. Trace transparent layers to the painted surface. Compare the expected roles, contrast and screenshots in each state. A change to `body` alone proves nothing about `main`, and `body` may stay transparent throughout. A missing target is unverified. A required role stuck on the wrong theme fails. Emulated media persists for the session: run this block last or in its own session, or reset with `set media light`. Pass when dark mode preserves hierarchy and contrast, and animated elements have no or minimal motion under reduced motion.
 
+## Session and draft checks
+
+When any request establishes that the current session expired or was revoked (for example, a definitive HTTP 401), invalidate its pending work, clear private state and require reauthentication. Deliver an old session’s 401 after a new login and assert the new session stays usable. Distinguish a resource denial from loss of authentication.
+
+For private or shared state, switch accounts in a sibling tab before saving and inspect the persisted actor. During logout, failed load and A → B → A inspect hidden controls, values, detached state reused on return, announcements and enabled actions using synthetic markers. Hold two real reads for the same account and resource. Deliver the newer first, then the older success or error. Also release the old request while the newer one is pending. Its finalizer must not clear newer progress. Check data, focus and pending actions. Repeat across account changes.
+
+Tag each view with a session and request generation. Exercise list and detail independently with distinguishable data. Hold A1, select B, reopen A at revision 2, then release A1. While a third request is pending release a stale error and its cleanup. Assert title, revision, focus, message, actions and busy state. Disable stale protection in one view at a time and require the full suite to catch each regression.
+
+On account change clear closed dialogs, alerts, progress, accessible text and stale callbacks before rendering the next account. Check properties as well as rendered text while the new load stalls or fails. Handle authentication loss across all routes for the active session. A late 401 from an older session must not end a newer one. Reject stale writes with no durable change.
+
+For draft recovery, reload immediately after the final input event (including paste or committed composition) in ordinary and conflicted edits without waiting for storage. Compare the last input, restored proposal, original revision, submitted payload and committed result. Include delayed and rejected storage writes. Mutate the actual UI handler to drop the proposal and verify the independent check fails even if a retry payload survives.
+
+Keep incomplete drafts recoverable even when submission is invalid, including an empty selection. Separate memory, local write completion and crash recovery. In a dedicated disposable profile, terminate the entire browser process immediately at the protection announcement and reopen the same profile, reauthenticating as the owner if needed. Repeat with a held write and quota rejection. Preserve a recoverable prior copy and surface unsaved changes. A reload or renderer exit cannot establish process survival. Narrow the promise if durability is unavailable.
+
 ## Accessibility audit
+
+For the nested agent-browser JSON envelope, run the [strict gate](../scripts/check-a11y.mjs) with Node, the report path and original tool exit code as arguments. Exit 0 covers only the absence of reported serious or critical violations in this run. Exit 1 indicates a violation. Exit 2 requires investigation, including incomplete checks. Keep the raw result.
+
+Record engine version, rule IDs, filters, state and viewport. Validate the actual output schema and exit status with clean, known violating and malformed fixtures. A missing result, unknown envelope, tool error or caught assertion cannot pass. Check visible label inclusion in the computed accessible name and operate each nested scroll region by keyboard at compact and wide widths.
+
+Exercise the aggregate command with clean, serious, critical, malformed, zero evaluated rules and failed-tool fixtures. Only the clean case may pass. In receipt, error and recovery states vary long unbroken identifiers at 320 CSS pixels where supported and at a wide viewport. Check scroll width against client width and text bounds against clipping ancestors, even with hidden overflow. Verify keyboard reachability and visible focus.
 
 ```bash
 agent-browser a11y http://localhost:3000/route --tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa
@@ -247,6 +267,8 @@ For writes, compare a single action, rapid repeats and safe retries in a disposa
 1. Record the normal flow with the same account, data and action. Identify the injection method, HTTP verb, route, exact failure and occurrence to force.
 2. Force only the planned failure in an isolated test. For example, fail the first `GET /recommendations` with 503. Verify the panel offers recovery and the main task still works. Record that response as induced. A 500 on the profile, a second unexpected failure or an uncaught exception remains a finding.
 3. Remove the fault, exercise recovery and rerun the normal path without interception. Check content, focus, requests and side effects. If restoration or the clean run cannot be confirmed, mark that phase `NOT VERIFIED`. A successful retry leaves earlier unexpected findings open.
+
+For critical affected data/auth flows, retain runnable browser tests (existing Playwright/Cypress/etc. runner or an executable `agent-browser` sequence) as regression evidence. Use condition-based waits/barriers to inspect intermediate content before releasing the next response. Exercise the [critical transitions](screen-states.md#critical-transitions) and [account transitions](quality-checklist.md#account-transitions), including assertions after failure and after recovery. Stubs may control read timing; a lost-write reply test needs a real persisted effect and independently checked record counts. Run via existing project verification when available and keep any browser-only or manually observed claim separate.
 
 ## React inspection
 

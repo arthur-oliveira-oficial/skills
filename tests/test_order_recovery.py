@@ -1,5 +1,7 @@
 """X1 delivery drill with local SQLite, one order type and trusted fixture accounts."""
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -96,6 +98,95 @@ class OrderRecovery(unittest.TestCase):
         first, replay = self.concurrent_attempts()
         self.assertEqual(first, replay)
         self.assertEqual(len(self.orders("A")), 3)
+
+
+    def test_private_operation_is_distinct_from_shared_order_access(self):
+        # Trusted fixture principals A and B share a tenant; C does not.
+        self.submit("A", "first", "apple")
+        receipt = self.orders("A")[0][0]
+        accounts = {"A": "clinic-1", "B": "clinic-1", "C": "clinic-2"}
+
+        def lookup(account, *, share_operation=False):
+            # Shared order and private receipt deliberately use different scopes.
+            with self.connect() as conn:
+                row = conn.execute("SELECT account FROM orders WHERE id=?", (receipt,)).fetchone()
+            owner = row[0]
+            same_tenant = account in accounts and accounts[account] == accounts[owner]
+            return same_tenant, same_tenant and (account == owner or share_operation)
+
+        def check(share_operation=False):
+            for account, expected in [
+                ("A", (True, True)), ("B", (True, False)),
+                ("C", (False, False)), (None, (False, False)),
+            ]:
+                self.assertEqual(lookup(account, share_operation=share_operation), expected,
+                                 f"Access policy violated for {account}")
+
+        check()
+        # Defective substitute: tenant sharing is mistakenly applied to the receipt.
+        with self.assertRaisesRegex(AssertionError, "Access policy violated for B"):
+            check(share_operation=True)
+
+
+class ProcessRecovery(unittest.TestCase):
+    """G8: real process exit against one disposable persistent database."""
+
+    WORKER = """
+import os
+import sqlite3
+import sys
+
+path, stage = sys.argv[1:]
+db = sqlite3.connect(path, timeout=5)
+with db:
+    pending = db.execute("SELECT intent FROM jobs WHERE acknowledged=0").fetchone()
+    if pending is None:
+        sys.exit(0)
+    if stage == "before":
+        os._exit(73)
+    db.execute("INSERT OR IGNORE INTO effects(intent) VALUES (?)", pending)
+if stage == "effect":
+    os._exit(73)
+with db:
+    db.execute("UPDATE jobs SET acknowledged=1 WHERE intent=?", pending)
+if stage == "ack":
+    os._exit(73)
+db.close()
+"""
+
+    def test_process_death_and_recovery_at_durable_boundaries(self):
+        for stage, expected in [
+            ("before", (0, 0)), ("effect", (1, 0)), ("ack", (1, 1))
+        ]:
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "orders.sqlite"
+                with closing(sqlite3.connect(path)) as db, db:
+                    db.execute("PRAGMA journal_mode=WAL")
+                    db.execute("CREATE TABLE jobs(intent TEXT PRIMARY KEY, acknowledged INTEGER)")
+                    db.execute("CREATE TABLE effects(intent TEXT PRIMARY KEY)")
+                    db.execute("INSERT INTO jobs VALUES ('original-intent', 0)")
+
+                def run(interruption):
+                    result = subprocess.run([sys.executable, "-I", "-c", self.WORKER,
+                                             str(path), interruption], capture_output=True, timeout=10)
+                    self.assertIn(result.returncode, (0, 73), result.stderr)
+                    return result.returncode
+
+                def state():
+                    with closing(sqlite3.connect(path)) as db:
+                        count = db.execute("SELECT count(*) FROM effects").fetchone()[0]
+                        ack = db.execute("SELECT acknowledged FROM jobs").fetchone()[0]
+                        return count, ack
+
+                self.assertEqual(run(stage), 73)
+                self.assertEqual(state(), expected)
+                self.assertEqual(run("recover"), 0)
+                self.assertEqual(state(), (1, 1))
+                self.assertEqual(run("recover"), 0)
+                self.assertEqual(state(), (1, 1))
+                with closing(sqlite3.connect(path)) as db:
+                    self.assertEqual(db.execute("SELECT intent FROM effects").fetchall(),
+                                     [("original-intent",)])
 
 
 class ExpiringReceipt(unittest.TestCase):

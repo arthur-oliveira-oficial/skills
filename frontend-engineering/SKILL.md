@@ -3,7 +3,7 @@ name: frontend-engineering
 description: "Build, redesign, audit and verify web interfaces with any rendering model or framework, including plain HTML and server templates. Use for frontend technology selection, pages, dashboards, components, responsive UI, accessibility, performance, interaction design, partial failures, browser QA, usability studies, visual hierarchy, design systems, DESIGN.md and web print/PDF output. Includes React, Next.js, Astro, htmx, Alpine.js and Vite guidance. Também para ajustar telas, layout e usabilidade."
 license: MIT
 metadata:
-  version: "2.18.0"
+  version: "2.21.0"
 ---
 
 # Frontend Engineering
@@ -11,6 +11,8 @@ metadata:
 Build interfaces that look designed for **this** product, not generated for any product. The goal is not maximum decoration: it is a clear visual point of view, strong hierarchy, excellent interaction, responsive behavior, accessible semantics, and production-quality code.
 
 Respond in the language of the user's messages (Brazilian Portuguese if undeterminable), including report headings; persisted artifacts (comments, commits, docs, identifiers) follow the repository's language. Preserve the product's language, terminology, and i18n. Match reply length to the user's, except the final report: only what the reader must act on (≤ 8 Evidence rows, related checks grouped; tests as counts with the path).
+
+Test list and detail independently, including reselection and process termination. Exercise shared sessions, immediate reload and out-of-order reads. Validate accessibility output before trusting a pass. [Verification checks](references/browser-verification.md#session-and-draft-checks).
 
 ## Order of precedence
 
@@ -33,7 +35,8 @@ Identify the mode and read **only** the references it needs:
 |---|---|---|
 | Create, validate, export, or import a `DESIGN.md`; audit design-system drift | Design system | [design-md.md](references/design-md.md) |
 | Any frontend change when a DESIGN.md exists | Apply design system | [apply-design-md.md](references/apply-design-md.md) |
-| Lost edits, stale writes or multi-tab forms | Data integrity | [Concurrent edits](references/quality-checklist.md#concurrent-edits) and [operation outcomes](references/screen-states.md#operation-outcomes) |
+| Lost edits, stale writes, multi-tab forms or conflicts | Data integrity | [Concurrent edits](references/quality-checklist.md#concurrent-edits) and [operation outcomes](references/screen-states.md#operation-outcomes) |
+| Authenticated views, account switches, delayed or failed loads after navigation | Session isolation | [Account transitions](references/quality-checklist.md#account-transitions) |
 | Ambiguous visual grouping, typography or hierarchy | Layout | [Design checks](references/quality-checklist.md#design) |
 | Modal focus, stacking or keyboard escape | Accessibility | [Active modal checks](references/browser-verification.md#keyboard-and-focus) |
 | Direct links, orientation or lost visitors | Navigation | [Direct entry](references/browser-verification.md#direct-entry) |
@@ -68,10 +71,10 @@ Choose the primary route and read supporting references only for behavior the ta
 **For new screens and substantial flows.** Apply the requirements relevant to the supported states and features. For localized copy and styling that preserve the action and its meaning, use the quick pass and check the affected state or breakpoint. Report just the change, checks, screenshot counts and verification gaps. Skip the full checklist, new-screen matrix and architecture review.
 
 1. For a public-facing site with no existing theme, derive the palette and type roles from its subject and content using the [design practices](references/design-sources.md). For other work with no DESIGN.md or theme, use the [visual direction defaults](references/visual-direction.md#defaults-when-the-project-has-none).
-2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states, and explain omissions that matter to acceptance.
+2. Identify the [screen states](references/screen-states.md) that affect the journey. Exercise applicable loading, empty, error, and recovery states plus [critical transitions](references/screen-states.md#critical-transitions), and explain omissions that matter to acceptance.
 3. Stable controls: a loading button keeps its width and accessible name; keep selection geometry stable and follow the specified type roles.
 4. For a flow that deletes data, offer undo when the project can safely restore it. Confirm irreversible deletion.
-5. Run the relevant automated checks. For filtered runs confirm the intended cases executed and passed on the right target. A file-level pass alone is inconclusive. Cover changed logic or API behavior where existing tests leave a meaningful gap.
+5. Run the relevant automated checks. For filtered runs confirm the intended cases executed and passed on the right target. A file-level pass alone is inconclusive. Keep repeatable automated browser journeys for new or changed critical data/auth/recovery flows where existing coverage misses the risk, using the existing runner or a scripted browser check. Exercise the real API and compare effects where in scope.
 6. Use the full browser matrix for new screens and substantial flow changes. Check supported themes, keyboard, accessibility, overflow and layout stability as applicable. Verify the named role and state for authenticated flows.
 7. Report with a **States** section and "screenshots: N taken, N looked at".
 
@@ -145,7 +148,7 @@ For even a small label edit, verify visible text and the computed accessible nam
 
 ## Working with engineering and mobile skills
 
-On navigation or account change, invalidate old reads, including queued errors and loading updates. For consequential writes, distinguish a rejected request from a lost confirmation. Keep the same intent during recovery and require evidence of the stored result before declaring success. If `mobile-engineering` is available, coordinate installed app behavior with it, including native clients, PWAs and TWAs. Verify the web route, installed journey and backend effect separately in one report. If a companion is absent, perform applicable checks directly or state the gap.
+On navigation or account change, invalidate old reads, including queued errors and loading updates. Remove prior-account views and dependent actions synchronously at the session boundary before starting the new load. Exercise a delayed, failed and successful new load, including late old results. Account-scoped storage alone cannot prove rendered isolation. For consequential writes, distinguish a rejected request from a lost confirmation. Keep the same intent during recovery and require evidence of the stored result before declaring success. If `mobile-engineering` is available, coordinate installed app behavior with it, including native clients, PWAs and TWAs. Verify the web route, installed journey and backend effect separately in one report. If a companion is absent, perform applicable checks directly or state the gap.
 
 For changed input transformations, pricing or permission logic, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Check the enforcing backend separately where in scope. A hidden button alone cannot establish authorization.
 

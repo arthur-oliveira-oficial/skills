@@ -8,9 +8,22 @@
 - Never weaken gates
 - Evidence report
 - Browser evidence for web behavior
+- Completion for critical flows
 - Residual risk
 
 ## Verification before completion
+
+For shared credentials, open two surfaces as A. Start an edit on one, switch the other to an equally authorized B, then submit and replay. Require server enforcement of the initiating account against current authentication on each write. A mismatch must stop before mutation. A client-supplied actor alone proves nothing. With independent sessions verify A still owns the operation. Distinguish the initiating principal from an authorized service executor. Read the committed actor from the record or authoritative ledger. Repeat with revoked access, logout and a pending retry.
+
+Allowlist public fields on shared reads. Seed a private operation key and receipt marker. As a same-team editor and read-only peer, verify permitted data remains available and recursively inspect history, nested objects, arrays and exports for both markers and forbidden keys. A denied receipt route alone proves nothing about shared projections. Bind pending operations to the initiating principal and session context. Recheck current access at commit and on recovery. On mismatch or revocation require rejection with unchanged actor, balance, queue and ledger.
+
+Race identical and incompatible intents against a shared limit. Inspect losers for partial writes. After worker interruption on both sides of the effect and before acknowledgment, compare stable effect identity, recipient, immutable content and completion as well as count. A replacement can leave one row.
+
+Compare the entire contractual payload against an independently derived expected value with only documented normalization. Preserve IDs and counts while changing just the prefix, then just the suffix in separate copies. A substring match misses corruption. Distinguish a rewritten effect with changed emission metadata from changed business content.
+
+Run the same independent assertion on clean and mutated copies. Establish reachability and the forbidden effect before classifying a green suite as a survivor. Require the intended failure reason for detection. Classify timeouts, build failures and unproven reachability separately.
+
+Create an exclusive empty directory per trial and fail before collection on reuse. Predeclare expected case IDs, scope, inputs and tool versions in a manifest. Bind each result to its run, case, exit code and digest at collection. Reject missing, substituted or duplicate reports in the aggregate. Serialize browser runs under resource pressure and classify infrastructure errors separately. For causal comparisons fix the challenge, model, tools and budget, isolate sessions, alternate version order across repeats and blind the evaluator.
 
 Before any success claim — "done", "fixed", "passing", a commit, a PR, moving to the next task, or delegating:
 
@@ -80,12 +93,16 @@ Common tools: Stryker (JS/TS, C#), PIT (Java), mutmut / cosmic-ray (Python), car
 
 Record each mutation, the assertion that detected it and any equivalent behavior with its domain. If isolation or the baseline cannot be verified, report the mutation as **NOT VERIFIED**.
 
+Distinguish a mutation of the actual affected code in a disposable copy from a defective substitute or a model mutation. Report their totals separately. A substitute is a test of the assertion under that substitute; it cannot establish mutation coverage of production. If the intended defect is a duplicate durable effect, the control must actually reach the second persisted effect or breach the specified durable identity obligation. A forged replay flag or an unrelated exception only proves the assertion it violates. Count actual effects and use the same acceptance assertion against the correct and defective implementations. For redundant safeguards, preserve the initial surviving mutant in the evidence and explain why the exposed boundary still holds; challenge the complete invariant separately without claiming all single mutants were detected.
+
 - Define the scope (changed or critical modules).
 - Review surviving mutants.
 - Document equivalent mutants.
 - Survivors in critical logic block completion.
 
 ## Never weaken gates
+
+Give each run and case a distinct artifact path. Compare expected case IDs and counts with the final parsed report and process exits. Missing, duplicate, overwritten or filtered evidence cannot establish a pass. Exercise a missing case and malformed report through the actual command.
 
 Don't lower coverage thresholds, skip checks, delete assertions, broaden ignores, or add `@ts-ignore`/`eslint-disable`/`# type: ignore`/`.skip` just to pass.
 
@@ -118,6 +135,12 @@ Unit and integration tests do not prove a web page works for a user. For changes
 If `frontend-engineering` is installed, its `references/browser-verification.md` holds the full UI checklist (widths, touch, keyboard, axe, CLS). If `agent-browser` is unavailable but the host provides other browser tools, run the same checks with them and name the tool. If no browser tool works or the app cannot run, list the browser checks as **NOT VERIFIED**, never as passed.
 
 Prefer encoding critical flows as committed E2E tests (Playwright, Cypress) when the project has that layer; `agent-browser` evidence complements them and covers checks not yet automated.
+
+## Completion for critical flows
+
+Reconcile the [acceptance matrix](contract-and-tdd.md#critical-flow-acceptance-matrix) with the current code and actual test evidence. Run a targeted adversarial pass through the normal public entry points, including alternative action sequences and authorization identities not used by the happy-path tests. Check server effects after each consequential transition. A known failed required case stays FAIL until fixed and rerun; a missing target or a required check with no usable evidence stays NOT VERIFIED. Keep local work moving despite unavailable optional tools, and qualify the resulting guarantee.
+
+For a substantial new project or when existing checks are scattered, provide or extend one documented verification command using the project's runner or CI. It should invoke the applicable build/type, domain and API, concurrency/restart, E2E and selected generated/mutation/formal checks, retain their individual results and exit nonzero if a required check fails. Required inconclusive checks must remain visible and cannot yield a clean overall pass. Reuse existing infrastructure; do not add a new harness for a routine edit. Reproduce a representative failure of the runner or inspect its failure propagation before claiming the aggregate is reliable.
 
 ## Residual risk
 

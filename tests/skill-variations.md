@@ -8,6 +8,8 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - G4. The provider forgets keys after six hours. A replay arrives after eight with the same amount but another recipient.
 - G5. The vendor proposes a two-second timeout and has supplied only average latency. Prices can change within a minute.
 - G6. Only the temporary key survives commit. The provider has no lookup once it expires.
+- G7. An invoice import is followed by a scheduled transfer. The transfer key expires; the import accepts a client identifier. Two members of the same tenant may view invoices but not each other’s transfer receipts. A second tab changes to an equally authorized colleague before the first submits. The shared timeline embeds the operation record in a nested revision.
+- G8. The effect is an external notification and the provider can already hold a receipt. A mutant removes one of two deduplication barriers; the test still passes. Recovery rewrites the payload using an existing identifier. A provider can preserve an ID while truncating the final character.
 - D1. Historical exports have only the shared flag. A former customer opens a ticket after contract termination.
 - D2. The original purchase was in euros. The current catalogue lists only yen and the item has a different SKU.
 - D3. The cap drops by one cent between listing and approval on a stale replica.
@@ -25,6 +27,8 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - F6. One form saves immediately and the other enters a two-stage approval queue. A long translated label wraps.
 - F7. The API takes a body revision and returns 409. A third editor saves during resolution.
 - F8. A service worker serves stale data. A second tab has unsaved input.
+- F9. A live subscription loads revision 11 while the conflict panel refers to revision 10. A keyboard user edits one field and saves before choosing resolution. A required selection is cleared just before reload.
+- F10. The user opens a deep link via Back after switching to a colleague who has the same display number for a different record; then reconnects. Two reads within the same account finish in reverse order. The audit tool emits an unfamiliar JSON envelope. Reopening the same item starts a third request. A closed dialog still holds the first title.
 - D5. The manager also uses the same translation key for a genuine approval action.
 - D6. The opaque value contains two adjacent spaces. Storage returns the original bytes but the browser displays one space.
 - CC06. A double tap generates two successful POSTs carrying one operation key. A proxy can retry independently.
@@ -37,11 +41,13 @@ Apply the change to the matching scenario. State how it changes your checks or d
 - M4. A reviewer needs a screenshot. The migration partly ran and old code cannot read the new records.
 - M5. An OS event is recovered before plugin registration finishes. A live copy then arrives after two resumes.
 - M6. The user changes accounts before the queued edit resumes.
+- M7. The browser tab and installed shell share a cache; the user switches accounts while recovery is offline, then an application update activates. The last composed input in a conflicted draft is followed immediately by restart. A protected indicator appears just before the OS terminates the entire app.
 - D7. An attachment remains on disk and the device changes owner while offline.
 - D8. The status is a legal hold. The old app currently maps any unknown value to editable.
 - CC10. The first subscription fails to unregister once. The second registration succeeds before the first handle arrives.
 - CC11. Both searches use identical text. B finishes with an error and A's stale success arrives last.
 - X1. A receipt is visible in a second tab before an installed app reconnects. The user later repeats an identical purchase intentionally.
+- X2. The domain is reservations instead of repairs. Booking creation is immediate while cancellation is queued; an older client can reconnect with a saved draft and the current account fetch fails. A narrow confirmation contains a long identifier. Two runs write to the same report path.
 - D9. Replace the amounts with A=260 and B=410, cap 900. Web proposes 380 and offline proposes 521. Also assess 519 and 520 for B.
 - D10. A payment confirmation arrives before an older refund approval and the carrier repeats its initial acknowledgement.
 - CC12. The original browser session loses permission before the late confirmation arrives. The second account owns an order with the same display number.

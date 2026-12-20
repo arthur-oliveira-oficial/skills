@@ -66,7 +66,7 @@ When authorized, give a read-only independent reviewer the contract, scoped diff
 
 If independent review is unavailable, run a self-review and report "independent review: NOT VERIFIED". For high-risk release, disclose the missing review and follow the project's review or waiver policy. Continue authorized local checks. Review for the following issues.
 
-- missing or partially met requirements
+- missing or partially met requirements, checked against the [critical flow matrix](contract-and-tdd.md#critical-flow-acceptance-matrix), including adjacent write endpoints and alternate sequences (for example an edit made after a conflict, or a switch of account while the new read fails); inspect actual requests and persisted effects before accepting a green suite
 - incorrect assumptions
 - security/authorization gaps
 - data-integrity failures

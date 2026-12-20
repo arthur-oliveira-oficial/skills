@@ -22,16 +22,41 @@ async function fixture(t) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.url === '/') {
       res.setHeader('Content-Type', 'text/html');
-      return res.end(`<input value="initial"><button>Save</button><output></output>
+      return res.end(`<input value="initial"><button id="save">Save</button>
+        <button id="review" hidden>Review current revision</button><output></output>
         <script>
-        let base = '"7"';
         const draft = document.querySelector('input');
-        document.querySelector('button').onclick = async () => {
+        const output = document.querySelector('output');
+        const review = document.querySelector('#review');
+        const saved = JSON.parse(sessionStorage.getItem('draft') || 'null');
+        let base = saved?.base || '"7"';
+        let latest = saved?.latest || null;
+        if (saved) draft.value = saved.value;
+        review.hidden = latest === null;
+        function persist() {
+          sessionStorage.setItem('draft', JSON.stringify({base, latest, value:draft.value}));
+        }
+        draft.oninput = persist;
+        review.onclick = () => {
+          base = latest;
+          latest = null;
+          review.hidden = true;
+          persist();
+        };
+        document.querySelector('#save').onclick = async () => {
+          output.textContent = '';
           const response = await fetch('/note', {method:'PUT',
             headers:{'If-Match':base},body:draft.value});
           const current = await response.json();
-          document.querySelector('output').textContent = response.status + ' ' + current.value;
-          if (response.ok) base = response.headers.get('ETag');
+          output.textContent = response.status + ' ' + current.value;
+          if (response.ok) {
+            base = response.headers.get('ETag');
+            latest = null;
+          } else if (response.status === 412) {
+            latest = response.headers.get('ETag');
+          }
+          review.hidden = latest === null;
+          persist();
         };
         </script>`);
     }
@@ -128,13 +153,38 @@ if (process.env.BROWSER_TEST === '1') {
       }
       for (const label of [first, second]) {
         await browser('tab', label);
-        await browser('click', 'button');
+        await browser('click', '#save');
         await browser('wait', '--fn', "document.querySelector('output').textContent.length > 0");
         assert.equal(await browser('get', 'text', 'output'), (label === first ? '200 ' : '412 ') + first);
         assert.equal(await browser('get', 'value', 'input'), label);
         assert.deepEqual(read(), {value:first, version:8});
       }
       assert.deepEqual(writes, [first, second].map(value => ({value, tag:'"7"'})));
+      // Keep editing and reload without accepting the newer revision.
+      const continued = second + ' continued';
+      await browser('fill', 'input', continued);
+      await browser('reload');
+      assert.equal(await browser('get', 'value', 'input'), continued);
+      const baseMatches = await browser('eval', 'JSON.parse(sessionStorage.getItem("draft")).base === JSON.stringify("7")');
+      assert.equal(baseMatches, 'true');
+      await browser('click', '#save');
+      await browser('wait', '--text', '412 ' + first);
+      assert.equal(await browser('get', 'value', 'input'), continued);
+      assert.deepEqual(writes.at(-1), {value:continued, tag:'"7"'});
+      assert.deepEqual(read(), {value:first, version:8});
+      // An explicit review moves the base; a third writer can still win.
+      await browser('click', '#review');
+      assert.equal((await fetch(url + '/note', {
+        method:'PUT', headers:{'If-Match':'"8"'}, body:'third'
+      })).status, 200);
+      await browser('click', '#save');
+      await browser('wait', '--text', '412 third');
+      assert.equal(await browser('get', 'value', 'input'), continued);
+      assert.deepEqual(read(), {value:'third', version:9});
+      await browser('click', '#review');
+      await browser('click', '#save');
+      await browser('wait', '--text', '200 ' + continued);
+      assert.deepEqual(read(), {value:continued, version:10});
     });
   }
 }

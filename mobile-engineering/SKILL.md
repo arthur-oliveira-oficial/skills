@@ -3,7 +3,7 @@ name: mobile-engineering
 description: "Build, review and test native, cross-platform and installed web apps across mobile toolchains. Use for Android and iOS journeys, mobile technology selection, accessibility, lifecycle, offline sync, conflict recovery, native integrations, PWA and TWA updates, installed client compatibility, device checks, signing and release readiness. Includes Kotlin, SwiftUI, React Native, Expo, Capacitor, Xcode and adb guidance. Também para telas, fluxos e depuração de aplicativos móveis."
 license: MIT
 metadata:
-  version: "1.17.0"
+  version: "1.20.0"
 ---
 
 # Mobile engineering
@@ -19,7 +19,7 @@ For a review, audit or diagnosis, leave the project untouched. Save redacted evi
 
 Report each check as PASS, FAIL or NOT VERIFIED with target, method, observed result and remaining risk. For each finding include the build, initial conditions, steps to reproduce, expected and actual result, evidence and recommended fix. A missing device or unavailable service leaves the affected claim NOT VERIFIED.
 
-Bind replaceable reads to the current screen and request. Verify the current error appears and survives stale callbacks. Check read cancellation and listener removal separately. Closing a screen can end its observation while a purchase continues. For durable changes, track the same operation across retries and restarts. Compare counts at the service after the first commit, after recovery and after a distinct intended submission. Include web reload and installed process restart when both clients are affected. After a lost reply, reconcile status before a new attempt. Test same-key replay under a valid guarantee. A missing receipt after expiry leaves the outcome unresolved. Isolate accounts. A queued action that provably never left the device needs current permission and a check of the affected business rules before dispatch. When rules for money, permissions, conflicts or retention are missing, continue independent work and leave consequential choices pending. Preparation, remote builds, uploads, review submission and release have distinct effects. Act within the authorized target and scope.
+For durable drafts and queued work, define the [data lifetime and evidence](references/verification.md#local-persistence-and-lifecycle) before choosing storage. Bind replaceable reads to the current screen and request. Verify the current error appears and survives stale callbacks. Check read cancellation and listener removal separately. Closing a screen can end its observation while a purchase continues. For durable changes, track the same operation across retries and restarts. Compare counts at the service after the first commit, after recovery and after a distinct intended submission. Include web reload and installed process restart when both clients are affected. After a lost reply, reconcile status before a new attempt. Test same-key replay under a valid guarantee. A missing receipt after expiry leaves the outcome unresolved. Isolate accounts throughout the transition: clear the preceding account’s visible details and dependent actions before starting a new load; verify slow, failed and successful loads and late responses. A queued action that provably never left the device needs current permission and a check of the affected business rules before dispatch. When rules for money, permissions, conflicts or retention are missing, continue independent work and leave consequential choices pending. Preparation, remote builds, uploads, review submission and release have distinct effects. Act within the authorized target and scope.
 
 For changed calculations, payments, offline queues or concurrent sync, use the installed `engineering-gauntlet` property-based and formal verification routes as applicable. Include retries, process restarts and duplicate delivery where relevant. Keep device checks. If unavailable, exercise boundary cases and replay failures directly and state any unverified guarantees.
 
@@ -28,6 +28,8 @@ For installed PWAs and TWAs lead install, update, offline and system navigation 
 For plugin lifecycle checks, verify which plugin and version the installed binary actually loads. Reproduce on that installed client, including registration, removal and late delivery. On return, verify the visible mode and the spoken mode separately, including changes in selection. For saved preferences, check ordinary close and reopen before testing process loss or reinstallation. Verify the stored value and the resulting behavior in each case.
 
 For an installed web upgrade, check whether surfaces share draft storage. Exercise distinct edits from one revision in both save orders across activation, restart and reconnection. Verify conflict handling without silent overwrites or account leakage. For queued edits, test a background refresh before dispatch using the [restart checks](references/verification.md#durable-operations).
+
+Distinguish reload, app termination and storage guarantees. Test the last input at the promised durability boundary, including conflicts and account changes. [Verification checks](references/verification.md#local-persistence-and-lifecycle).
 
 ## Identify the mobile stack
 

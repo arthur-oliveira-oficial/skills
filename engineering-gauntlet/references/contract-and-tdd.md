@@ -4,6 +4,7 @@
 - Contract before code
 - Executable examples (Given/When/Then)
 - Invariants
+- Critical flow acceptance matrix
 - Characterize existing behavior
 - Red → Green → Refactor
 - Small slices
@@ -49,6 +50,23 @@ Prefer: concrete examples for the happy path, important failures, repetition, an
 Separate input preconditions, invariants that must hold at each committed change, and outcomes allowed to settle later. For each invariant specify the owner, data and revision it covers, writers and enforcement point. For a delayed promise, specify the deadline or open target, observation and repair path. Examples include idempotency, conservation of the total balance across a transfer, access restricted to authorized data, ordering and uniqueness.
 
 Each invariant has a **verification method** (property test, database constraint, concurrency test, runtime assertion). Test retries of one intent separately from [distinct edits affecting a shared limit](domain-modeling.md#protect-the-invariant). Before coding, give each rule a valid witness, a forbidden outcome and its scope. Use [generated inputs](property-based-testing.md) for broad domains and [formal verification](formal-verification.md) for critical symbolic or temporal properties.
+
+## Critical flow acceptance matrix
+
+For high-risk flows or substantial changes to shared durable state, identify all affected entry points before selecting tests. Include creation, updates, transitions, deletion, retries, workers and status lookup where applicable. Trace the public action to the owner, write transaction, receipt and client recovery. Decide separately for each write whether it can be replayed, its authorization and revision scope, atomic effect and identity, expiry, rejection and recovery after a lost reply. If replay is unsupported, specify the safe reconciliation action instead.
+
+Use one compact matrix for the affected guarantees (in a plan, test inventory or evidence report). Example for a shared order workflow:
+
+| Invariant | Entry point and owner | Allowed witness | Forbidden outcome / schedule | Evidence |
+|---|---|---|---|---|
+| Same creation intent has one durable order | Create API, database | First creation commits | Drop reply, replay same intent, including expiry | Count primary records; verify receipt and separate new intent |
+| Stale edit cannot replace winner | Update API and editor | Current revision saves | Two writers; loser edits again after conflict without resolution | Original precondition, unchanged winner and retained draft |
+| Private operation belongs to initiating account | Status and replay API | Owner retrieves result | Peer in shared team, outsider, unauthenticated actor use same ID | Allowed/denied requests and zero unauthorized effects |
+| Accepted work can recover | Worker and database | Effect then acknowledgement | Terminate after effect, before acknowledgement; restart | Persisted effect count, identity and terminal state |
+
+Adapt the rows to the actual contract. Include distinct operations even if they use the same storage or worker. Attach named cases, commands and PASS/FAIL/NOT VERIFIED per requirement after execution. One layer may establish an invariant only at its own boundary. For cross-client flows, assign backend effect/authorization to engineering, rendered state and interaction to frontend, and installed lifecycle/durable local state to mobile. Share the same initial data, intent and expected result where feasible. Each skill can exercise its applicable boundary if the others are unavailable. Small unrelated changes need only the short contract.
+
+For each critical rule ask what plausible wrong implementation could still pass the selected tests. Add a discriminating case, including a composition of transitions when that is where the violation occurs. Do this before implementation and revisit with the reviewer before claiming completion.
 
 ## Characterize existing behavior
 

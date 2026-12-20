@@ -3,7 +3,7 @@ name: engineering-gauntlet
 description: "Plan, implement, debug, review or deliver software changes in any language or stack. Use for technical specifications, technology selection, architecture decisions and ADRs, domain-driven design (DDD), backend APIs, migrations, auth, payments, reliability, usability and conversion evidence, test selection, property-based testing, formal verification (Z3, TLA+), legacy refactoring, CI, PRs and agent instructions. Includes language and framework guides for specific tasks. Também para escolher tecnologias, modelar regras de negócio, corrigir bugs, revisar código e publicar alterações. Frontend leads visual-only work."
 license: MIT
 metadata:
-  version: "2.17.0"
+  version: "2.20.0"
 ---
 
 # Engineering Gauntlet
@@ -11,6 +11,8 @@ metadata:
 The human owns intent and acceptance. AI may generate and refactor code, but **completion requires reproducible evidence**.
 
 Respond in the language of the user's messages (Brazilian Portuguese only when it cannot be determined), including report headings; keep commands, code, and identifiers as they are. Persisted artifacts (commits, PR text, docs, code comments) follow the repository's language. Match reply length to the user's; the final report holds only what the reader must act on (Evidence ≤ 8 rows, related checks grouped; tests as counts + path; details in the evidence directory).
+
+Check nested history for private fields and compare entire effects on replay. Bind edits to the initiating account and verify the durable actor across shared credentials. [Verification checks](references/verification-and-evidence.md#verification-before-completion).
 
 ## Iron laws
 
@@ -59,9 +61,9 @@ Respond in the language of the user's messages (Brazilian Portuguese only when i
 | Domain modeling, conflicting rules, entity identity or invariants across records | [Domain modeling](references/domain-modeling.md) |
 | Conflicting terminology, context boundaries or translations between systems | [Map contexts](references/domain-modeling.md#map-contexts) |
 | Architecture choices, deployment or data ownership, architectural fitness functions, ADRs | [Architecture decisions](references/architecture-decisions.md) |
-| Unconfirmed writes, duplicate delivery, distributed workflows | [Delivery and recovery](references/backend.md#delivery-and-recovery) |
+| Unconfirmed writes, duplicate delivery, distributed workflows, new or changed durable writes, authorization | [Delivery and recovery](references/backend.md#delivery-and-recovery) |
 | Module design, interfaces, boundaries, complexity | [architecture.md](references/architecture.md) |
-| API, database, migration, queues, auth, integrations | [backend.md](references/backend.md) |
+| API, database, migration, queues, auth, integrations | [backend.md](references/backend.md); for private resources apply the [authorization matrix](references/backend.md#delivery-and-recovery) |
 | Many input combinations, transformations, edge cases, differential testing | [property-based-testing.md](references/property-based-testing.md) |
 | Critical arithmetic, access policy, concurrency, worker crashes, retries after key expiry, offline reconciliation, or explicit proof request | [formal-verification.md](references/formal-verification.md) for SMT and model checking |
 | Risk classification, human review, code review, adversarial review | [risk-and-review.md](references/risk-and-review.md) |
@@ -77,7 +79,7 @@ Question only: answer after reading the code. Review only: findings per [risk-an
 
 If `frontend-engineering` is installed, it leads web interface work (its workflow and browser evidence); apply this skill on top only for medium/high risk or logic, data, auth, or money. Purely visual changes need browser evidence, not a red test. Browser checks use `agent-browser` ([verification-and-evidence.md](references/verification-and-evidence.md)).
 
-For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, distinguish what each client may show and repeat. Discard stale reads and callbacks. A client may issue a fresh lookup scoped to its active authorized session. Recheck access before showing late results, even when a display number matches. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. In a controlled test, replay the write with the same account, input and key within its guarantee. Verify persisted effects after commit, after replay and after a new deliberate submission (1 → 1 → 2). If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
+For installed apps, `mobile-engineering` leads device behavior and updates. For a PWA or TWA combine its installed checks with frontend browser evidence. Coordinate around one operation and one report. On reentry, distinguish what each client may show and repeat. Discard stale reads and callbacks. A client may issue a fresh lookup scoped to its active authorized session. Recheck access before showing late results, even when a display number matches. For writes, reconcile the same intent under the original authorized account before retrying, including after restart. For interrupted submissions, test web reload and installed process restart. In a controlled test, replay the write with the same account, input and key within its guarantee. Verify persisted effects after commit, after replay and after a new deliberate submission (1 → 1 → 2 for repeatable valid effects; use the contract’s expected count for terminal or constrained transitions). If a companion skill is absent, exercise its affected boundary directly and identify missing evidence.
 
 ## Default workflow
 
@@ -106,6 +108,8 @@ For asynchronous delivery, explain what survives a crash after business commit b
 | Local and low risk | Exercise the changed behavior and run the relevant existing checks. |
 | Changed behavior or shared contract | Add boundary or regression coverage where existing tests leave a meaningful gap. Run the affected suites and checks. Review the diff against the contract. |
 | Auth, money, data loss, destructive migration, or broad impact | Verify invariants and negative cases. Run the broader suite and independent review where available, and attempt a targeted mutation check for critical logic when it adds evidence. For release, verify rollback and any required authorization. |
+
+**Critical flows.** For high-risk behavior, inventory every affected write and authorization boundary, then map the invariants to executable acceptance checks using [the contract matrix](references/contract-and-tdd.md#critical-flow-acceptance-matrix). Test failure and recovery sequences across the actual boundaries. Review the matrix adversarially before completion and keep one evidence report across the participating skills. A known violation of a required invariant is FAIL even when the existing suite is green.
 
 Select complementary checks before implementation. L1 examples cover ordinary behavior. Add L2 generated cases for broad domains, L3 targeted mutations for fragile rules, L4 symbolic checks for precise critical invariants, or L5 state exploration when ordering matters. Apply relevant checks directly, without a mandatory sequence. Keep visual changes on the browser or device path. Record limits or missing evidence for selected checks.
 

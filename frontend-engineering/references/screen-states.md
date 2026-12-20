@@ -88,6 +88,20 @@ Apply revisions within the source and object that issued them. A preview can gui
 - After a lost confirmation preserve the edit and show uncertainty. Offer status lookup or a replay only when the API guarantees it is safe with the same identity. If neither exists, explain the recovery path and flag the missing contract. Check the deduplication scope and expiry. After expiry, an empty lookup can mean a discarded receipt. Hold resubmission, keep the outcome unknown and reconcile with durable records and any provider under the original authorized account. Escalate if the effect or pending work cannot be ruled out. A separate intentional purchase gets a new identity even for identical items.
 - On rejection, restore the authoritative view while retaining editable input. On conflict, show the current version and the user's edit for resolution. After confirmation reconcile list, detail and counters, including another open tab. Verify [before and after persistence](quality-checklist.md#forcing-states).
 
+## Critical transitions
+
+For affected shared data, authentication or durable writes, list transitions that change a user's permitted next action. A screenshot of each steady state cannot prove these transitions. Use distinctive fixture values and compare visible and announced status, enabled actions, actual request, stored draft and server outcome at the checkpoints.
+
+| Starting state | Stimulus | Required observation |
+|---|---|---|
+| Conflict with retained input | Continue editing, refresh and save without explicit resolution | Original revision remains; save is blocked or rejected; newer committed value stays unchanged |
+| Conflict reviewed against current revision | Another writer wins before the reviewed save | New conflict retains the proposal and requires another resolution |
+| Private content visible for A | Switch to B; hold B's load, then fail it | Neutral loading/error immediately; no A fields, list, announcements or actions under B |
+| B loading or loaded | Deliver A's late success, failure and finalizer | B's own state, progress and error remain correct |
+| Unknown write outcome | Reload, reconnect or repeat action | Original intent reconciled before a further effect; no unsupported success |
+
+Choose only applicable transitions and use the [concurrent edit and account checks](quality-checklist.md#concurrent-edits) in the running app. Keep fault/recovery evidence separate from clean execution.
+
 ## Rules for every state
 
 - **Realistic, messy data:** build the main state with the most complex realistic case (long names, many items, mixed statuses), not the tidiest. Short tidy data hides truncation and wrapping bugs.

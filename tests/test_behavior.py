@@ -125,7 +125,7 @@ class Behavior(unittest.TestCase):
         output = self.invoke("prepare", "--changed", *paths)
         self.assertIn("SKILL.md#Routing", output)
         plan = json.loads((self.folder / "selection.json").read_text())
-        self.assertTrue(set("Z3 D7 M2 D9 X1 Z1 G6 F7 F8 Z8".split()) <= set(plan["selection"]))
+        self.assertTrue(set("Z3 D7 M2 D9 X1 Z1 G6 F7 G7 G8 F9 F10 M7 X2 F8 Z8".split()) <= set(plan["selection"]))
         self.assertNotIn("G2", plan["selection"])
         self.assertEqual(plan["impact"]["Z3"], ["critical"])
         for i, args in enumerate([["--changed", *paths, "unknown"], ["--since", "invalid-base"]]):

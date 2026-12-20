@@ -2,6 +2,18 @@
 
 Run for substantial implementations. For local styling or copy, use the [quick pass](browser-quick.md) and the affected checks only. If several answers are "no", iterate before finishing. Mark items that cannot apply (e.g. hydration or 1000+ items on a static page) as N/A instead of skipping them silently. For audits, use the sections as a scan list, not as a gate.
 
+## Contents
+- Design
+- UX and states
+- Worst-case data
+- Forcing states
+- Concurrent edits
+- Account transitions
+- Responsiveness
+- Accessibility
+- Browser evidence
+- Code
+
 ## Design
 
 - [ ] Does it look designed for this product rather than generated for any product?
@@ -43,7 +55,7 @@ Items above without a command are judgment items: say how you checked them (code
 - Record a clean control, the exact injected failure and an unmodified recovery run using the [network checks](browser-verification.md#errors-console-network). Distinguish a successful empty result from an unavailable source or an [uncertain operation](screen-states.md#operation-outcomes).
 - Reproduce each symptom independently. For spacing, compare computed gaps and bounding boxes at the reported width and state before and after. For a repeated action, introduce controlled latency. Try one activation, rapid repeats and keyboard submission. Count handlers, requests and persisted effects separately before and after the fix. Screenshots can show spacing while missing a duplicate write.
 - Network failure: `agent-browser network route "<api-url>" --abort`. Offline: `agent-browser set offline on`. Fail the optional source alone and verify primary actions still work.
-- For writes in a disposable fixture, block dispatch before sending (zero server requests), then reject a delivered request before persistence (zero writes), then drop the response after commit using a test server or proxy. Verify counts on both sides. Reload and open another tab, recover the original intent and count stored effects. For repeatable purchases, additionally place a deliberate second identical test order. Count persisted orders at each checkpoint. Expect zero for rejection, one immediately after commit, still one after recovery or safe replay, and two after the separate purchase. For cross-client recovery, exercise both a web reload and a separate installed process restart. A browser abort or stub alone cannot prove the server committed. Report untested persistence separately.
+- For writes in a disposable fixture, block dispatch before sending (zero server requests), then reject a delivered request before persistence (zero writes), then drop the response after commit using a test server or proxy. Verify counts on both sides. Reload and open another tab, recover the original intent and count stored effects. For repeatable purchases, additionally place a deliberate second valid test order (identical contents only if the contract permits). Count persisted orders at each checkpoint. Expect zero for rejection, one immediately after commit, still one after recovery or safe replay, and two after the separate valid purchase. For non-repeatable transitions use the contract’s expected effect count, including a legitimate rejection. For cross-client recovery, exercise both a web reload and a separate installed process restart. A browser abort or stub alone cannot prove the server committed. Report untested persistence separately.
 - For a shared limit, have two clients edit different items from one revision. With two items of 400 and cap 1,000, setting each to 550 must never persist 1,100. Try both arrival orders. Verify the losing draft, actual committed total, updated views and an allowed resolution exactly at 1,000 with two items of 500. Repeat with an unfamiliar domain, asymmetric starting values and a different cap. Derive expected totals independently at one unit below, exactly at and one above the limit. Reverse arrival order and challenge a guard that checks only the edited record.
 - Where eligibility matters, compare the list and action below, at and above the boundary for allowed and blocked users. Recheck after a rule changes. Test a provider receipt without completion, later confirmation, unknown status and an older update. Assert the [claims and actions](screen-states.md#operation-outcomes) in each state.
 - Empty/long/1000+ data: a fixture, mock, or the app's seed; never edit production data.
@@ -53,8 +65,14 @@ Items above without a command are judgment items: say how you checked them (code
 
 1. Seed an authorized disposable record at revision 7. Open two tabs on that same revision, type distinct values A and B, then save A before B. Reset and reverse. Repeat with overlapping requests held at a server barrier. Track each tab's base, visible input, serialized body, precondition, response, rendered state and an independent committed read after each write. Redact sensitive fields.
 2. For optimistic concurrency, atomically check permission and the original record or aggregate revision with the update and revision advance. For [If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1) send the original strong ETag verbatim. A weak tag cannot match and * only checks existence. Expect 412 for a failed precondition on a distinct edit. For a body version or domain conflict use the documented contract (often 409). Exercise missing preconditions too. A stale writer must leave revision 8 and the winner intact.
-3. Hold the losing draft separately from refreshed data, show base, current and proposed values, and announce the conflict. Let the user compare, explicitly merge or discard. Recheck permission, validate and condition the resolved save on the reviewed revision. Race it again and retain the proposal on another conflict. Confirm convergence after reload. Never retry automatically with a newer token. A lost confirmation follows the operation recovery path.
+3. Hold the losing draft separately from refreshed data, show base, current and proposed values, and announce the conflict. Let the user compare, explicitly merge or discard. Recheck permission, validate and condition the resolved save on the reviewed revision. Race it again and retain the proposal on another conflict. Before any explicit resolution, continue typing in the losing editor, refresh its record and reload, then attempt the ordinary Save again. The stored draft must retain its original base revision through each step. Assert the outgoing original precondition (or no request when blocked), the same winner and revision in the primary store, and the retained proposal. Only a reviewed resolution or authorized merge can move the base. Confirm convergence after reload. Never retry automatically with a newer token. A lost confirmation follows the operation recovery path.
 4. Isolate one fault at a time. First establish a single-writer baseline. Hold other tabs and background writers idle without losing drafts, then verify no intervening write occurred before reading from the primary. Compare the rendered value with the origin response under normal caching and with HTTP cache and service worker bypassed separately. A stale cached response alone implicates caching. A fresh response with old UI, or input differing from the intended payload, points to client state or serialization. A successful write missing from a fresh primary read suggests persistence failure. A stale second write that commits only when the guard is removed exposes lost-update risk. Without authoritative access mark persistence NOT VERIFIED.
+
+## Account transitions
+
+For affected authenticated workflows, seed distinct private values, drafts and pending intents for A and B. Switch directly or sign out/in through the normal UI. Hold the new account's response, verify the previous account's detail/list, status, focusable actions and accessible tree are cleared or neutral immediately, then fail the new load. Assert its own actionable error with no stale fields or private messages. Repeat with success, and release the old successful response, error and finalizer both during and after the new load. Repeat for a peer in the same organization and an isolated organization where both exist. Verify current data remains usable; hiding all results would also fail.
+
+Inspect local draft/queue ownership, outbound account and object IDs, and the authorized server record. Confirm zero replay under B and recovery when A returns under the retention policy. If the app can expose previous content through Back, reload or another tab, exercise those entry points. Keep a repeatable automated browser test with explicit waits/barriers for these critical transitions, using the project's harness or scripted checks.
 
 ## Responsiveness
 
@@ -73,7 +91,7 @@ Items above without a command are judgment items: say how you checked them (code
 
 ## Accessibility
 
-- [ ] Every flow keyboard-operable; visible focus and logical order.
+- [ ] Every flow keyboard-operable; visible focus and logical order. For critical transitions (conflict, uncertainty, failed load, account change and recovery), complete the applicable journey using only keyboard, inspect focus destination, live announcement semantics, accessible error/next action and disabled controls. Repeat with 200% browser zoom and enlarged default text where supported. A viewport resize or automated axe result alone does not prove zoom, announcements or assistive technology; report those separately.
 - [ ] Visible labels on all inputs (placeholder is not a label — axe does not catch this); accessible names on all controls.
 - [ ] `lang` and `<meta charset>` declared; actions are `<button>`, not clickable `<div>`s.
 - [ ] WCAG AA contrast.

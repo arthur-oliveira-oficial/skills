@@ -278,9 +278,9 @@ python3 -I -B tests/test_behavior.py -v
 | Check | What a passing run establishes |
 |---|---|
 | [Package validator](scripts/check-skills.mjs) and [regression tests](tests/check-skills.test.mjs) | Required metadata, package size limits, licenses, local links, specialist guide retention, standalone loading and installer behavior in a temporary home |
-| [Concurrent edits](tests/concurrent-edits.test.mjs) | A local HTTP fixture checks version conflicts, missing persistence, stale responses, rendering and a lost update. Optional Chrome checks preserve the losing draft in both save orders. See the [two-tab drill](frontend-engineering/references/quality-checklist.md#concurrent-edits). |
-| [Screen lifecycle](tests/screen-lifecycle.test.mjs) | A queued callback from an old screen cannot overwrite a new result or clear its loading indicator in the example. Listener cleanup is measured separately. |
-| [Order recovery](tests/test_order_recovery.py) | The SQLite fixture distinguishes a retry from a new purchase and demonstrates why a missing expired receipt is ambiguous. |
+| [Concurrent edits](tests/concurrent-edits.test.mjs) | A local HTTP fixture checks version conflicts, missing persistence, stale responses, rendering and a lost update. Optional Chrome checks preserve the losing draft in both save orders, across further edit and reload, and require another review if a third writer wins. See the [two-tab drill](frontend-engineering/references/quality-checklist.md#concurrent-edits). |
+| [Screen lifecycle](tests/screen-lifecycle.test.mjs) | A queued callback from an old screen cannot overwrite a new result or clear its loading indicator in the example. Listener cleanup is measured separately. Account-transition fixtures challenge stale visible content during delayed or failed loads. |
+| [Order recovery](tests/test_order_recovery.py) | The SQLite fixtures distinguish a retry from a new purchase, challenge same-tenant receipt access, demonstrate an ambiguous expired receipt and exercise real process death before/after persistence and acknowledgment. |
 | [Order limits](tests/test_order_limit.py) | Independent connections exercise concurrent edits, rollback and the combined order limit in SQLite. |
 | [Android guides](tests/test_android_guide.py) | The documented shell commands stop on failed builds or mismatched installs and select a wireless target using simulated tools. |
 
@@ -294,7 +294,7 @@ The [delivery and draft models](tests/delivery.test.mjs) exercise a crash after 
 
 ### How the skills were tested
 
-The [88 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. The [evaluation runner](scripts/behavior.py) collects answers separately from reviews. Its default six cases cover lost confirmations, expired receipts, account changes, a read-only audit, offline verification and migration assessment.
+The [94 behavior scenarios](tests/skill-scenarios.md) exercise individual packages and cross-platform decisions. The [coverage inventory](tests/skill-coverage.json) assigns each case to the relevant skills. Structural tests check that each prompt and its [evaluation criterion](tests/skill-expectations.md) remain present. The [evaluation runner](scripts/behavior.py) collects answers separately from reviews. Its default six cases cover lost confirmations, expired receipts, account changes, a read-only audit, offline verification and migration assessment.
 
 1. Set `run="$(mktemp -d)/trial"` and run `python3 scripts/behavior.py prepare "$run"`. Append `all` for every scenario or list case IDs such as `M2 Z11`. Give each respondent the applicable skill and its prompt JSON only. Save the answer in `$run/answers/<ID>.md`.
 2. Run `python3 scripts/behavior.py review "$run"`. Give each JSON request under `$run/review/` to an independent reviewer. Save its JSON verdict under the same filename in `$run/grades/`. Use separate sessions when possible. Record reused context and repeat the same task on previous and proposed versions in separate directories.
@@ -358,7 +358,7 @@ CI runs on pull requests, pushes to `main` or `codex/formal-verification` and ma
 
 ## Versions
 
-**engineering-gauntlet 2.17.0**, **frontend-engineering 2.18.0** and **mobile-engineering 1.17.0** add worker failure and replay checks, conditional edits across tabs and revision checks after offline restart. The runner selects by impact and compares evidence across checkouts. See the [changelog](CHANGELOG.md).
+**engineering-gauntlet 2.20.0**, **frontend-engineering 2.21.0** and **mobile-engineering 1.20.0** extend shared-session, recovery and verification checks to nested history, independent views and abrupt termination. These releases retain critical-flow acceptance matrices, per-write replay and authorization coverage, deterministic conflict and account-transition checks, process-boundary recovery and explicit local-persistence guarantees. The impact runner includes the new critical scenarios. See the [changelog](CHANGELOG.md).
 
 <details>
 <summary>Earlier versions and testing history</summary>
@@ -367,6 +367,7 @@ CI runs on pull requests, pushes to `main` or `codex/formal-verification` and ma
 
 - **engineering-gauntlet 2.16.1**, **frontend-engineering 2.17.1** and **mobile-engineering 1.16.1** tighten package validation, formal results, network and layout checks, Android launch verification and standalone reporting. The repository now tests README commands and supports repeatable evaluation of agent responses.
 
+- **engineering-gauntlet 2.17.0**, **frontend-engineering 2.18.0** and **mobile-engineering 1.17.0** add worker failure and replay checks, conditional edits across tabs and revision checks after offline restart. The runner selects by impact and compares evidence across checkouts.
 - **engineering-gauntlet 2.16.0**, **frontend-engineering 2.17.0** and **mobile-engineering 1.16.0** select technology by task and project evidence. The specialist guides remain available on demand. The [technology scenarios](tests/skill-scenarios.md#technology-choices) cover existing and new projects, mixed repositories, unfamiliar stacks and offline verification.
 
 - **engineering-gauntlet 2.15.0** clarifies review scope, planning for small high-risk fixes, mixed Git changes and recovery after receipt expiry. **frontend-engineering 2.16.0** strengthens modal focus, labels, breakpoint interaction, theme checks and cache variants. **mobile-engineering 1.15.0** verifies Android build identity and covers installed updates, late delivery and recovery. The regression suite checks Markdown examples, behavior coverage, delayed callbacks and database rollback.

@@ -64,7 +64,7 @@ def catalog(variants):
     return prompts, criteria
 
 
-CRITICAL = "Z3 D7 M2 D9 X1 Z1 G6 F7".split()
+CRITICAL = "Z3 D7 M2 D9 X1 Z1 G6 F7 G7 G8 F9 F10 M7 X2".split()
 
 
 def impact_index(ids):
